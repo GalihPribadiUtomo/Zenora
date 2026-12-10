@@ -10,6 +10,9 @@ import { AdminAuthModal } from './components/admin/AdminAuthModal';
 
 const KotobaSection = lazy(() => import('./components/KotobaSection').then((m) => ({ default: m.KotobaSection })));
 const KanjiSection = lazy(() => import('./components/KanjiSection').then((m) => ({ default: m.KanjiSection })));
+const GrammarCenterSection = lazy(() => import('./components/GrammarCenterSection').then((m) => ({ default: m.GrammarCenterSection })));
+const SkillCentersSection = lazy(() => import('./components/SkillCentersSection').then((m) => ({ default: m.SkillCentersSection })));
+const AiPlannerSection = lazy(() => import('./components/AiPlannerSection').then((m) => ({ default: m.AiPlannerSection })));
 const PracticeSection = lazy(() => import('./components/PracticeSection').then((m) => ({ default: m.PracticeSection })));
 const AnalyticsSection = lazy(() => import('./components/AnalyticsSection').then((m) => ({ default: m.AnalyticsSection })));
 const ProfileSection = lazy(() => import('./components/ProfileSection').then((m) => ({ default: m.ProfileSection })));
@@ -36,7 +39,7 @@ import { X, Lock } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'admin'>('beranda');
+  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'admin'>('beranda');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => getStoredThemePreference());
@@ -631,6 +634,24 @@ export function App() {
               onSelectKanji={handleSelectKanji}
               learnedKanjiIds={stats.learnedKanjiIds}
               onToggleLearned={handleToggleLearnedKanji}
+            />
+          )}
+
+          {activeTab === 'grammar' && (
+            <GrammarCenterSection
+              onNavigateChapter={(bab) => {
+                setSelectedBab(bab);
+                setActiveTab('kotoba');
+              }}
+            />
+          )}
+
+          {activeTab === 'skills' && <SkillCentersSection />}
+
+          {activeTab === 'ai-planner' && (
+            <AiPlannerSection
+              stats={stats}
+              onNavigateTab={(tab) => setActiveTab(tab)}
             />
           )}
 

@@ -59,10 +59,21 @@
     --text-dim:            #7892B0;
     --furigana-color:      #B7C9DF;
 
-    /* Accent */
+    /* Accent (Blue, Navy, Violet, Lavender — Zero Pink) */
     --accent-cyan:         #69C9DF;
+    --accent-violet:       #7C6CF0;
+    --accent-lavender:     #A79BFF;
+    --accent-violet-soft:  #222452;
     --accent-emerald:      #45C6A5;
     --accent-gold:         #E9BD72;
+
+    /* Radius & Spacing Tokens */
+    --radius-sm:           0.75rem;
+    --radius-md:           1rem;
+    --radius-lg:           1.25rem;
+    --radius-xl:           1.5rem;
+    --space-card:          1.25rem;
+    --space-section:       2rem;
 
     /* Glass & Elevation (Crisp Midnight Ocean) */
     --glass-bg:            #10243D;
@@ -90,7 +101,7 @@
     --mj-purple-glow:      #70ACFF;
     --mj-blue-accent:      #4B91F1;
     --mj-blue-light:       #70ACFF;
-    --mj-sakura-pink:      #70ACFF;
+    --mj-violet-accent:    #7C6CF0;
     --mj-success-green:    #45C6A5;
     --mj-achieve-gold:     #E9BD72;
     --mj-text-primary:     #F4F8FF;
@@ -161,8 +172,11 @@
     --text-dim:            #657C98;
     --furigana-color:      #526987;
 
-    /* Accent */
+    /* Accent (Blue, Navy, Violet, Lavender — Zero Pink) */
     --accent-cyan:         #2A8DA8;
+    --accent-violet:       #5B4CE0;
+    --accent-lavender:     #7C6CF0;
+    --accent-violet-soft:  #ECE9FE;
     --accent-emerald:      #059669;
     --accent-gold:         #C48B28;
     --accent-danger:       #DC2626;
@@ -193,7 +207,7 @@
     --mj-purple-glow:      #70ACFF;
     --mj-blue-accent:      #205FB8;
     --mj-blue-light:       #4B91F1;
-    --mj-sakura-pink:      #4B91F1;
+    --mj-violet-accent:    #5B4CE0;
     --mj-success-green:    #059669;
     --mj-achieve-gold:     #C48B28;
     --mj-text-primary:     #172A43;

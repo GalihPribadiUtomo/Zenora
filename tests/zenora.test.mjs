@@ -51,3 +51,94 @@ test('vercel.json configures Vite SPA rewrite cleanly', () => {
   assert.equal(vercel.outputDirectory, 'dist');
   assert.equal(vercel.rewrites[0].destination, '/index.html');
 });
+
+test('UI components and CSS adhere to strict Zero-Pink color rule', () => {
+  const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
+  assert.doesNotMatch(css, /\b(pink|rose|fuchsia)-|#FF70C8|--[a-z-]*pink/i);
+
+  function scanDir(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) scanDir(full);
+      else if (entry.name.endsWith('.tsx')) {
+        const txt = fs.readFileSync(full, 'utf8');
+        assert.doesNotMatch(
+          txt,
+          /\b(pink|rose|fuchsia)-|#FF70C8/i,
+          `Disallowed pink/rose/fuchsia color found in ${full}`
+        );
+      }
+    }
+  }
+  scanDir(path.join(root, 'src/components'));
+});
+
+test('srsService.ts implements SM-2 scheduling and retention stats', () => {
+  const src = fs.readFileSync(path.join(root, 'src/utils/srsService.ts'), 'utf8');
+  assert.match(src, /export function calculateSm2Schedule\(/);
+  assert.match(src, /export function getSrsRetentionStats\(/);
+  assert.match(src, /easeFactor/);
+  assert.match(src, /intervalDays/);
+  assert.match(src, /repetitions/);
+});
+
+test('grammarData.ts provides 10 unique JLPT N5-N1 grammar points', () => {
+  const src = fs.readFileSync(path.join(root, 'src/data/grammarData.ts'), 'utf8');
+  const ids = [...src.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.equal(ids.length, 10);
+  assert.equal(new Set(ids).size, 10, 'Duplicate grammar ID found');
+  for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
+    assert.match(src, new RegExp(`level:\\s*'${level}'`), `Missing JLPT level ${level}`);
+  }
+});
+
+test('questionBankData.ts covers JLPT N5-N1 and all 5 skills with unique IDs', () => {
+  const src = fs.readFileSync(path.join(root, 'src/data/questionBankData.ts'), 'utf8');
+  const ids = [...src.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 9);
+  assert.equal(new Set(ids).size, ids.length, 'Duplicate question bank ID found');
+  for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
+    assert.match(src, new RegExp(`level:\\s*'${level}'`), `Missing question bank level ${level}`);
+  }
+  for (const skill of ['vocabulary', 'kanji', 'grammar', 'reading', 'listening']) {
+    assert.match(src, new RegExp(`skill:\\s*'${skill}'`), `Missing question bank skill ${skill}`);
+  }
+});
+
+test('skillCentersData.ts provides Listening, Speaking, Reading, and Writing items', () => {
+  const src = fs.readFileSync(path.join(root, 'src/data/skillCentersData.ts'), 'utf8');
+  assert.match(src, /export const LISTENING_EXERCISES/);
+  assert.match(src, /export const SPEAKING_PROMPTS/);
+  assert.match(src, /export const READING_PASSAGES/);
+  assert.match(src, /export const WRITING_PROMPTS/);
+});
+
+test('adaptiveEngine.ts and aiTutorService.ts provide curriculum-grounded recommendations and tutor', () => {
+  const engineSrc = fs.readFileSync(path.join(root, 'src/utils/adaptiveEngine.ts'), 'utf8');
+  assert.match(engineSrc, /export function buildAdaptiveRecommendations\(/);
+  assert.match(engineSrc, /export const LEARNING_PATHS/);
+
+  const tutorSrc = fs.readFileSync(path.join(root, 'src/services/aiTutorService.ts'), 'utf8');
+  assert.match(tutorSrc, /export function queryLocalCurriculumTutor\(/);
+  assert.match(tutorSrc, /export async function askAiTutor\(/);
+  assert.doesNotMatch(tutorSrc, /AIza|sk-[a-zA-Z0-9]{20,}|service_role/i);
+});
+
+test('gamificationEngine.ts computes XP, levels, ranks, and daily missions', () => {
+  const src = fs.readFileSync(path.join(root, 'src/utils/gamificationEngine.ts'), 'utf8');
+  assert.match(src, /export function computeGamificationSummary\(/);
+  assert.match(src, /dailyMissions/);
+  assert.match(src, /weeklyActivityTotal/);
+});
+
+test('vercel.json enforces security headers and vite.config.ts splits large data chunks', () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  const globalHeaders = vercel.headers[0].headers.map((h) => h.key);
+  assert.ok(globalHeaders.includes('X-Content-Type-Options'));
+  assert.ok(globalHeaders.includes('X-Frame-Options'));
+  assert.ok(globalHeaders.includes('Referrer-Policy'));
+
+  const viteCfg = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
+  assert.match(viteCfg, /data-kotoba/);
+  assert.match(viteCfg, /data-kanji/);
+});

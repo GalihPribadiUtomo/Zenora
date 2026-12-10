@@ -88,7 +88,7 @@ export const ShadowingMicButton: React.FC<ShadowingMicButtonProps> = ({ targetJa
         onClick={handleListen}
         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
           isListening
-            ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 animate-pulse'
+            ? 'bg-red-500/20 text-red-300 border-red-500/50 animate-pulse'
             : 'bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--secondary-accent)] border-[#69C9DF]/30'
         }`}
         title="Latihan Shadowing (Ucapkan dengan Mikrofon)"
@@ -113,7 +113,7 @@ export const ShadowingMicButton: React.FC<ShadowingMicButtonProps> = ({ targetJa
       )}
 
       {errorMsg && (
-        <div className="text-[10px] text-rose-300 flex items-center gap-1">
+        <div className="text-[10px] text-red-300 flex items-center gap-1">
           <AlertCircle className="w-3 h-3" />
           <span>{errorMsg}</span>
         </div>

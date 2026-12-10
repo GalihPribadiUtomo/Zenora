@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, CheckCircle2, BookOpen } from 'lucide-react';
+import { Search, CheckCircle2, BookOpen, Download } from 'lucide-react';
 import { CHAPTERS_DATA } from '../data/chaptersData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { KanjiItem } from '../types';
@@ -58,6 +58,42 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
 
   const totalLearned = learnedKotobaIds.length;
   const totalWords = KOTOBA_DATA.length;
+
+  const handleExportKotoba = (format: 'json' | 'csv') => {
+    sound.playClick();
+    const bookChapters = new Set(currentChapters.map((c) => c.bab));
+    const exportRows = KOTOBA_DATA.filter((item) => bookChapters.has(item.bab));
+    let content = '';
+    let mime = 'application/json;charset=utf-8';
+
+    if (format === 'json') {
+      content = JSON.stringify(exportRows, null, 2);
+    } else {
+      mime = 'text/csv;charset=utf-8';
+      if (exportRows.length > 0) {
+        const keys = Object.keys(exportRows[0]) as (keyof typeof exportRows[0])[];
+        const header = keys.join(',');
+        const lines = exportRows.map((row) =>
+          keys
+            .map((k) => {
+              const raw = row[k] ?? '';
+              const str = typeof raw === 'object' ? JSON.stringify(raw) : String(raw);
+              return `"${str.replace(/"/g, '""')}"`;
+            })
+            .join(',')
+        );
+        content = [header, ...lines].join('\n');
+      }
+    }
+
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zenora-kotoba-buku-${activeBook}.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-8 text-left pb-16">
@@ -118,21 +154,42 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
         </div>
       </div>
 
-      {/* ── Book Tabs ── */}
-      <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[#3978D6]/25 max-w-lg shadow-[0_4px_20px_rgba(8,21,47,0.6)]">
-        {(['I', 'II'] as const).map((book) => (
+      {/* ── Book Tabs & Export Actions ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[#3978D6]/25 max-w-lg flex-1 shadow-[0_4px_20px_rgba(8,21,47,0.6)]">
+          {(['I', 'II'] as const).map((book) => (
+            <button
+              key={book}
+              onClick={() => { sound.playClick(); setActiveBook(book); }}
+              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-center ${
+                activeBook === book
+                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+              }`}
+            >
+              Minna no Nihongo {book} · Bab {book === 'I' ? '1–25' : '26–50'}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
           <button
-            key={book}
-            onClick={() => { sound.playClick(); setActiveBook(book); }}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-center ${
-              activeBook === book
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
-            }`}
+            type="button"
+            onClick={() => handleExportKotoba('json')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[#3978D6]/25 hover:border-[#3978D6] text-xs font-bold text-[var(--text-primary)] transition-all cursor-pointer"
           >
-            Minna no Nihongo {book} · Bab {book === 'I' ? '1–25' : '26–50'}
+            <Download className="w-3.5 h-3.5 text-[#3978D6]" />
+            <span>Ekspor JSON</span>
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={() => handleExportKotoba('csv')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[#3978D6]/25 hover:border-[#3978D6] text-xs font-bold text-[var(--text-primary)] transition-all cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#3978D6]" />
+            <span>Ekspor CSV</span>
+          </button>
+        </div>
       </div>
 
       {/* ── Chapters Grid ── */}

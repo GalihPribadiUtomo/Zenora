@@ -224,7 +224,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
     '#3978D6', // Neon Purple Primary
     '#69C9DF', // Electric Blue
     '#45C6A5', // Success Mint
-    '#FF70C8', // Sakura Pink
+    '#7C6CF0', // Royal Violet
     '#E9BD72', // Achieve Gold
     '#69C9DF', // Light Cyan
     '#83B7EE', // Violet Glow

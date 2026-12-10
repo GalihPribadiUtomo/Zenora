@@ -205,7 +205,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                   <div className="grid grid-cols-4 gap-2">
                     <button
                       onClick={() => handleRate('again')}
-                      className="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold transition-all"
+                      className="p-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 text-xs font-bold transition-all"
                     >
                       <RotateCcw className="w-3.5 h-3.5 mx-auto mb-1" />
                       <div>Lupa</div>

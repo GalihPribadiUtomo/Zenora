@@ -467,7 +467,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 </button>
                 <button
                   onClick={() => { sound.playClick(); onSignOut(); }}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--bg-sidebar)]/80 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--bg-sidebar)]/80 hover:bg-red-500/20 border border-red-500/30 text-red-300 text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Keluar Akun</span>
@@ -484,7 +484,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 </button>
                 <button
                   onClick={() => { sound.playClick(); onSignOut(); }}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--bg-sidebar)]/80 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--bg-sidebar)]/80 hover:bg-red-500/20 border border-red-500/30 text-red-300 text-xs sm:text-sm font-bold transition-all active:scale-95 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Keluar Mode Tamu</span>
@@ -570,10 +570,10 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           {/* Card 3: Kana */}
           <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-3 hover:border-[#3978D6]/60 hover:shadow-[0_10px_30px_rgba(57,120,214,0.15)] transition-all">
             <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--bg-sidebar)] border border-[#FF70C8]/30 flex items-center justify-center">
-                <Languages className="w-5 h-5 text-[#FF70C8]" />
+              <div className="w-10 h-10 rounded-2xl bg-[var(--accent-violet-soft)] border border-[var(--border)] flex items-center justify-center">
+                <Languages className="w-5 h-5 text-[var(--accent-violet)]" />
               </div>
-              <span className="text-[11px] font-mono font-bold text-[#FF70C8]">
+              <span className="text-[11px] font-mono font-bold text-[var(--accent-violet)]">
                 {Math.round((totalKanaLearned / 152) * 100)}%
               </span>
             </div>
@@ -797,7 +797,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                       </div>
 
                       <div className="text-right">
-                        <span className={`text-xs font-black font-mono ${pct >= 80 ? 'text-emerald-400' : pct >= 60 ? 'text-amber-400' : 'text-rose-400'}`}>
+                        <span className={`text-xs font-black font-mono ${pct >= 80 ? 'text-emerald-400' : pct >= 60 ? 'text-amber-400' : 'text-red-400'}`}>
                           {qh.score} / {qh.total} ({pct}%)
                         </span>
                       </div>
@@ -1213,7 +1213,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                     browserPermStatus === 'granted'
                       ? 'bg-[#45C6A5]/20 text-[#45C6A5] border border-[#45C6A5]/40'
                       : browserPermStatus === 'denied'
-                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      ? 'bg-red-500/20 text-red-300 border border-red-500/40'
                       : 'bg-[#E9BD72]/20 text-[#E9BD72] border border-[#E9BD72]/40'
                   }`}>
                     {browserPermStatus === 'granted' ? 'Diizinkan' : browserPermStatus === 'denied' ? 'Diblokir' : 'Belum Diatur'}

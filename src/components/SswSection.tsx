@@ -59,7 +59,7 @@ const CATEGORY_META: Record<SswCategoryType, { label: string; icon: LucideIcon; 
   kosakata: { label: 'Kosakata Kerja', icon: Languages, color: 'text-[#E9BD72]', bg: 'bg-[#E9BD72]/15 border-[#E9BD72]/30' },
   komunikasi: { label: 'Komunikasi Kerja', icon: MessageSquare, color: 'text-[#45C6A5]', bg: 'bg-[#45C6A5]/15 border-[#45C6A5]/30' },
   keterampilan: { label: 'Keterampilan & K3', icon: ShieldCheck, color: 'text-[#2456A6]', bg: 'bg-[#2456A6]/15 border-[#2456A6]/30' },
-  persiapan_ujian: { label: 'Persiapan Ujian', icon: Target, color: 'text-[#FF70C8]', bg: 'bg-[#FF70C8]/15 border-[#FF70C8]/30' }
+  persiapan_ujian: { label: 'Persiapan Ujian', icon: Target, color: 'text-[var(--accent-violet)]', bg: 'bg-[var(--accent-violet-soft)] border-[var(--border)]' }
 };
 
 // Sector Color Accents
@@ -71,8 +71,8 @@ const SECTOR_ACCENTS: Record<SswSectorId, { gradient: string; glow: string; bord
   },
   food_service: {
     gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]',
-    glow: 'rgba(255,112,200,0.3)',
-    border: 'border-[#FF70C8]/40'
+    glow: 'rgba(124,108,240,0.3)',
+    border: 'border-[#7C6CF0]/40'
   },
   manufacturing: {
     gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[#172554]',
@@ -1265,11 +1265,11 @@ export const SswSection: React.FC<SswSectionProps> = ({
                 <div
                   key={qu.id}
                   className={`rounded-3xl border p-6 space-y-3 ${
-                    isCorrect ? 'bg-[var(--bg-surface)] border-emerald-500/30' : 'bg-[var(--bg-surface)] border-rose-500/30'
+                    isCorrect ? 'bg-[var(--bg-surface)] border-emerald-500/30' : 'bg-[var(--bg-surface)] border-red-500/30'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-bold font-mono">
-                    <span className={isCorrect ? 'text-emerald-400' : 'text-rose-400'}>
+                    <span className={isCorrect ? 'text-emerald-400' : 'text-red-400'}>
                       {isCorrect ? '✓ Benar' : '✗ Salah'} · Soal {idx + 1}
                     </span>
                   </div>
@@ -1289,7 +1289,7 @@ export const SswSection: React.FC<SswSectionProps> = ({
                           oi === qu.correctAnswerIndex
                             ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold'
                             : oi === userAnswer && oi !== qu.correctAnswerIndex
-                            ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300'
+                            ? 'bg-red-500/20 border border-red-500/40 text-red-300'
                             : 'bg-[var(--bg-sidebar)]/40 text-[var(--text-muted)]'
                         }`}
                       >

@@ -180,7 +180,7 @@ export interface KanaItem {
 
 export interface SrsItem {
   id: string;
-  type: 'kana' | 'kanji' | 'kotoba';
+  type: 'kana' | 'kanji' | 'kotoba' | 'grammar';
   front: string;
   reading: string;
   meaning: string;
@@ -188,6 +188,10 @@ export interface SrsItem {
   nextReviewAt: number; // timestamp ms
   lastReviewedAt?: number;
   correctStreak: number;
+  easeFactor?: number;
+  intervalDays?: number;
+  repetitions?: number;
+  forgottenCount?: number;
 }
 
 export interface UserStats {

@@ -15,6 +15,7 @@ import { speakJapanese, sound } from '../utils/audio';
 import { KanaDetailModal } from './KanaDetailModal';
 import { KanaPracticeModal } from './KanaPracticeModal';
 import { KanaEducationalGuides } from './KanaEducationalGuides';
+import { KanaComparisonDrill } from './KanaComparisonDrill';
 
 interface KanaSectionProps {
   learnedKanaChars: string[];
@@ -29,7 +30,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
   const [activeGroup, setActiveGroup] = useState<KanaGroup | 'all'>('gojuon');
   const [selectedKanaModal, setSelectedKanaModal] = useState<KanaItem | null>(null);
   const [isPracticeModalOpen, setIsPracticeModalOpen] = useState(false);
-  const [activeViewSection, setActiveViewSection] = useState<'table' | 'guides'>('table');
+  const [activeViewSection, setActiveViewSection] = useState<'table' | 'guides' | 'drill'>('table');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'semua' | 'belum' | 'hafal'>('semua');
 
@@ -249,12 +250,25 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
             <BookOpen className="w-3.5 h-3.5 text-[var(--soft-sky)]" />
             <span>Panduan & Aturan Fonetik</span>
           </button>
+          <button
+            onClick={() => setActiveViewSection('drill')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+              activeViewSection === 'drill'
+                ? 'bg-gradient-to-r from-[#3978D6]/35 to-[#2456A6]/35 text-white shadow-sm font-black border border-[#3978D6]/60'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/50'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[var(--soft-sky)]" />
+            <span>Perbandingan & Drill 60d</span>
+          </button>
         </div>
       </div>
 
-      {/* 3. Conditional View: Table View or Educational Guides */}
+      {/* 3. Conditional View: Table View, Educational Guides, or Comparison Drill */}
       {activeViewSection === 'guides' ? (
         <KanaEducationalGuides />
+      ) : activeViewSection === 'drill' ? (
+        <KanaComparisonDrill />
       ) : (
         <div className="space-y-6">
           {/* Category Filter Pills Bar */}

@@ -22,7 +22,7 @@ import {
 import { sound } from '../../utils/audio';
 import { ThemePreference } from '../../utils/themeService';
 
-export type MainAppTab = 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'admin';
+export type MainAppTab = 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'admin';
 
 interface SidebarProps {
   activeTab: string;
@@ -54,7 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onExitAdminMode
 }) => {
   const isBeranda = activeTab === 'beranda';
-  const isMateri = activeTab === 'kotoba' || activeTab === 'kana' || activeTab === 'kanji';
+  const isMateri = activeTab === 'kotoba' || activeTab === 'kana' || activeTab === 'kanji' || activeTab === 'grammar';
   const isSsw = activeTab === 'ssw';
   const isLatihan = activeTab === 'latihan';
   const isAnalitik = activeTab === 'analitik';
@@ -213,9 +213,53 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <PenTool className={`w-4 h-4 shrink-0 ${activeTab === 'kanji' ? (darkMode ? 'text-white' : 'text-[#2866B5]') : 'text-[var(--primary)]'}`} />
                   <span>Kanji N5 & N4 (424)</span>
                 </button>
+                <button
+                  onClick={() => {
+                    sound.playClick();
+                    onNavigateTab('grammar');
+                  }}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    activeTab === 'grammar' ? activeSubNavClass : inactiveSubNavClass
+                  }`}
+                >
+                  <PenTool className={`w-4 h-4 shrink-0 ${activeTab === 'grammar' ? (darkMode ? 'text-white' : 'text-[#2866B5]') : 'text-[var(--primary)]'}`} />
+                  <span>Tata Bahasa (N5–N1)</span>
+                </button>
               </div>
             )}
           </div>
+
+          {/* 2.5 Pusat Skill & Bank Soal JLPT */}
+          <button
+            onClick={() => {
+              sound.playClick();
+              onNavigateTab('skills');
+            }}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-sm transition-all duration-200 group cursor-pointer ${
+              activeTab === 'skills' ? activeNavClass : inactiveNavClass
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Sparkles className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-105 ${activeTab === 'skills' ? 'text-white' : 'text-[var(--primary)]'}`} />
+              <span>Skill & Bank JLPT</span>
+            </div>
+          </button>
+
+          {/* 2.6 Tutor & Rencana Belajar */}
+          <button
+            onClick={() => {
+              sound.playClick();
+              onNavigateTab('ai-planner');
+            }}
+            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-sm transition-all duration-200 group cursor-pointer ${
+              activeTab === 'ai-planner' ? activeNavClass : inactiveNavClass
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <BookMarked className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-105 ${activeTab === 'ai-planner' ? 'text-white' : 'text-[var(--primary)]'}`} />
+              <span>Tutor & Rencana</span>
+            </div>
+          </button>
 
           {/* 3. SSW with Midnight Ocean Badge */}
           <button

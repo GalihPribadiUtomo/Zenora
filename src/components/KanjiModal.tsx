@@ -812,10 +812,10 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
                       : evalResult.status === 'incomplete'
                       ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
-                      : 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                      : 'bg-red-500/15 border-red-500/30 text-red-300'
                   }`}>
                     <Award className={`w-5 h-5 shrink-0 mt-0.5 ${
-                      evalResult.status === 'success' ? 'text-emerald-400' : evalResult.status === 'incomplete' ? 'text-amber-400' : 'text-rose-400'
+                      evalResult.status === 'success' ? 'text-emerald-400' : evalResult.status === 'incomplete' ? 'text-amber-400' : 'text-red-400'
                     }`} />
                     <div>
                       <span className="text-xs font-black uppercase tracking-wider block">

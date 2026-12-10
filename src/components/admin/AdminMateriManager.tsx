@@ -303,7 +303,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
 
             <button
               onClick={handleResetChapter}
-              className="px-3.5 py-2.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2.5 rounded-2xl bg-red-500/10 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
               title="Reset materi bab ini ke data bawaan"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -432,7 +432,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                           </button>
                           <button
                             onClick={() => handleDeleteBunpou(idx)}
-                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-rose-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-red-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                             title="Hapus Tata Bahasa"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -541,7 +541,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                             </button>
                             <button
                               onClick={() => handleDeleteBunkei(idx)}
-                              className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-rose-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-red-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -639,7 +639,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                         </button>
                         <button
                           onClick={() => handleDeleteReibun(idx)}
-                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-rose-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-red-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -747,7 +747,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                         </button>
                         <button
                           onClick={() => handleDeleteKaiwaDialog(idx)}
-                          className="p-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-rose-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          className="p-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-red-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -853,7 +853,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                             ...bunpouForm,
                             examples: bunpouForm.examples.filter((_, i) => i !== exI)
                           })}
-                          className="text-rose-400 hover:text-rose-200"
+                          className="text-red-400 hover:text-red-200"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

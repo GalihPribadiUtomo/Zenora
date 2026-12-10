@@ -111,12 +111,12 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
         className="relative w-full max-w-3xl my-auto rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/35 shadow-[0_25px_70px_rgba(8,21,47,0.95)] text-[var(--text-primary)] overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-1.5 w-full bg-gradient-to-r from-rose-500 via-[#3978D6] to-[#69C9DF]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#7C6CF0] via-[#4B91F1] to-[#69C9DF]" />
 
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-sidebar)]/80">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300">
+            <div className="p-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300">
               <BookX className="w-4 h-4" />
             </div>
             <div>
@@ -171,7 +171,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                       if (opt === currentQ.correctAnswer) {
                         style = 'bg-emerald-500/20 border-emerald-500 text-emerald-300';
                       } else if (opt === selectedOption) {
-                        style = 'bg-rose-500/20 border-rose-500 text-rose-300';
+                        style = 'bg-red-500/20 border-red-500 text-red-300';
                       } else {
                         style = 'opacity-40 bg-[var(--bg-sidebar)] border-transparent text-[var(--text-muted)]';
                       }
@@ -206,7 +206,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
               {isSubmitted && (
                 <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[#3978D6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="text-xs space-y-1">
-                    <div className={`font-bold flex items-center gap-1.5 ${selectedOption === currentQ.correctAnswer ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    <div className={`font-bold flex items-center gap-1.5 ${selectedOption === currentQ.correctAnswer ? 'text-emerald-400' : 'text-red-400'}`}>
                       {selectedOption === currentQ.correctAnswer ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                       <span>{selectedOption === currentQ.correctAnswer ? 'Benar! Dihapus dari daftar kesalahan.' : `Kurang tepat. Jawaban: ${currentQ.correctAnswer}`}</span>
                     </div>

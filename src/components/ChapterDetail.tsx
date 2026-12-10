@@ -777,7 +777,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                             e.stopPropagation();
                             setDeletingWord(word);
                           }}
-                          className="p-1.5 rounded-xl text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-xl text-red-400 hover:text-red-200 hover:bg-red-500/20 transition-colors cursor-pointer"
                           title="Hapus kata (Akses Admin)"
                         >
                           <Trash2 className="w-4 h-4" />

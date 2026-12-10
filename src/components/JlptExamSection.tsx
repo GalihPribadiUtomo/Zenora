@@ -626,7 +626,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
           <div className="flex items-center gap-2.5">
             <div className={`flex items-center gap-2 px-4 py-1.5 rounded-xl border font-mono font-black text-base shadow-inner ${
               isWarningTime 
-                ? 'bg-rose-500/20 border-rose-500 text-rose-600 animate-pulse'
+                ? 'bg-red-500/20 border-red-500 text-red-600 animate-pulse'
                 : uiTheme === 'paper' 
                   ? 'bg-white border-[#2A2A2A]/40 text-[#1E1E1E]' 
                   : 'bg-[var(--bg-sidebar)] border-[#3978D6]/30 text-[#3978D6]'
@@ -1113,7 +1113,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                 {res.isOverallPassed ? (
                   <span className="text-emerald-600 dark:text-emerald-400">合 格 (PASSED)</span>
                 ) : (
-                  <span className="text-rose-600 dark:text-rose-400">不 合 格 (FAILED)</span>
+                  <span className="text-red-600 dark:text-red-400">不 合 格 (FAILED)</span>
                 )}
               </h2>
               <p className="text-xs opacity-80 mt-1 max-w-md">
@@ -1127,7 +1127,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
             <div className={`w-28 h-28 rounded-full border-4 flex flex-col items-center justify-center p-2 font-['Noto_Serif_JP',serif] font-black transform -rotate-12 select-none shadow-md ${
               res.isOverallPassed 
                 ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400' 
-                : 'border-rose-600 text-rose-600 dark:border-rose-400 dark:text-rose-400'
+                : 'border-red-600 text-red-600 dark:border-red-400 dark:text-red-400'
             }`}>
               <span className="text-[10px] tracking-widest border-b border-current pb-0.5">日本能力試験</span>
               <span className="text-xl my-0.5">{res.isOverallPassed ? '合 格' : '不合格'}</span>
@@ -1163,7 +1163,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                         {s.passed ? (
                           <span className="text-emerald-600 dark:text-emerald-400">合格</span>
                         ) : (
-                          <span className="text-rose-600 dark:text-rose-400">基準未満</span>
+                          <span className="text-red-600 dark:text-red-400">基準未満</span>
                         )}
                       </td>
                     </tr>
@@ -1177,7 +1177,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                       {res.isOverallPassed ? (
                         <span className="text-emerald-600 dark:text-emerald-400">合格</span>
                       ) : (
-                        <span className="text-rose-600 dark:text-rose-400">不合格</span>
+                        <span className="text-red-600 dark:text-red-400">不合格</span>
                       )}
                     </td>
                   </tr>
@@ -1263,7 +1263,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                       className={`rounded-3xl border p-6 space-y-4 shadow-[0_4px_16px_rgba(8,21,47,0.4)] ${
                         isCorrect 
                           ? 'bg-[var(--bg-surface)] border-emerald-500/30'
-                          : 'bg-[var(--bg-surface)] border-rose-500/30'
+                          : 'bg-[var(--bg-surface)] border-red-500/30'
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs">
@@ -1274,7 +1274,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                         <span className={`px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 text-xs ${
                           isCorrect 
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                            : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                            : 'bg-red-500/20 text-red-300 border border-red-500/30'
                         }`}>
                           {isCorrect ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
                           {isCorrect ? 'Benar (+Skor)' : 'Salah'}
@@ -1303,7 +1303,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                           if (isTheCorrectOne) {
                             style = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-bold';
                           } else if (isTheUserChoice && !isCorrect) {
-                            style = 'bg-rose-500/20 border-rose-500/50 text-rose-200 font-bold';
+                            style = 'bg-red-500/20 border-red-500/50 text-red-200 font-bold';
                           }
 
                           return (
@@ -1320,7 +1320,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                                 </span>
                               )}
                               {isTheUserChoice && !isCorrect && (
-                                <span className="text-[10px] font-black uppercase text-rose-400">
+                                <span className="text-[10px] font-black uppercase text-red-400">
                                   Jawaban Anda
                                 </span>
                               )}

@@ -563,7 +563,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                           </button>
                           <button
                             onClick={() => handleDeleteWord(item)}
-                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-rose-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-red-500 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                             title="Hapus Kata"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -810,7 +810,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
 
                       <button
                         onClick={() => handleDeleteAnnouncement(ann.id)}
-                        className="p-2 rounded-xl text-[var(--text-muted)] hover:text-rose-400 hover:bg-[var(--bg-card)] transition-colors self-end sm:self-center cursor-pointer"
+                        className="p-2 rounded-xl text-[var(--text-muted)] hover:text-red-400 hover:bg-[var(--bg-card)] transition-colors self-end sm:self-center cursor-pointer"
                         title="Hapus pengumuman"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -853,9 +853,9 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 </button>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-rose-500/20 space-y-3">
-                <h4 className="text-sm font-bold text-rose-300 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-rose-400" />
+              <div className="p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-red-500/20 space-y-3">
+                <h4 className="text-sm font-bold text-red-300 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-400" />
                   Reset Kustomisasi ke Data Bawaan
                 </h4>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -871,7 +871,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                       showToast('Database kustom (Materi & Kosakata) berhasil direset ke setelan awal.');
                     }
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 hover:bg-rose-500 text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-red-500/20 border border-red-500/40 hover:bg-red-500 text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
                 >
                   Reset Data Kustom
                 </button>

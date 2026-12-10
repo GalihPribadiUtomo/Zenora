@@ -53,44 +53,107 @@ export function enqueueSrsItem(item: Omit<SrsItem, 'level' | 'nextReviewAt' | 'c
   saveSrsDeck([newItem, ...deck]);
 }
 
+export interface Sm2Result {
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  nextLevel: number;
+  nextReviewAt: number;
+  forgotten: boolean;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Pure SM-2 spaced repetition scheduler (compatible with legacy level 0..5).
+ */
+export function calculateSm2Schedule(
+  current: { level?: number; easeFactor?: number; intervalDays?: number; repetitions?: number },
+  rating: 'again' | 'hard' | 'good' | 'easy',
+  nowMs = Date.now()
+): Sm2Result {
+  const quality = rating === 'again' ? 1 : rating === 'hard' ? 3 : rating === 'good' ? 4 : 5;
+  const prevEf = current.easeFactor ?? 2.5;
+  const prevReps = current.repetitions ?? (current.level || 0);
+  const prevInterval = current.intervalDays ?? (prevReps > 0 ? Math.max(1, prevReps * 2) : 0);
+
+  const nextEf = Math.max(
+    1.3,
+    Number((prevEf + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2))
+  );
+
+  if (quality < 3) {
+    return {
+      easeFactor: nextEf,
+      intervalDays: 0,
+      repetitions: 0,
+      nextLevel: 0,
+      nextReviewAt: nowMs + 10 * 60 * 1000, // 10 minutes
+      forgotten: true,
+    };
+  }
+
+  let intervalDays: number;
+  const nextReps = prevReps + 1;
+
+  if (prevReps === 0) {
+    intervalDays = rating === 'hard' ? 0.5 : rating === 'easy' ? 2 : 1;
+  } else if (prevReps === 1) {
+    intervalDays = rating === 'hard' ? 3 : rating === 'easy' ? 7 : 6;
+  } else {
+    const multiplier = rating === 'hard' ? 0.8 : rating === 'easy' ? 1.3 : 1.0;
+    intervalDays = Math.max(1, Math.round(prevInterval * nextEf * multiplier));
+  }
+
+  const nextLevel = Math.min(
+    5,
+    intervalDays >= 30 ? 5 : intervalDays >= 14 ? 4 : intervalDays >= 7 ? 3 : intervalDays >= 3 ? 2 : 1
+  );
+
+  return {
+    easeFactor: nextEf,
+    intervalDays,
+    repetitions: nextReps,
+    nextLevel,
+    nextReviewAt: nowMs + Math.round(intervalDays * DAY_MS),
+    forgotten: false,
+  };
+}
+
 export function reviewSrsItem(id: string, rating: 'again' | 'hard' | 'good' | 'easy'): SrsItem[] {
   const deck = getSrsDeck();
   const now = Date.now();
   const updated = deck.map((item) => {
     if (item.id !== id) return item;
-    let nextLevel = item.level;
-    let nextStreak = item.correctStreak;
-    let delayMs = SRS_INTERVALS_MS[0];
-
-    if (rating === 'again') {
-      nextLevel = 0;
-      nextStreak = 0;
-      delayMs = 10 * 60 * 1000; // 10 minutes
-    } else if (rating === 'hard') {
-      nextLevel = Math.max(0, item.level);
-      nextStreak = item.correctStreak + 1;
-      delayMs = SRS_INTERVALS_MS[nextLevel] * 0.5;
-    } else if (rating === 'good') {
-      nextLevel = Math.min(5, item.level + 1);
-      nextStreak = item.correctStreak + 1;
-      delayMs = SRS_INTERVALS_MS[nextLevel];
-    } else if (rating === 'easy') {
-      nextLevel = Math.min(5, item.level + 2);
-      nextStreak = item.correctStreak + 1;
-      delayMs = SRS_INTERVALS_MS[nextLevel];
-    }
+    const sm2 = calculateSm2Schedule(item, rating, now);
 
     return {
       ...item,
-      level: nextLevel,
-      correctStreak: nextStreak,
+      level: sm2.nextLevel,
+      correctStreak: sm2.forgotten ? 0 : item.correctStreak + 1,
+      easeFactor: sm2.easeFactor,
+      intervalDays: sm2.intervalDays,
+      repetitions: sm2.repetitions,
+      forgottenCount: (item.forgottenCount || 0) + (sm2.forgotten ? 1 : 0),
       lastReviewedAt: now,
-      nextReviewAt: now + delayMs
+      nextReviewAt: sm2.nextReviewAt,
     };
   });
 
   saveSrsDeck(updated);
   return updated;
+}
+
+export function getSrsRetentionStats(deck: SrsItem[], nowMs = Date.now()) {
+  const total = deck.length;
+  const dueNow = deck.filter((d) => d.nextReviewAt <= nowMs).length;
+  const mastered = deck.filter((d) => d.level >= 4).length;
+  const forgotten = deck.filter((d) => (d.forgottenCount || 0) > 0 && d.level === 0).length;
+  const reviewed = deck.filter((d) => d.lastReviewedAt !== undefined);
+  const retained = reviewed.filter((d) => d.correctStreak > 0).length;
+  const retentionRate = reviewed.length > 0 ? Math.round((retained / reviewed.length) * 100) : 100;
+
+  return { total, dueNow, mastered, forgotten, retentionRate };
 }
 
 export function syncLearnedItemsToSrs(stats: UserStats): SrsItem[] {

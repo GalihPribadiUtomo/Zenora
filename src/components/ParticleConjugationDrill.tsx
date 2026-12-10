@@ -427,7 +427,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
                   let btn = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[#3978D6]/30 text-[var(--text-primary)]';
                   if (isSubmitted) {
                     if (opt === currentParticle.correct) btn = 'bg-emerald-500/20 border-emerald-500 text-emerald-300';
-                    else if (opt === selected) btn = 'bg-rose-500/20 border-rose-500 text-rose-300';
+                    else if (opt === selected) btn = 'bg-red-500/20 border-red-500 text-red-300';
                     else btn = 'opacity-40 bg-[var(--bg-sidebar)] border-transparent text-[var(--text-muted)]';
                   }
                   return (
@@ -446,7 +446,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
               {isSubmitted && (
                 <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[#3978D6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1 text-xs">
-                    <div className={`font-bold flex items-center gap-1.5 ${selected === currentParticle.correct ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    <div className={`font-bold flex items-center gap-1.5 ${selected === currentParticle.correct ? 'text-emerald-400' : 'text-red-400'}`}>
                       {selected === currentParticle.correct ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                       <span>{selected === currentParticle.correct ? 'Tepat sekali!' : `Kurang tepat. Jawaban: ${currentParticle.correct}`}</span>
                     </div>
@@ -492,7 +492,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
                   let btn = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[#3978D6]/30 text-[var(--text-primary)]';
                   if (isSubmitted) {
                     if (opt === currentConj.correct) btn = 'bg-emerald-500/20 border-emerald-500 text-emerald-300';
-                    else if (opt === selected) btn = 'bg-rose-500/20 border-rose-500 text-rose-300';
+                    else if (opt === selected) btn = 'bg-red-500/20 border-red-500 text-red-300';
                     else btn = 'opacity-40 bg-[var(--bg-sidebar)] border-transparent text-[var(--text-muted)]';
                   }
                   return (
@@ -511,7 +511,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
               {isSubmitted && (
                 <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[#3978D6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1 text-xs">
-                    <div className={`font-bold flex items-center gap-1.5 ${selected === currentConj.correct ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    <div className={`font-bold flex items-center gap-1.5 ${selected === currentConj.correct ? 'text-emerald-400' : 'text-red-400'}`}>
                       {selected === currentConj.correct ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
                       <span>{selected === currentConj.correct ? 'Benar!' : `Jawaban: ${currentConj.correct}`}</span>
                     </div>

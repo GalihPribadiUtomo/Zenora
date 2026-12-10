@@ -10,6 +10,7 @@ import { SrsReviewModal } from './SrsReviewModal';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
 import { getDueSrsItems } from '../utils/srsService';
 import { getSavedMistakes } from '../utils/exerciseGenerator';
+import { computeGamificationSummary } from '../utils/gamificationEngine';
 import { sound } from '../utils/audio';
 import { KanjiItem, UserStats } from '../types';
 import { KANJI_DATA } from '../data/kanjiData';
@@ -184,15 +185,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* 3. Buku Catatan Kesalahan */}
-        <div className="p-5 rounded-3xl bg-[var(--bg-surface)] border border-rose-500/25 shadow-lg flex items-center justify-between gap-3">
+        <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300">
+            <div className="p-2.5 rounded-2xl bg-[var(--accent-violet-soft)] border border-[var(--border)] text-[var(--accent-violet)]">
               <BookX className="w-5 h-5" />
             </div>
             <div>
               <div className="text-xs font-black text-[var(--text-primary)]">Catatan Kesalahan</div>
               <div className="text-[11px] text-[var(--text-secondary)]">
-                <strong className="text-rose-300">{savedMistakesCount} soal</strong> perlu diulang
+                <strong className="text-[var(--accent-violet)]">{savedMistakesCount} soal</strong> perlu diulang
               </div>
             </div>
           </div>
@@ -201,13 +202,63 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               sound.playClick();
               setMistakesOpen(true);
             }}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[#1c3254] text-[var(--text-primary)] border border-rose-500/35 text-xs font-bold transition-all cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--accent-violet-soft)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold transition-all cursor-pointer"
           >
             <span>Buka</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </section>
+
+      {/* Modals for SRS & Mistake Notebook */}
+      {stats && (() => {
+        const gamification = computeGamificationSummary(stats);
+        return (
+          <section className="p-5 sm:p-6 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
+                  Level {gamification.level} · {gamification.rankTitle}
+                </div>
+                <div className="text-base font-black text-[var(--text-primary)]">
+                  {gamification.totalXp} XP <span className="text-xs font-semibold text-[var(--text-secondary)]">({gamification.xpIntoLevel}/{gamification.xpForNextLevel} XP ke level berikutnya)</span>
+                </div>
+              </div>
+              <div className="text-xs font-bold text-[var(--text-secondary)]">
+                Aktivitas Mingguan: <strong className="text-[var(--primary)]">{gamification.weeklyActivityTotal}</strong> / {gamification.weeklyTarget} poin
+              </div>
+            </div>
+
+            <div className="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#2456A6] to-[#4B91F1] transition-all duration-500"
+                style={{ width: `${gamification.levelProgressPct}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {gamification.dailyMissions.map((m) => (
+                <div
+                  key={m.id}
+                  className={`p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 ${
+                    m.completed
+                      ? 'bg-emerald-500/10 border-emerald-500/35 text-[var(--text-primary)]'
+                      : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${m.completed ? 'text-emerald-500' : 'text-[var(--text-muted)]'}`} />
+                  <div className="space-y-0.5">
+                    <div className="font-bold text-[var(--text-primary)]">{m.title}</div>
+                    <div className="text-[11px]">
+                      Progres: {m.current}/{m.target} · <strong className="text-[var(--primary)]">+{m.xpReward} XP</strong>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Modals for SRS & Mistake Notebook */}
       {stats && (

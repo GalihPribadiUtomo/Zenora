@@ -569,7 +569,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
           {currentQ.timeLimitSeconds ? (
             <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold border ${
               timeLeft <= 5 
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse' 
+                ? 'bg-red-500/20 text-red-300 border-red-500/40 animate-pulse' 
                 : 'bg-[var(--bg-sidebar)] text-[#3978D6] border-[#3978D6]/30'
             }`}>
               <Clock className="w-3.5 h-3.5" />
@@ -830,7 +830,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                   }}
                   className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all ${
                     isSpeakingActive
-                      ? 'bg-rose-500 text-white animate-pulse'
+                      ? 'bg-red-500 text-white animate-pulse'
                       : 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-md'
                   }`}
                 >
@@ -853,7 +853,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                   if (isCorrect) {
                     btnStyle = 'bg-emerald-500/20 text-emerald-400 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)]';
                   } else if (isSelected) {
-                    btnStyle = 'bg-rose-500/20 text-rose-300 border-rose-500';
+                    btnStyle = 'bg-red-500/20 text-red-300 border-red-500';
                   } else {
                     btnStyle = 'bg-[var(--bg-surface)]/40 text-[var(--text-muted)]/40 border-transparent';
                   }
@@ -873,7 +873,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                     )}
                     {isAnswerSubmitted && isSelected && !isCorrect && (
-                      <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                      <XCircle className="w-4 h-4 text-red-400 shrink-0" />
                     )}
                   </button>
                 );

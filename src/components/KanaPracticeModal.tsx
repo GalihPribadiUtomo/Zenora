@@ -298,7 +298,7 @@ export const KanaPracticeModal: React.FC<KanaPracticeModalProps> = ({
                         if (opt === currentKana.romaji) {
                           btnStyle = 'bg-emerald-500/20 text-emerald-400 border-emerald-500 shadow-xs ring-2 ring-emerald-500/30';
                         } else if (opt === selectedOption) {
-                          btnStyle = 'bg-rose-500/20 text-rose-300 border-rose-500 shadow-xs';
+                          btnStyle = 'bg-red-500/20 text-red-300 border-red-500 shadow-xs';
                         } else {
                           btnStyle = 'opacity-40 bg-[var(--bg-sidebar)]/40 text-[var(--text-muted)]/50 border-transparent';
                         }
@@ -351,7 +351,7 @@ export const KanaPracticeModal: React.FC<KanaPracticeModalProps> = ({
                         if (opt === currentKana.char) {
                           btnStyle = 'bg-emerald-500/20 text-emerald-400 border-emerald-500 shadow-xs ring-2 ring-emerald-500/30';
                         } else if (opt === selectedOption) {
-                          btnStyle = 'bg-rose-500/20 text-rose-300 border-rose-500 shadow-xs';
+                          btnStyle = 'bg-red-500/20 text-red-300 border-red-500 shadow-xs';
                         } else {
                           btnStyle = 'opacity-40 bg-[var(--bg-sidebar)]/40 text-[var(--text-muted)]/50 border-transparent';
                         }
@@ -442,7 +442,7 @@ export const KanaPracticeModal: React.FC<KanaPracticeModalProps> = ({
                       <span className={`font-bold flex items-center gap-1.5 ${
                         (mode === 'recognition' ? selectedOption === currentKana.romaji : selectedOption === currentKana.char)
                           ? 'text-emerald-400'
-                          : 'text-rose-400'
+                          : 'text-red-400'
                       }`}>
                         {(mode === 'recognition' ? selectedOption === currentKana.romaji : selectedOption === currentKana.char)
                           ? <CheckCircle2 className="w-4 h-4" />

@@ -21,6 +21,15 @@ export default defineConfig({
           if (id.includes('kanjivg') || id.includes('kanji-data')) {
             return 'data-kanjivg';
           }
+          if (id.includes('/src/data/kotobaData') || id.includes('\\src\\data\\kotobaData')) {
+            return 'data-kotoba';
+          }
+          if (id.includes('/src/data/kanjiData') || id.includes('\\src\\data\\kanjiData')) {
+            return 'data-kanji';
+          }
+          if (id.includes('/src/data/jlptExamData') || id.includes('\\src\\data\\jlptExamData')) {
+            return 'data-jlpt-exam';
+          }
         },
       },
     },

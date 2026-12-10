@@ -377,7 +377,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
               sound.playClick();
               setMistakeModalOpen(true);
             }}
-            className="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 flex items-center justify-center gap-1.5 transition-all"
+            className="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 flex items-center justify-center gap-1.5 transition-all"
             title="Buka Buku Catatan Kesalahan"
           >
             <BookX className="w-4 h-4" />
@@ -779,7 +779,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                     if (isCorrect) {
                       btnStyle = 'border-emerald-500 bg-emerald-500/15 text-emerald-400 font-bold shadow-[0_0_20px_rgba(16,185,129,0.3)] animate-success-pulse';
                     } else if (isSelected) {
-                      btnStyle = 'border-rose-500 bg-rose-500/15 text-rose-300 font-bold shadow-[0_0_20px_rgba(244,63,94,0.3)] animate-shake-soft';
+                      btnStyle = 'border-red-500 bg-red-500/15 text-red-300 font-bold shadow-[0_0_20px_rgba(244,63,94,0.3)] animate-shake-soft';
                     } else {
                       btnStyle = 'border-[#3978D6]/10 opacity-40 text-[var(--text-muted)]/60';
                     }
@@ -794,7 +794,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                     >
                       <span>{opt}</span>
                       {isAnswerSubmitted && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-                      {isAnswerSubmitted && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-rose-400" />}
+                      {isAnswerSubmitted && isSelected && !isCorrect && <XCircle className="w-4 h-4 text-red-400" />}
                     </button>
                   );
                 })}
