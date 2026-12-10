@@ -71,17 +71,18 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       const pct = item.total && item.total > 0 ? Math.round((item.score / item.total) * 100) : item.score;
       return Math.min(100, Math.max(0, pct));
     });
-    const width = 380;
-    const height = 108;
-    const padLeft = 32;
+    const width = 420;
+    const height = 124;
+    const padLeft = 36;
     const padRight = 14;
-    const padY = 14;
+    const padTop = 24;
+    const padBottom = 10;
     const usableW = width - padLeft - padRight;
-    const usableH = height - padY * 2;
+    const usableH = height - padTop - padBottom;
 
     const coords = values.map((val, i) => {
       const x = padLeft + (i / (count - 1)) * usableW;
-      const y = padY + usableH - (val / 100) * usableH;
+      const y = padTop + usableH - (val / 100) * usableH;
       return { x, y, val };
     });
 
@@ -94,12 +95,15 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       })
       .join(' ');
 
+    const baselineY = (padTop + usableH).toFixed(1);
+    const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baselineY} L ${coords[0].x.toFixed(1)} ${baselineY} Z`;
+
     const gridLines = [100, 75, 50, 25, 0].map((pct) => ({
       pct,
-      y: padY + usableH - (pct / 100) * usableH,
+      y: padTop + usableH - (pct / 100) * usableH,
     }));
 
-    return { coords, linePath, gridLines, width, height, padLeft, padRight };
+    return { coords, linePath, areaPath, gridLines, width, height, padLeft, padRight };
   }, [filteredHistory]);
 
   const kotobaPct = totalKotoba > 0 ? Math.min(100, Math.round((learnedKotobaCount / totalKotoba) * 100)) : 0;
@@ -110,13 +114,13 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
     { label: 'Kosakata', value: `${kotobaPct}%`, dotClass: 'bg-[var(--accent)]' },
     { label: 'Kanji', value: `${kanjiPct}%`, dotClass: 'bg-[var(--primary)]' },
     { label: 'Grammar', value: `${grammarPct}%`, dotClass: 'bg-[var(--success)]' },
-    { label: 'Akurasi', value: `${avgAccuracy}%`, dotClass: 'bg-[var(--secondary)]' },
+    { label: 'Akurasi', value: `${avgAccuracy}%`, dotClass: 'bg-[#7FA8C9]' },
   ];
 
   const lastPt = chartPoints.coords[chartPoints.coords.length - 1];
 
   return (
-    <div className="h-full bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-3">
+    <div className="h-full bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-2">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <BarChart3 className="w-4 h-4 text-[var(--text-primary)]" />
@@ -125,7 +129,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
           </h3>
         </div>
 
-        <div className="flex items-center gap-1 p-0.5 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)]">
+        <div className="flex items-center gap-1">
           {TIME_RANGES.map((item) => {
             const active = range === item.id;
             return (
@@ -133,10 +137,10 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setRange(item.id)}
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-2xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
                 }`}
               >
                 {item.label}
@@ -150,10 +154,17 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       <div className="relative">
         <svg
           viewBox={`0 0 ${chartPoints.width} ${chartPoints.height}`}
-          className="w-full h-28 overflow-visible"
+          className="w-full h-32 overflow-visible"
           role="img"
           aria-label="Grafik perkembangan belajar"
         >
+          <defs>
+            <linearGradient id="zenoraProgressArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
+            </linearGradient>
+          </defs>
+
           {chartPoints.gridLines.map((g) => (
             <g key={g.pct}>
               <line
@@ -165,10 +176,10 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
                 strokeWidth="1"
               />
               <text
-                x={chartPoints.padLeft - 6}
+                x={chartPoints.padLeft - 8}
                 y={g.y + 3}
                 textAnchor="end"
-                fontSize="9"
+                fontSize="10"
                 fill="var(--text-secondary)"
               >
                 {g.pct}%
@@ -176,11 +187,13 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
             </g>
           ))}
 
+          <path d={chartPoints.areaPath} fill="url(#zenoraProgressArea)" />
+
           <path
             d={chartPoints.linePath}
             fill="none"
             stroke="var(--accent)"
-            strokeWidth="2"
+            strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -190,21 +203,21 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
               key={idx}
               cx={pt.x}
               cy={pt.y}
-              r={idx === chartPoints.coords.length - 1 ? 3.5 : 2.8}
+              r={idx === chartPoints.coords.length - 1 ? 4 : 3.2}
               fill="var(--accent)"
               stroke="var(--bg-card)"
-              strokeWidth="1.5"
+              strokeWidth="1.8"
             />
           ))}
 
           {lastPt && (
-            <g transform={`translate(${Math.min(chartPoints.width - 36, lastPt.x - 16)}, ${Math.max(2, lastPt.y - 22)})`}>
-              <rect width="34" height="16" rx="5" fill="var(--primary)" />
+            <g transform={`translate(${Math.min(chartPoints.width - 40, lastPt.x - 18)}, ${Math.max(0, lastPt.y - 24)})`}>
+              <rect width="36" height="18" rx="6" fill="var(--primary)" />
               <text
-                x="17"
-                y="11"
+                x="18"
+                y="12"
                 textAnchor="middle"
-                fontSize="9"
+                fontSize="10"
                 fontWeight="700"
                 fill="var(--primary-foreground)"
               >
@@ -215,15 +228,15 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
         </svg>
       </div>
 
-      {/* Inline Legend Row */}
-      <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7 pt-2 border-t border-[var(--divider)]">
+      {/* Clean Centered Legend Row */}
+      <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7 pt-1">
         {legends.map((item) => (
           <div
             key={item.label}
             title={`${item.label}: ${item.value}`}
             className="flex items-center gap-1.5 text-xs"
           >
-            <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
+            <span className={`w-2.5 h-2.5 rounded-full ${item.dotClass}`} />
             <span className="text-[var(--text-secondary)] font-medium">{item.label}</span>
           </div>
         ))}

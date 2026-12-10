@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Brain,
   BookX,
   ArrowRight,
   Cloud,
@@ -10,6 +9,8 @@ import {
   History,
   BookOpen,
   Clock,
+  CheckCircle2,
+  Trophy,
 } from 'lucide-react';
 import { HeroSection } from './homepage/HeroSection';
 import { LearningStatsWidget } from './homepage/LearningStatsWidget';
@@ -292,7 +293,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 char: 'あ',
                 title: 'Latihan Hiragana',
                 sub: 'Pemula',
-                tone: 'bg-[var(--surface-secondary)] text-[var(--text-primary)]',
+                tone: darkMode
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'bg-[#E2E8EE] text-[var(--text-primary)]',
                 action: () => onNavigate('kana'),
               },
               {
@@ -300,7 +303,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 char: '漢',
                 title: 'Kanji Dasar',
                 sub: 'N5',
-                tone: 'bg-[var(--surface-secondary)] text-[var(--text-primary)]',
+                tone: darkMode
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'bg-[#E2E8EE] text-[var(--text-primary)]',
                 action: () => onNavigate('kanji'),
               },
               {
@@ -319,7 +324,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   sound.playClick();
                   item.action();
                 }}
-                className="p-3.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)]/70 border border-[var(--border)] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group shadow-2xs"
+                className="p-3.5 rounded-2xl bg-[var(--surface-secondary)]/85 hover:bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
@@ -343,7 +348,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* Right 5 cols: Aktivitas Terbaru (Timeline Vertikal Data Riil) */}
-        <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+        <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <History className="w-4 h-4 text-[var(--text-primary)]" />
@@ -362,24 +367,53 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
 
           {(stats?.quizHistory || []).length === 0 ? (
-            <div className="py-5 px-4 text-center text-xs text-[var(--text-secondary)] bg-[var(--surface-secondary)]/70 rounded-xl border border-[var(--border)]">
-              Belum ada aktivitas belajar. Selesaikan kuis pertama untuk melihat riwayat Anda di sini.
+            <div className="flex-1 flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[var(--surface-secondary)]/70 border border-[var(--border)]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                  <Trophy className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                    Belum ada aktivitas latihan
+                  </div>
+                  <div className="text-[11px] text-[var(--text-secondary)] truncate">
+                    Mulai kuis pertama untuk mencatat progres Anda
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onNavigate('latihan');
+                }}
+                className="px-3 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-[11px] font-bold shrink-0 cursor-pointer"
+              >
+                Mulai
+              </button>
             </div>
           ) : (
-            <div className="relative pl-4 space-y-3 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-[var(--border)]">
+            <div className="space-y-2.5">
               {(stats?.quizHistory || []).slice(-3).reverse().map((q, idx) => (
                 <div
                   key={`${q.date}-${idx}`}
-                  className="relative flex items-center justify-between gap-2 text-xs"
+                  className="flex items-center justify-between gap-2.5 text-xs"
                 >
-                  <span
-                    className={`absolute -left-4 w-2.5 h-2.5 rounded-full border-2 ${
-                      idx === 0
-                        ? 'bg-[var(--accent)] border-[var(--accent-soft)]'
-                        : 'bg-[var(--bg-card)] border-[var(--accent)]'
-                    }`}
-                  />
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CheckCircle2
+                      className={`w-4 h-4 shrink-0 ${
+                        idx === 0 ? 'text-[var(--accent)]' : 'text-[var(--success)]'
+                      }`}
+                    />
+                    <div
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
+                        idx === 0
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'bg-[var(--success-bg)] text-[var(--success)]'
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                    </div>
                     <span className="font-semibold text-[var(--text-primary)] truncate capitalize">
                       Latihan {q.subject} ({q.score}/{q.total})
                     </span>
