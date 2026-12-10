@@ -1,14 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Search, 
-  Bell, 
-  Volume2, 
-  VolumeX, 
-  Menu, 
-  User as UserIcon,
-  Sparkles,
-  Cloud,
-  ShieldCheck
+import {
+  Search,
+  Bell,
+  Menu,
+  ShieldCheck,
 } from 'lucide-react';
 import { sound } from '../../utils/audio';
 import { NotificationCenterDropdown } from '../NotificationCenterDropdown';
@@ -16,7 +11,7 @@ import { getUnreadCount } from '../../utils/notificationService';
 import {
   getStoredFuriganaPreference,
   applyFuriganaPreference,
-  FURIGANA_CHANGED_EVENT
+  FURIGANA_CHANGED_EVENT,
 } from '../../utils/furiganaService';
 
 interface TopNavigationProps {
@@ -24,8 +19,8 @@ interface TopNavigationProps {
   onOpenAuth: () => void;
   onNavigateToProfile?: () => void;
   user: any;
-  soundEnabled: boolean;
-  setSoundEnabled: (val: boolean) => void;
+  soundEnabled?: boolean;
+  setSoundEnabled?: (val: boolean) => void;
   isSyncing?: boolean;
   onOpenMobileMenu?: () => void;
   streakDays?: number;
@@ -39,21 +34,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onOpenAuth,
   onNavigateToProfile,
   user,
-  soundEnabled,
-  setSoundEnabled,
-  isSyncing = false,
   onOpenMobileMenu,
-  streakDays = 0,
   isAdminMode = false,
   onNavigateToAdmin,
-  onNavigate
+  onNavigate,
 }) => {
   const [showFurigana, setShowFurigana] = useState<boolean>(() => getStoredFuriganaPreference());
-
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(() => getUnreadCount(user?.id));
 
-  // Sync unread count reactively
   useEffect(() => {
     const updateCount = () => {
       setUnreadCount(getUnreadCount(user?.id));
@@ -63,7 +52,6 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
     return () => window.removeEventListener('zenora-notifications-changed', updateCount);
   }, [user?.id]);
 
-  // Keep Furigana state synchronized globally across TopNavigation and Profile Settings
   useEffect(() => {
     applyFuriganaPreference(showFurigana);
   }, [showFurigana]);
@@ -80,123 +68,91 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   }, [showFurigana]);
 
   return (
-    <header className="sticky top-0 z-30 w-full px-2.5 sm:px-6 lg:px-8 py-2.5 sm:py-3 bg-[var(--bg-header)] border-b border-[var(--border)] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-        
+    <header className="sticky top-0 z-30 w-full px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 bg-[var(--bg-header)] border-b border-[var(--border)] transition-colors duration-200">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
         {/* Left: Mobile Menu Trigger (hidden on lg) */}
         <div className="flex items-center gap-2 lg:hidden shrink-0">
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
-              if (onOpenMobileMenu) onOpenMobileMenu();
+              onOpenMobileMenu?.();
             }}
-            className="p-2 rounded-xl sm:rounded-2xl bg-[var(--bg-base)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--primary)]/40 transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-[var(--bg-base)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             aria-label="Buka Menu"
           >
             <Menu className="w-5 h-5" />
           </button>
-          
-          <div className="hidden min-[380px]:flex items-center gap-2">
-            <span className="text-base sm:text-lg font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
-              ZENORA
-            </span>
-          </div>
+          <span className="hidden min-[380px]:inline text-base font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
+            ZENORA
+          </span>
         </div>
 
-        {/* Center: Search Bar with Ctrl+K */}
-        <div className="flex-1 min-w-0 max-w-xl mx-auto">
-          <div 
+        {/* Center: Clean Search Bar */}
+        <div className="flex-1 min-w-0 max-w-xl">
+          <button
+            type="button"
             onClick={() => {
               sound.playClick();
               onOpenSearch();
             }}
-            className="group cursor-pointer flex items-center justify-between px-3.5 sm:px-4 py-2 rounded-full bg-[var(--bg-base)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] hover:border-[var(--primary)]/60 transition-all duration-200"
+            className="w-full group cursor-pointer flex items-center justify-between px-3.5 sm:px-4 py-2 rounded-full bg-[var(--bg-base)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           >
-            <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] min-w-0">
-              <Search className="w-4 h-4 text-[var(--primary)] shrink-0 group-hover:scale-105 transition-transform" />
+            <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] min-w-0">
+              <Search className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
               <span className="hidden sm:inline truncate">Cari materi, kosakata, atau kanji...</span>
               <span className="sm:hidden truncate">Cari...</span>
-            </div>
+            </span>
 
-            <div className="flex items-center gap-1.5">
-              <kbd className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-card)] text-[var(--text-secondary)] text-[11px] font-mono border border-[var(--border)]">
-                Ctrl + K
-              </kbd>
-            </div>
-          </div>
+            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--bg-card)] text-[var(--text-secondary)] text-[11px] font-mono border border-[var(--border)]">
+              Ctrl + K
+            </kbd>
+          </button>
         </div>
 
-        {/* Right Section: Sound, Cloud Sync, Notification & User Avatar */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          
-          {/* Cloud Sync Status */}
-          {isSyncing && (
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[11px] text-[var(--text-secondary)] animate-pulse">
-              <Cloud className="w-3.5 h-3.5 text-[var(--secondary-accent)]" />
-              <span className="hidden md:inline">Syncing...</span>
-            </div>
-          )}
-
-          {/* Furigana Visibility Toggle */}
+        {/* Right: Furigana ON/OFF, Notification Bell, Admin (if active), Profile Avatar */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               setShowFurigana(!showFurigana);
             }}
-            className={`px-3 sm:px-3.5 py-2 rounded-full border text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 rounded-full border text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
               showFurigana
-                ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
-                : 'bg-[var(--bg-surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]'
+                : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
-            title={showFurigana ? 'Sembunyikan Furigana (Mode Tantangan Kanji)' : 'Tampilkan Furigana'}
+            title={showFurigana ? 'Sembunyikan Furigana' : 'Tampilkan Furigana'}
             aria-label="Toggle Furigana"
           >
             <span className="kanji-font text-sm leading-none">{showFurigana ? 'ふ' : '漢'}</span>
             <span className="hidden md:inline">{showFurigana ? 'Furigana ON' : 'Furigana OFF'}</span>
           </button>
 
-          {/* Sound Toggle */}
-          <button
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              if (next) sound.playCorrect();
-            }}
-            className="p-2.5 rounded-full bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-2xs cursor-pointer"
-            title={soundEnabled ? 'Matikan Suara Audio' : 'Aktifkan Suara Audio'}
-            aria-label="Toggle Audio"
-          >
-            {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[var(--text-primary)]" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-[var(--text-muted)]" />
-            )}
-          </button>
-
-          {/* Notification Bell with Functional Center */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => {
                 sound.playClick();
                 setIsNotificationOpen(!isNotificationOpen);
               }}
-              className={`relative p-2.5 rounded-full border transition-all shadow-2xs cursor-pointer ${
+              className={`relative p-2.5 rounded-full border transition-colors cursor-pointer ${
                 isNotificationOpen
-                  ? 'bg-[var(--surface-secondary)] border-[var(--primary)] text-[var(--text-primary)] shadow-sm'
-                  : 'bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--surface-secondary)] border-[var(--accent)] text-[var(--text-primary)]'
+                  : 'bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--text-primary)]'
               }`}
-              title="Pusat Notifikasi Pembelajaran"
+              title="Notifikasi"
               aria-label="Pusat Notifikasi"
             >
-              <Bell className="w-4 h-4 text-[var(--text-primary)]" />
+              <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC535B] text-white text-[10px] font-black flex items-center justify-center shadow-sm border border-[var(--bg-header)]">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-white text-[10px] font-black flex items-center justify-center border border-[var(--bg-header)]">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
             </button>
 
-            {/* Notification Center Dropdown */}
             <NotificationCenterDropdown
               isOpen={isNotificationOpen}
               onClose={() => setIsNotificationOpen(false)}
@@ -206,41 +162,36 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             />
           </div>
 
-          {/* Admin Mode Badge Trigger */}
           {isAdminMode && (
             <button
+              type="button"
               onClick={() => {
                 sound.playClick();
-                if (onNavigateToAdmin) onNavigateToAdmin();
+                onNavigateToAdmin?.();
               }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-soft)] border border-[var(--primary)]/40 text-[var(--primary)] text-xs font-black shadow-2xs hover:brightness-105 transition-all cursor-pointer animate-fade-in"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/40 text-[var(--accent)] text-xs font-black cursor-pointer"
               title="Buka Konsol Administrator"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
-              <span>CMS ADMIN</span>
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>CMS</span>
             </button>
           )}
 
-          {/* User Profile Avatar */}
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
-              if (onNavigateToProfile) {
-                onNavigateToProfile();
-              } else {
-                onOpenAuth();
-              }
+              if (onNavigateToProfile) onNavigateToProfile();
+              else onOpenAuth();
             }}
-            className="flex items-center justify-center p-0.5 rounded-full bg-[var(--bg-card)] hover:ring-2 hover:ring-[var(--primary)]/40 border border-[var(--border)] transition-all group shadow-2xs cursor-pointer"
-            title={user ? `${user.email?.split('@')[0] || 'Profil'} — Buka Profil & Pengaturan` : 'Masuk / Daftar Akun'}
+            className="flex items-center justify-center p-0.5 rounded-full bg-[var(--bg-card)] hover:ring-2 hover:ring-[var(--accent)]/40 border border-[var(--border)] transition-all cursor-pointer"
+            title={user ? `${user.email?.split('@')[0] || 'Profil'} — Buka Profil` : 'Masuk / Daftar Akun'}
           >
-            <div className="w-9 h-9 rounded-full bg-[var(--primary)] flex items-center justify-center text-white font-black text-sm shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-black text-xs">
               {user?.email ? user.email.charAt(0).toUpperCase() : 'Z'}
             </div>
           </button>
-
         </div>
-
       </div>
     </header>
   );

@@ -110,7 +110,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       value: `${kanjiPct}%`,
       sub: `${learnedKanjiCount}/${totalKanji}`,
       icon: Languages,
-      toneClass: 'text-[var(--accent)] bg-[var(--accent)]/12',
+      toneClass: 'text-[var(--primary)] bg-[var(--surface-secondary)]',
     },
     {
       label: 'Grammar',
@@ -155,7 +155,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
                 onClick={() => setRange(item.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
                   active
-                    ? 'bg-[var(--primary)] text-white shadow-sm'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >

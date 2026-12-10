@@ -163,16 +163,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                onOpenAuth();
-              }}
-              className="px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
-            >
-              Masuk / Tautkan Akun
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenAuth();
+                }}
+                className="px-4 py-2 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold transition-all cursor-pointer shadow-xs"
+              >
+                Masuk / Tautkan Akun
+              </button>
             <button
               type="button"
               onClick={() => setGuestBannerDismissed(true)}
@@ -244,7 +244,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     sound.playClick();
                     onSelectChapter(1);
                   }}
-                  className="px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
+                  className="px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
                 >
                   <span>Lanjutkan</span>
                   <ArrowRight className="w-3.5 h-3.5" />
