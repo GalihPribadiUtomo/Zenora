@@ -162,12 +162,12 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               setSoundEnabled(next);
               if (next) sound.playCorrect();
             }}
-            className="p-2.5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-xs"
+            className="p-2.5 rounded-full bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all shadow-2xs cursor-pointer"
             title={soundEnabled ? 'Matikan Suara Audio' : 'Aktifkan Suara Audio'}
             aria-label="Toggle Audio"
           >
             {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[var(--primary)]" />
+              <Volume2 className="w-4 h-4 text-[var(--text-primary)]" />
             ) : (
               <VolumeX className="w-4 h-4 text-[var(--text-muted)]" />
             )}
@@ -180,17 +180,17 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 sound.playClick();
                 setIsNotificationOpen(!isNotificationOpen);
               }}
-              className={`relative p-2.5 rounded-2xl border transition-all shadow-xs cursor-pointer ${
+              className={`relative p-2.5 rounded-full border transition-all shadow-2xs cursor-pointer ${
                 isNotificationOpen
-                  ? 'bg-[var(--bg-elevated)] border-[var(--primary)] text-[var(--text-primary)] shadow-sm'
-                  : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'bg-[var(--surface-secondary)] border-[var(--primary)] text-[var(--text-primary)] shadow-sm'
+                  : 'bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
               title="Pusat Notifikasi Pembelajaran"
               aria-label="Pusat Notifikasi"
             >
-              <Bell className="w-4 h-4 text-[var(--text-secondary)]" />
+              <Bell className="w-4 h-4 text-[var(--text-primary)]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-white text-[10px] font-black flex items-center justify-center shadow-sm border border-[var(--bg-base)]">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC535B] text-white text-[10px] font-black flex items-center justify-center shadow-sm border border-[var(--bg-header)]">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -213,7 +213,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 sound.playClick();
                 if (onNavigateToAdmin) onNavigateToAdmin();
               }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)]/30 to-[var(--primary)]/30 border border-[var(--primary)]/50 text-[var(--text-primary)] text-xs font-black shadow-sm hover:brightness-110 transition-all cursor-pointer animate-fade-in"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--primary-soft)] border border-[var(--primary)]/40 text-[var(--primary)] text-xs font-black shadow-2xs hover:brightness-105 transition-all cursor-pointer animate-fade-in"
               title="Buka Konsol Administrator"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
@@ -231,15 +231,12 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 onOpenAuth();
               }
             }}
-            className="flex items-center gap-2 p-1 pl-1 pr-1.5 sm:pr-3 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--primary)]/50 transition-all group shadow-xs cursor-pointer"
-            title={user ? 'Buka Profil & Pengaturan' : 'Masuk / Daftar Akun'}
+            className="flex items-center justify-center p-0.5 rounded-full bg-[var(--bg-card)] hover:ring-2 hover:ring-[var(--primary)]/40 border border-[var(--border)] transition-all group shadow-2xs cursor-pointer"
+            title={user ? `${user.email?.split('@')[0] || 'Profil'} — Buka Profil & Pengaturan` : 'Masuk / Daftar Akun'}
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[var(--primary-deep)] to-[var(--primary)] flex items-center justify-center text-white font-black text-sm shadow-sm group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-full bg-[var(--primary)] flex items-center justify-center text-white font-black text-sm shadow-xs group-hover:scale-105 transition-transform">
               {user?.email ? user.email.charAt(0).toUpperCase() : 'Z'}
             </div>
-            <span className="hidden sm:inline text-xs font-bold text-[var(--text-primary)] max-w-[100px] truncate">
-              {user?.email ? user.email.split('@')[0] : 'Masuk'}
-            </span>
           </button>
 
         </div>

@@ -63,22 +63,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const [materiExpanded, setMateriExpanded] = useState(isMateri);
 
-  const activeNavClass = darkMode
-    ? 'bg-gradient-to-r from-[#205FB8] to-[#4B91F1] text-white shadow-sm'
-    : 'bg-gradient-to-r from-[#205FB8] to-[#4B91F1] text-white shadow-sm';
+  const activeNavClass =
+    'relative bg-[var(--accent-soft)] text-[var(--primary)] shadow-xs before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[var(--primary)]';
   const inactiveNavClass =
-    'text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--accent-soft)]/70';
-  const activeSubNavClass = darkMode
-    ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--primary)]/50'
-    : 'bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--primary)]/35';
+    'text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--accent-soft)]/60';
+  const activeSubNavClass =
+    'bg-[var(--bg-card)] text-[var(--primary)] border border-[var(--border)] shadow-2xs';
   const inactiveSubNavClass =
-    'text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--accent-soft)]/50';
+    'text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60';
 
   return (
     <aside className="w-60 xl:w-64 shrink-0 h-screen sticky top-0 flex flex-col justify-between bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)] p-4 z-40 select-none overflow-y-auto transition-colors duration-200">
       
       {/* Top Section: Logo & Nav items */}
-      <div className="space-y-6">
+      <div className="space-y-5">
         
         {/* Brand Logo */}
         <div 
@@ -86,23 +84,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             sound.playClick();
             onNavigateTab('beranda');
           }}
-          className="flex items-center gap-3 px-2 py-2 cursor-pointer group"
+          className="flex items-center gap-3 px-2 py-1.5 cursor-pointer group"
         >
-          <div className="relative w-10 h-10 rounded-xl bg-[var(--primary)] shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center">
-            <span className="text-white font-black text-xl font-['Manrope']">
+          <div className="relative w-9 h-9 rounded-xl bg-[var(--primary)] shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
+            <span className="text-white font-black text-lg font-['Manrope']">
               Z
             </span>
           </div>
 
           <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-black tracking-wide text-[var(--text-primary)] font-['Manrope']">
-                ZENORA
-              </span>
-              <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--border)] leading-none">
-                日本語
-              </span>
-            </div>
+            <span className="text-base font-black tracking-wide text-[var(--text-primary)] font-['Manrope'] leading-tight">
+              ZENORA
+            </span>
             <span className="text-[11px] text-[var(--text-muted)] font-medium tracking-tight">
               Japanese Learning
             </span>
@@ -145,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               isBeranda ? activeNavClass : inactiveNavClass
             }`}
           >
-            <Home className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-105 ${isBeranda ? 'text-white' : 'text-[var(--primary)]'}`} />
+            <Home className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-105 ${isBeranda ? 'text-[var(--primary)]' : 'text-[var(--text-secondary)]'}`} />
             <span>Beranda</span>
           </button>
 
@@ -318,13 +311,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               sound.playClick();
               onNavigateTab('profil');
             }}
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-sm transition-all duration-200 group cursor-pointer ${
-              isProfil
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-sm transition-all duration-200 group cursor-pointer ${
+              isProfil ? activeNavClass : inactiveNavClass
             }`}
           >
-            <UserIcon className={`w-5 h-5 transition-transform group-hover:scale-110 ${isProfil ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
+            <UserIcon className={`w-[18px] h-[18px] shrink-0 transition-transform group-hover:scale-105 ${isProfil ? 'text-[var(--primary)]' : 'text-[var(--text-secondary)]'}`} />
             <span>{user ? (user.email?.split('@')[0] || 'Profil') : 'Profil'}</span>
           </button>
 
