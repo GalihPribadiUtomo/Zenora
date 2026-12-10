@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Search,
   Bell,
+  Volume2,
+  VolumeX,
   Menu,
   ShieldCheck,
 } from 'lucide-react';
@@ -19,8 +21,8 @@ interface TopNavigationProps {
   onOpenAuth: () => void;
   onNavigateToProfile?: () => void;
   user: any;
-  soundEnabled?: boolean;
-  setSoundEnabled?: (val: boolean) => void;
+  soundEnabled: boolean;
+  setSoundEnabled: (val: boolean) => void;
   isSyncing?: boolean;
   onOpenMobileMenu?: () => void;
   streakDays?: number;
@@ -34,6 +36,8 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onOpenAuth,
   onNavigateToProfile,
   user,
+  soundEnabled,
+  setSoundEnabled,
   onOpenMobileMenu,
   isAdminMode = false,
   onNavigateToAdmin,
@@ -68,9 +72,9 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   }, [showFurigana]);
 
   return (
-    <header className="sticky top-0 z-30 w-full px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 bg-[var(--bg-header)] border-b border-[var(--border)] transition-colors duration-200">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        {/* Left: Mobile Menu Trigger (hidden on lg) */}
+    <header className="sticky top-0 z-30 w-full h-[76px] px-3 sm:px-6 lg:px-8 flex items-center bg-[var(--bg-header)] border-b border-[var(--border)] transition-colors duration-200">
+      <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-3">
+        {/* Mobile Menu Trigger */}
         <div className="flex items-center gap-2 lg:hidden shrink-0">
           <button
             type="button"
@@ -83,12 +87,12 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="hidden min-[380px]:inline text-base font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
+          <span className="hidden min-[380px]:inline text-sm font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
             ZENORA
           </span>
         </div>
 
-        {/* Center: Clean Search Bar */}
+        {/* Left-to-Center Search Bar */}
         <div className="flex-1 min-w-0 max-w-xl">
           <button
             type="button"
@@ -96,7 +100,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               sound.playClick();
               onOpenSearch();
             }}
-            className="w-full group cursor-pointer flex items-center justify-between px-3.5 sm:px-4 py-2 rounded-full bg-[var(--bg-base)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="w-full group cursor-pointer flex items-center justify-between px-4 py-2 rounded-full bg-[var(--bg-base)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           >
             <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] min-w-0">
               <Search className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
@@ -110,15 +114,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           </button>
         </div>
 
-        {/* Right: Furigana ON/OFF, Notification Bell, Admin (if active), Profile Avatar */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* Right: Furigana ON/OFF, Audio Toggle, Notification Bell, User Avatar */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               setShowFurigana(!showFurigana);
             }}
-            className={`px-3 sm:px-3.5 py-2 rounded-full border text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
               showFurigana
                 ? 'bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]'
                 : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -126,8 +130,26 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             title={showFurigana ? 'Sembunyikan Furigana' : 'Tampilkan Furigana'}
             aria-label="Toggle Furigana"
           >
-            <span className="kanji-font text-sm leading-none">{showFurigana ? 'ふ' : '漢'}</span>
+            <span className="kanji-font text-xs leading-none">[あ]</span>
             <span className="hidden md:inline">{showFurigana ? 'Furigana ON' : 'Furigana OFF'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              if (next) sound.playCorrect();
+            }}
+            className="p-2.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-primary)] transition-colors cursor-pointer"
+            title={soundEnabled ? 'Matikan Suara Audio' : 'Aktifkan Suara Audio'}
+            aria-label="Toggle Audio"
+          >
+            {soundEnabled ? (
+              <Volume2 className="w-4 h-4" />
+            ) : (
+              <VolumeX className="w-4 h-4 text-[var(--text-secondary)]" />
+            )}
           </button>
 
           <div className="relative">
@@ -137,7 +159,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 sound.playClick();
                 setIsNotificationOpen(!isNotificationOpen);
               }}
-              className={`relative p-2.5 rounded-full border transition-colors cursor-pointer ${
+              className={`relative p-2.5 rounded-xl border transition-colors cursor-pointer ${
                 isNotificationOpen
                   ? 'bg-[var(--surface-secondary)] border-[var(--accent)] text-[var(--text-primary)]'
                   : 'bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--text-primary)]'
@@ -147,7 +169,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--accent)] text-white text-[10px] font-black flex items-center justify-center border border-[var(--bg-header)]">
+                <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#D66C72] text-white text-[10px] font-bold flex items-center justify-center border border-[var(--bg-header)]">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -169,7 +191,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 sound.playClick();
                 onNavigateToAdmin?.();
               }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/40 text-[var(--accent)] text-xs font-black cursor-pointer"
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/40 text-[var(--accent)] text-xs font-bold cursor-pointer"
               title="Buka Konsol Administrator"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -187,8 +209,8 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             className="flex items-center justify-center p-0.5 rounded-full bg-[var(--bg-card)] hover:ring-2 hover:ring-[var(--accent)]/40 border border-[var(--border)] transition-all cursor-pointer"
             title={user ? `${user.email?.split('@')[0] || 'Profil'} — Buka Profil` : 'Masuk / Daftar Akun'}
           >
-            <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-black text-xs">
-              {user?.email ? user.email.charAt(0).toUpperCase() : 'Z'}
+            <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs">
+              {user?.email ? user.email.charAt(0).toUpperCase() : 'S'}
             </div>
           </button>
         </div>

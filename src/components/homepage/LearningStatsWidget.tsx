@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BarChart3, BookOpen, Languages, Sparkles, Target } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 
 interface QuizHistoryItem {
   id?: string;
@@ -71,15 +71,16 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       const pct = item.total && item.total > 0 ? Math.round((item.score / item.total) * 100) : item.score;
       return Math.min(100, Math.max(0, pct));
     });
-    const width = 320;
-    const height = 96;
-    const padX = 14;
+    const width = 380;
+    const height = 108;
+    const padLeft = 32;
+    const padRight = 14;
     const padY = 14;
-    const usableW = width - padX * 2;
+    const usableW = width - padLeft - padRight;
     const usableH = height - padY * 2;
 
     const coords = values.map((val, i) => {
-      const x = padX + (i / (count - 1)) * usableW;
+      const x = padLeft + (i / (count - 1)) * usableW;
       const y = padY + usableH - (val / 100) * usableH;
       return { x, y, val };
     });
@@ -88,64 +89,38 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
       .join(' ');
 
-    const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(height - padY).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(height - padY).toFixed(1)} Z`;
+    const gridLines = [100, 75, 50, 25, 0].map((pct) => ({
+      pct,
+      y: padY + usableH - (pct / 100) * usableH,
+    }));
 
-    return { coords, linePath, areaPath, width, height };
+    return { coords, linePath, gridLines, width, height, padLeft, padRight };
   }, [filteredHistory]);
 
   const kotobaPct = totalKotoba > 0 ? Math.min(100, Math.round((learnedKotobaCount / totalKotoba) * 100)) : 0;
   const kanjiPct = totalKanji > 0 ? Math.min(100, Math.round((learnedKanjiCount / totalKanji) * 100)) : 0;
   const grammarPct = totalGrammar > 0 ? Math.min(100, Math.round((learnedGrammarCount / totalGrammar) * 100)) : 0;
 
-  const categoryPills = [
-    {
-      label: 'Kosakata',
-      value: `${kotobaPct}%`,
-      sub: `${learnedKotobaCount}/${totalKotoba}`,
-      icon: BookOpen,
-      toneClass: 'text-[var(--primary)] bg-[var(--primary-soft)]',
-    },
-    {
-      label: 'Kanji',
-      value: `${kanjiPct}%`,
-      sub: `${learnedKanjiCount}/${totalKanji}`,
-      icon: Languages,
-      toneClass: 'text-[var(--primary)] bg-[var(--surface-secondary)]',
-    },
-    {
-      label: 'Grammar',
-      value: `${grammarPct}%`,
-      sub: `${learnedGrammarCount}/${totalGrammar}`,
-      icon: Sparkles,
-      toneClass: 'text-[var(--warning)] bg-[var(--warning)]/12',
-    },
-    {
-      label: 'Akurasi',
-      value: `${avgAccuracy}%`,
-      sub: `${filteredHistory.length} kuis`,
-      icon: Target,
-      toneClass: 'text-[var(--success)] bg-[var(--success)]/12',
-    },
+  const legends = [
+    { label: 'Kosakata', value: `${kotobaPct}%`, dotClass: 'bg-[var(--accent)]' },
+    { label: 'Kanji', value: `${kanjiPct}%`, dotClass: 'bg-[var(--primary)]' },
+    { label: 'Grammar', value: `${grammarPct}%`, dotClass: 'bg-[var(--success)]' },
+    { label: 'Akurasi', value: `${avgAccuracy}%`, dotClass: 'bg-[var(--secondary)]' },
   ];
 
+  const lastPt = chartPoints.coords[chartPoints.coords.length - 1];
+
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
+    <div className="h-full bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center">
-            <BarChart3 className="w-4.5 h-4.5" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-[var(--text-primary)] leading-tight">
-              Progress Belajar
-            </h3>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Statistik kuis &amp; penguasaan materi
-            </p>
-          </div>
+        <div className="flex items-center gap-2">
+          <BarChart3 className="w-4 h-4 text-[var(--text-primary)]" />
+          <h3 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
+            Progress Belajar
+          </h3>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border)]">
+        <div className="flex items-center gap-1 p-0.5 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)]">
           {TIME_RANGES.map((item) => {
             const active = range === item.id;
             return (
@@ -153,9 +128,9 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setRange(item.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -166,71 +141,84 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
         </div>
       </div>
 
-      {/* SVG Line Chart */}
-      <div className="relative rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] px-3 py-2">
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--text-muted)] mb-1">
-          <span>Tren Akurasi ({range})</span>
-          <span className="text-[var(--primary)] font-bold">{avgAccuracy}% rata-rata</span>
-        </div>
+      {/* Smooth Minimalist SVG Line Chart */}
+      <div className="relative">
         <svg
           viewBox={`0 0 ${chartPoints.width} ${chartPoints.height}`}
-          className="w-full h-24 overflow-visible"
+          className="w-full h-28 overflow-visible"
           role="img"
-          aria-label="Grafik tren akurasi belajar"
+          aria-label="Grafik perkembangan belajar"
         >
-          <defs>
-            <linearGradient id="zenoraStatsFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-          <path d={chartPoints.areaPath} fill="url(#zenoraStatsFill)" />
+          {chartPoints.gridLines.map((g) => (
+            <g key={g.pct}>
+              <line
+                x1={chartPoints.padLeft}
+                x2={chartPoints.width - chartPoints.padRight}
+                y1={g.y}
+                y2={g.y}
+                stroke="var(--divider)"
+                strokeWidth="1"
+              />
+              <text
+                x={chartPoints.padLeft - 6}
+                y={g.y + 3}
+                textAnchor="end"
+                fontSize="9"
+                fill="var(--text-secondary)"
+              >
+                {g.pct}%
+              </text>
+            </g>
+          ))}
+
           <path
             d={chartPoints.linePath}
             fill="none"
-            stroke="var(--primary)"
-            strokeWidth="2.5"
+            stroke="var(--accent)"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+
           {chartPoints.coords.map((pt, idx) => (
             <circle
               key={idx}
               cx={pt.x}
               cy={pt.y}
-              r={idx === chartPoints.coords.length - 1 ? 4 : 3}
-              fill="var(--bg-card)"
-              stroke="var(--primary)"
-              strokeWidth="2"
+              r={idx === chartPoints.coords.length - 1 ? 3.5 : 2.8}
+              fill="var(--accent)"
+              stroke="var(--bg-card)"
+              strokeWidth="1.5"
             />
           ))}
+
+          {lastPt && (
+            <g transform={`translate(${Math.min(chartPoints.width - 36, lastPt.x - 16)}, ${Math.max(2, lastPt.y - 22)})`}>
+              <rect width="34" height="16" rx="5" fill="var(--primary)" />
+              <text
+                x="17"
+                y="11"
+                textAnchor="middle"
+                fontSize="9"
+                fontWeight="700"
+                fill="var(--primary-foreground)"
+              >
+                {avgAccuracy}%
+              </text>
+            </g>
+          )}
         </svg>
       </div>
 
-      {/* 4 Real Category Pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {categoryPills.map((pill) => {
-          const Icon = pill.icon;
-          return (
-            <div
-              key={pill.label}
-              className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface-secondary)]/70 p-2.5 flex items-center gap-2.5"
-            >
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${pill.toneClass}`}>
-                <Icon className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[var(--text-secondary)] truncate">
-                  {pill.label}
-                </p>
-                <p className="text-sm font-extrabold text-[var(--text-primary)] leading-tight">
-                  {pill.value}
-                </p>
-                <p className="text-[10px] text-[var(--text-muted)] truncate">{pill.sub}</p>
-              </div>
-            </div>
-          );
-        })}
+      {/* Inline Legend Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--divider)]">
+        {legends.map((item) => (
+          <div key={item.label} className="flex items-center gap-1.5 text-xs">
+            <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
+            <span className="text-[var(--text-secondary)] font-medium">{item.label}</span>
+            <span className="font-bold text-[var(--text-primary)]">{item.value}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

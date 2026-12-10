@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Home,
   BookOpen,
-  Briefcase,
   Play,
   BarChart3,
   User as UserIcon,
@@ -13,11 +12,12 @@ import {
   ShieldCheck,
   Lock,
   ChevronRight,
+  ChevronLeft,
+  ChevronsLeft,
+  ChevronsRight,
   LogOut,
   GraduationCap,
   Layers,
-  PanelLeftClose,
-  PanelLeftOpen,
   Settings,
 } from 'lucide-react';
 import { sound } from '../../utils/audio';
@@ -57,7 +57,6 @@ type GroupId = 'pembelajaran' | 'jlpt-karier' | 'aktivitas' | 'lainnya';
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onNavigateTab,
-  user,
   darkMode = true,
   onToggleDarkMode,
   themePreference = darkMode ? 'dark' : 'light',
@@ -90,6 +89,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setOpenGroup((prev) => (prev === group ? null : group));
   };
 
+  const cycleTheme = () => {
+    sound.playClick();
+    const order: ThemePreference[] = ['light', 'dark', 'system'];
+    const next = order[(order.indexOf(themePreference) + 1) % order.length];
+    if (onChangeThemePreference) {
+      onChangeThemePreference(next);
+    } else if (onToggleDarkMode) {
+      onToggleDarkMode();
+    }
+  };
+
   const isBeranda = activeTab === 'beranda';
   const isPembelajaran = ['kotoba', 'kana', 'kanji', 'grammar'].includes(activeTab);
   const isJlptKarier = ['skills', 'ssw'].includes(activeTab);
@@ -98,14 +108,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const activeCategoryClass = darkMode
     ? 'relative bg-[var(--bg-elevated)] text-[var(--text-primary)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[var(--accent)]'
-    : 'relative bg-[#E0E5EA]/75 text-[var(--text-primary)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[var(--accent)]';
+    : 'relative bg-[#E0E5EA]/80 text-[var(--text-primary)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[var(--accent)]';
 
   const inactiveCategoryClass =
     'text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60';
 
   const activeSubClass = darkMode
-    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] font-bold'
-    : 'bg-[var(--bg-card)] text-[var(--text-primary)] font-bold shadow-2xs';
+    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] font-semibold'
+    : 'bg-[var(--bg-card)] text-[var(--text-primary)] font-semibold shadow-2xs';
 
   const inactiveSubClass =
     'text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/50';
@@ -130,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       isActive: isPembelajaran,
       fallbackTab: 'kotoba',
       items: [
-        { id: 'minna', label: 'Minna no Nihongo Bab 1–50', tab: 'kotoba' },
+        { id: 'minna', label: 'Minna no Nihongo', tab: 'kotoba' },
         { id: 'kana', label: 'Hiragana & Katakana', tab: 'kana' },
         { id: 'kanji', label: 'Kanji N5 & N4', tab: 'kanji' },
         { id: 'kosakata', label: 'Kosakata', tab: 'kotoba' },
@@ -150,7 +160,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'aktivitas',
-      label: 'Aktivitas Belajar',
+      label: 'Aktivitas',
       icon: Play,
       isActive: isAktivitas,
       fallbackTab: 'latihan',
@@ -176,13 +186,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={`${
-        collapsed ? 'w-[76px]' : 'w-60 xl:w-64'
-      } shrink-0 h-screen sticky top-0 flex flex-col justify-between bg-[var(--bg-sidebar)] border-r border-[var(--border)] p-3.5 z-40 select-none overflow-y-auto transition-all duration-200`}
+        collapsed ? 'w-[72px]' : 'w-[248px]'
+      } shrink-0 h-screen sticky top-0 flex flex-col justify-between bg-[var(--bg-sidebar)] border-r border-[var(--border)] px-3 py-4 z-40 select-none overflow-y-auto transition-all duration-200`}
     >
-      {/* Top Section: Brand + Simplified Menu */}
+      {/* Top Section: Brand + Navigation */}
       <div className="space-y-5">
-        {/* Brand Logo + Desktop Collapse Button */}
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-1.5 py-1`}>
+        {/* Brand Header */}
+        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-1`}>
           <div
             onClick={() => {
               sound.playClick();
@@ -191,15 +201,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center gap-2.5 cursor-pointer group min-w-0"
             title="ZENORA — Beranda"
           >
-            <div className="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
-              <span className="font-black text-lg font-['Manrope']">Z</span>
+            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
+              <span className="font-black text-base font-['Manrope']">Z</span>
             </div>
             {!collapsed && (
               <div className="flex flex-col min-w-0">
-                <span className="text-base font-black tracking-wide text-[var(--text-primary)] font-['Manrope'] leading-tight truncate">
+                <span className="text-sm font-black tracking-wide text-[var(--text-primary)] font-['Manrope'] leading-tight truncate">
                   ZENORA
                 </span>
-                <span className="text-[11px] text-[var(--text-secondary)] font-medium tracking-tight truncate">
+                <span className="text-[10px] text-[var(--text-secondary)] font-medium leading-tight truncate">
                   Japanese Learning
                 </span>
               </div>
@@ -210,37 +220,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setCollapsed(true)}
-              className="hidden lg:flex p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
+              className="hidden lg:flex w-6 h-6 items-center justify-center rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               title="Ciutkan Sidebar"
               aria-label="Ciutkan Sidebar"
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
 
-        {collapsed && (
-          <div className="hidden lg:flex justify-center">
-            <button
-              type="button"
-              onClick={() => setCollapsed(false)}
-              className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
-              title="Perluas Sidebar"
-              aria-label="Perluas Sidebar"
-            >
-              <PanelLeftOpen className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
         {/* Admin Mode Active Badge */}
         {isAdminMode && !collapsed && (
-          <div className="p-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="p-2 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[var(--success)]" />
-              <span className="text-xs font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
-                MODE ADMIN
-              </span>
+              <span className="text-[11px] font-bold text-[var(--text-primary)]">MODE ADMIN</span>
             </div>
             <button
               type="button"
@@ -248,8 +242,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 sound.playClick();
                 onExitAdminMode?.();
               }}
-              className="text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer"
-              title="Kembali ke Mode Siswa"
+              className="text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 cursor-pointer"
             >
               <LogOut className="w-3 h-3" />
               <span>Keluar</span>
@@ -257,9 +250,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        {/* Navigation Groups */}
+        {/* Primary Menu Categories */}
         <nav className="space-y-1">
-          {/* 1. Dashboard -> Beranda */}
           <button
             type="button"
             onClick={() => {
@@ -268,46 +260,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             title="Beranda"
             className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
-            } py-2.5 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
+              collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+            } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
               isBeranda ? activeCategoryClass : inactiveCategoryClass
             }`}
           >
             <Home
-              className={`w-[18px] h-[18px] shrink-0 ${
-                isBeranda ? 'text-[var(--accent)]' : 'text-[var(--sidebar-text)]'
+              className={`w-4 h-4 shrink-0 ${
+                isBeranda ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
               }`}
             />
             {!collapsed && <span>Beranda</span>}
           </button>
 
-          {/* Collapsible Category Groups */}
           {groups.map((group) => {
             const Icon = group.icon;
             const isOpen = !collapsed && openGroup === group.id;
             return (
-              <div key={group.id} className="space-y-1">
+              <div key={group.id} className="space-y-0.5">
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.id, group.fallbackTab)}
                   title={group.label}
                   className={`w-full flex items-center ${
-                    collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
-                  } py-2.5 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
+                    collapsed ? 'justify-center px-2' : 'justify-between px-3'
+                  } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
                     group.isActive ? activeCategoryClass : inactiveCategoryClass
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon
-                      className={`w-[18px] h-[18px] shrink-0 ${
-                        group.isActive ? 'text-[var(--accent)]' : 'text-[var(--sidebar-text)]'
+                      className={`w-4 h-4 shrink-0 ${
+                        group.isActive ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
                       }`}
                     />
                     {!collapsed && <span className="truncate">{group.label}</span>}
                   </div>
                   {!collapsed && (
                     <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                      className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -326,13 +317,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             sound.playClick();
                             onNavigateTab(item.tab);
                           }}
-                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer text-left ${
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-left ${
                             itemActive ? activeSubClass : inactiveSubClass
                           }`}
                         >
                           <span className="truncate">{item.label}</span>
                           {item.badge && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
                               {item.badge}
                             </span>
                           )}
@@ -345,7 +336,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           })}
 
-          {/* Admin & CMS Console */}
           {isAdminMode && (
             <button
               type="button"
@@ -355,22 +345,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               title="Admin & CMS"
               className={`w-full flex items-center ${
-                collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
-              } py-2.5 rounded-xl font-bold text-sm transition-colors cursor-pointer ${
+                collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+              } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
                 activeTab === 'admin' ? activeCategoryClass : inactiveCategoryClass
               }`}
             >
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="w-[18px] h-[18px] shrink-0 text-[var(--accent)]" />
-                {!collapsed && <span>Admin & CMS</span>}
-              </div>
+              <ShieldCheck className="w-4 h-4 shrink-0 text-[var(--accent)]" />
+              {!collapsed && <span>Admin & CMS</span>}
             </button>
           )}
         </nav>
       </div>
 
-      {/* Bottom Section: Admin Entry & Compact Theme Switcher */}
-      <div className="space-y-3 pt-3 border-t border-[var(--divider)]">
+      {/* Bottom Section: Tema Tampilan, Profil, Pengaturan, Collapse */}
+      <div className="space-y-1 pt-3 border-t border-[var(--divider)]">
         {!isAdminMode && !isGuest && !collapsed && (
           <button
             type="button"
@@ -378,90 +366,84 @@ export const Sidebar: React.FC<SidebarProps> = ({
               sound.playClick();
               onOpenAdminAuth?.();
             }}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
-            title="Masuk sebagai Administrator atau Instruktur"
+            className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer mb-1"
           >
-            <div className="flex items-center gap-2">
+            <span className="flex items-center gap-2">
               <Lock className="w-3.5 h-3.5" />
               <span>Portal Staf & Admin</span>
-            </div>
-            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            </span>
+            <ChevronRight className="w-3 h-3 opacity-60" />
           </button>
         )}
 
-        {collapsed ? (
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              if (onChangeThemePreference) {
-                onChangeThemePreference(darkMode ? 'light' : 'dark');
-              } else {
-                onToggleDarkMode?.();
-              }
-            }}
-            title={darkMode ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
-            className="w-full flex items-center justify-center p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer"
-          >
-            {darkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
-        ) : (
-          <div className="p-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)]">
-            <div className="grid grid-cols-3 gap-1">
-              {[
-                { id: 'light' as const, label: 'Terang', icon: Sun },
-                { id: 'dark' as const, label: 'Gelap', icon: Moon },
-                { id: 'system' as const, label: 'Sistem', icon: Monitor },
-              ].map((t) => {
-                const TIcon = t.icon;
-                const active = themePreference === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      if (onChangeThemePreference) onChangeThemePreference(t.id);
-                      else if (t.id !== (darkMode ? 'dark' : 'light')) onToggleDarkMode?.();
-                    }}
-                    className={`flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-2xs'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <TIcon className="w-3 h-3" />
-                    <span>{t.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {/* Tema Tampilan Row */}
+        <button
+          type="button"
+          onClick={cycleTheme}
+          title="Ganti Tema (Terang / Gelap / Sistem)"
+          className={`w-full flex items-center ${
+            collapsed ? 'justify-center px-2' : 'justify-between px-3'
+          } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
+        >
+          <span className="flex items-center gap-2.5">
+            {themePreference === 'system' ? (
+              <Monitor className="w-4 h-4 shrink-0" />
+            ) : darkMode ? (
+              <Moon className="w-4 h-4 shrink-0" />
+            ) : (
+              <Sun className="w-4 h-4 shrink-0" />
+            )}
+            {!collapsed && <span>Tema Tampilan</span>}
+          </span>
+          {!collapsed && (
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+              {themePreference === 'system' ? 'Sistem' : darkMode ? 'Gelap' : 'Terang'}
+            </span>
+          )}
+        </button>
 
-        {!collapsed && (
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onNavigateTab('profil');
-            }}
-            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer text-left"
-          >
-            <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center text-xs font-black shrink-0">
-              {user?.email ? user.email.charAt(0).toUpperCase() : 'Z'}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-[var(--text-primary)] truncate">
-                {user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Mode Tamu'}
-              </div>
-              <div className="text-[10px] text-[var(--text-secondary)] truncate">
-                {user ? 'Akun Terhubung' : 'Progres Lokal'}
-              </div>
-            </div>
-            <Settings className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
-          </button>
-        )}
+        {/* Profil */}
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            onNavigateTab('profil');
+          }}
+          title="Profil"
+          className={`w-full flex items-center ${
+            collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+          } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
+        >
+          <UserIcon className="w-4 h-4 shrink-0" />
+          {!collapsed && <span>Profil</span>}
+        </button>
+
+        {/* Pengaturan */}
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            onNavigateTab('profil');
+          }}
+          title="Pengaturan"
+          className={`w-full flex items-center ${
+            collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+          } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
+        >
+          <Settings className="w-4 h-4 shrink-0" />
+          {!collapsed && <span>Pengaturan</span>}
+        </button>
+
+        {/* Collapse / Expand Toggle at Bottom */}
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          title={collapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+          className="hidden lg:flex w-full items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
+          aria-label={collapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+        >
+          {collapsed ? <ChevronsRight className="w-4 h-4" /> : <ChevronsLeft className="w-4 h-4" />}
+        </button>
       </div>
     </aside>
   );
