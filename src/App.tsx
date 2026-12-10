@@ -581,6 +581,8 @@ export function App() {
                 if (tab === 'kotoba') setSelectedBab(null);
                 setActiveTab(tab);
               }}
+              onNavigateToPlanner={() => setActiveTab('ai-planner')}
+              userName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Pelajar'}
               learnedKotobaIds={stats.learnedKotobaIds}
               learnedKanjiIds={stats.learnedKanjiIds}
               learnedKotobaCount={stats.learnedKotobaIds.length}

@@ -98,8 +98,8 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
   return (
     <div className="space-y-8 text-left pb-16">
 
-      {/* ── Dark Hero Header ── */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--primary)]/25 shadow-[var(--card-shadow)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]">
+      {/* ── Hero Header ── */}
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--card-shadow)] bg-[var(--bg-card)]">
         {/* Glow blobs */}
 
         <div className="relative z-10 p-6 sm:p-10">

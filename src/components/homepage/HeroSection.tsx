@@ -4,10 +4,13 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { sound } from '../../utils/audio';
+import { ZenoraMascot } from '../common/ZenoraMascot';
 
 interface HeroSectionProps {
   onStartLearning: () => void;
   onViewProgress: () => void;
+  onViewPlanner?: () => void;
+  userName?: string;
   learnedKotobaCount: number;
   learnedKanjiCount: number;
   totalKotoba: number;
@@ -21,6 +24,8 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onStartLearning,
   onViewProgress,
+  onViewPlanner,
+  userName = 'Pelajar',
   learnedKotobaCount,
   learnedKanjiCount,
   totalKotoba,
@@ -100,7 +105,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Hero Foreground Content */}
-        <div className="relative z-10 p-6 sm:p-8 min-h-[260px] flex flex-col justify-center">
+        <div className="relative z-10 p-6 sm:p-8 min-h-[260px] flex items-center justify-between gap-6">
           <div className="space-y-4 text-left max-w-xl">
             
             {/* Time-based Greeting Headline */}
@@ -108,10 +113,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <h1 className="text-2xl sm:text-3xl font-black font-['Manrope'] tracking-tight leading-[1.2] text-[var(--text-primary)]">
                 {(() => {
                   const h = new Date().getHours();
-                  if (h < 11) return 'Selamat pagi!';
-                  if (h < 15) return 'Selamat siang!';
-                  if (h < 19) return 'Selamat sore!';
-                  return 'Selamat malam!';
+                  const greeting =
+                    h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam';
+                  return `${greeting}, ${userName}!`;
                 })()}
               </h1>
               <p className="text-sm sm:text-base leading-relaxed max-w-md font-normal text-[var(--text-secondary)]">
@@ -135,7 +139,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <button
                 onClick={() => {
                   sound.playClick();
-                  onViewProgress();
+                  (onViewPlanner || onViewProgress)();
                 }}
                 className="px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm border bg-[var(--bg-surface)]/95 hover:bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
               >
@@ -145,6 +149,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
           </div>
+
+          <ZenoraMascot className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 hidden sm:block drop-shadow-md" />
         </div>
       </div>
 

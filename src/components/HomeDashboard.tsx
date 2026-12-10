@@ -15,6 +15,8 @@ import { KOTOBA_DATA } from '../data/kotobaData';
 
 export interface HomeDashboardProps {
   onNavigate: (tab: 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan' | 'analitik') => void;
+  onNavigateToPlanner?: () => void;
+  userName?: string;
   onSelectKanji: (kanji: KanjiItem) => void;
   onSelectChapter: (bab: number) => void;
   onRecordActivity?: (count: number) => void;
@@ -31,6 +33,8 @@ export interface HomeDashboardProps {
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onNavigate,
+  onNavigateToPlanner,
+  userName,
   onSelectKanji,
   onSelectChapter,
   onRecordActivity,
@@ -71,6 +75,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       <HeroSection
         onStartLearning={() => onNavigate('kotoba')}
         onViewProgress={handleScrollToStats}
+        onViewPlanner={onNavigateToPlanner}
+        userName={userName}
         learnedKotobaCount={learnedKotobaIds.length}
         learnedKanjiCount={learnedKanjiIds.length}
         totalKotoba={totalKotoba}

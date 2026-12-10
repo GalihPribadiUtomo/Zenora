@@ -377,7 +377,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
               sound.playClick();
               setMistakeModalOpen(true);
             }}
-            className="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/35 flex items-center justify-center gap-1.5 transition-all"
+            className="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-[var(--destructive-bg)] hover:opacity-90 text-[var(--destructive)] border border-[var(--destructive-border)] flex items-center justify-center gap-1.5 transition-all"
             title="Buka Buku Catatan Kesalahan"
           >
             <BookX className="w-4 h-4" />
@@ -434,7 +434,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
                     activeExerciseBab === b
-                      ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-md font-black scale-105'
+                      ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-md font-black scale-105'
                       : 'bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/15'
                   }`}
                 >
