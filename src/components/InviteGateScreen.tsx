@@ -19,10 +19,10 @@ export const InviteGateScreen: React.FC<InviteGateScreenProps> = ({
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 bg-[var(--bg-canvas)] text-[var(--text-primary)] relative overflow-hidden">
       {/* Ambient Arctic Blue Glow */}
-      <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#3978D6]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[var(--primary)]/15 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#75BDE8]/15 blur-3xl" />
 
-      <div className="relative w-full max-w-md rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/30 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 shadow-2xl overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-[#2463B9] via-[#3D82D8] to-[#75BDE8]" />
 
         <div className="p-6 sm:p-8 text-center space-y-5">
@@ -37,7 +37,7 @@ export const InviteGateScreen: React.FC<InviteGateScreenProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#3978D6]/15 border border-[#3978D6]/30 text-[11px] font-bold uppercase tracking-wider text-[#3978D6]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary)]/15 border border-[var(--primary)]/30 text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Portal Pembelajar ZENORA</span>
             </div>
@@ -78,9 +78,9 @@ export const InviteGateScreen: React.FC<InviteGateScreenProps> = ({
                 <button
                   type="button"
                   onClick={onGuestLogin}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-5 rounded-2xl bg-[var(--bg-elevated)] hover:bg-[#3978D6]/15 border border-[#3978D6]/30 text-[var(--text-primary)] font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-5 rounded-2xl bg-[var(--bg-elevated)] hover:bg-[var(--primary)]/15 border border-[var(--primary)]/30 text-[var(--text-primary)] font-bold text-xs sm:text-sm transition-all active:scale-95 cursor-pointer"
                 >
-                  <UserCheck className="w-4 h-4 text-[#3978D6]" />
+                  <UserCheck className="w-4 h-4 text-[var(--primary)]" />
                   <span>Masuk sebagai Tamu</span>
                 </button>
               )}

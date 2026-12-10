@@ -66,7 +66,7 @@ export const GrammarCenterSection: React.FC<GrammarCenterSectionProps> = ({
   return (
     <div className="space-y-6 animate-fade-in text-left">
       {/* Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+      <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <ZBadge variant="violet">
@@ -129,7 +129,7 @@ export const GrammarCenterSection: React.FC<GrammarCenterSectionProps> = ({
           return (
             <div
               key={gp.id}
-              className={`p-5 sm:p-6 rounded-3xl border transition-all space-y-4 shadow-[var(--card-shadow)] ${
+              className={`p-5 sm:p-6 rounded-2xl border transition-all space-y-4 shadow-[var(--card-shadow)] ${
                 isMastered
                   ? 'bg-[var(--success-bg)] border-[var(--success-border)]'
                   : 'bg-[var(--bg-card)] border-[var(--border)]'

@@ -327,9 +327,9 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
   return (
     <div className="space-y-6 text-left animate-fade-in">
       {/* Header Switcher */}
-      <div className="p-6 rounded-3xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/35 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/35 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[#3978D6]/40 text-[var(--soft-sky)] text-xs font-black font-mono mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/40 text-[var(--soft-sky)] text-xs font-black font-mono mb-2">
             <Zap className="w-3.5 h-3.5" />
             <span>DRILL TATA BAHASA INTENSIF</span>
           </div>
@@ -341,12 +341,12 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
           </p>
         </div>
 
-        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 shrink-0">
+        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 shrink-0">
           <button
             onClick={() => resetDrill('particle')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               drillType === 'particle'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-md'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-md'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -357,7 +357,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
             onClick={() => resetDrill('conjugation')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               drillType === 'conjugation'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-md'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-md'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -369,8 +369,8 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
 
       {/* Main Drill Card */}
       {isFinished ? (
-        <div className="p-8 rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/30 text-center space-y-5 shadow-xl">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#3978D6] to-[#69C9DF] flex items-center justify-center text-white shadow-lg">
+        <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-center space-y-5 shadow-xl">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[#69C9DF] flex items-center justify-center text-white shadow-lg">
             <Award className="w-8 h-8" />
           </div>
           <div>
@@ -383,14 +383,14 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
           </div>
           <button
             onClick={() => resetDrill(drillType)}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white font-bold text-xs shadow-md hover:brightness-110"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white font-bold text-xs shadow-md hover:brightness-110"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Ulangi Drill Ini</span>
           </button>
         </div>
       ) : (
-        <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/30 shadow-xl space-y-6">
+        <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 shadow-xl space-y-6">
           <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)]">
             <span>Soal {idx + 1} / {total}</span>
             <span className="text-[#45C6A5] font-bold">Skor: {score}</span>
@@ -398,14 +398,14 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
 
           {drillType === 'particle' && currentParticle && (
             <div className="space-y-5">
-              <div className="p-6 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 space-y-3">
+              <div className="p-6 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-[10px] font-mono font-bold text-[var(--secondary-accent)]">
+                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[10px] font-mono font-bold text-[var(--secondary-accent)]">
                     Level {currentParticle.level}
                   </span>
                   <button
                     onClick={() => speakJapanese(currentParticle.fullSentence)}
-                    className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[#3978D6]/30"
+                    className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[var(--primary)]/30"
                     title="Dengarkan kalimat"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -414,7 +414,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
 
                 <div className="text-xl sm:text-2xl font-black text-[var(--text-primary)] leading-relaxed kanji-font">
                   <FuriganaText text={currentParticle.sentenceBefore} />
-                  <span className="inline-block mx-2 px-4 py-0.5 rounded-xl bg-[#3978D6]/20 border border-[#3978D6]/60 text-[var(--soft-sky)]">
+                  <span className="inline-block mx-2 px-4 py-0.5 rounded-xl bg-[var(--primary)]/20 border border-[var(--primary)]/60 text-[var(--soft-sky)]">
                     {isSubmitted ? currentParticle.correct : '___'}
                   </span>
                   <FuriganaText text={currentParticle.sentenceAfter} />
@@ -424,7 +424,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {currentParticle.options.map((opt) => {
-                  let btn = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[#3978D6]/30 text-[var(--text-primary)]';
+                  let btn = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[var(--primary)]/30 text-[var(--text-primary)]';
                   if (isSubmitted) {
                     if (opt === currentParticle.correct) btn = 'bg-emerald-500/20 border-emerald-500 text-emerald-300';
                     else if (opt === selected) btn = 'bg-red-500/20 border-red-500 text-red-300';
@@ -444,7 +444,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
               </div>
 
               {isSubmitted && (
-                <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[#3978D6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[var(--primary)]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1 text-xs">
                     <div className={`font-bold flex items-center gap-1.5 ${selected === currentParticle.correct ? 'text-emerald-400' : 'text-red-400'}`}>
                       {selected === currentParticle.correct ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -454,7 +454,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
                   </div>
                   <button
                     onClick={handleNext}
-                    className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white text-xs font-bold"
+                    className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white text-xs font-bold"
                   >
                     <span>{idx + 1 === total ? 'Lihat Hasil' : 'Soal Berikutnya'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -466,14 +466,14 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
 
           {drillType === 'conjugation' && currentConj && (
             <div className="space-y-5">
-              <div className="p-6 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 space-y-2">
+              <div className="p-6 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-[10px] font-mono font-bold text-[var(--soft-sky)]">
+                  <span className="px-2.5 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[10px] font-mono font-bold text-[var(--soft-sky)]">
                     {currentConj.group}
                   </span>
                   <button
                     onClick={() => speakJapanese(currentConj.dictForm.split(' ')[0])}
-                    className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[#3978D6]/30"
+                    className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[var(--primary)]/30"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -489,7 +489,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {currentConj.options.map((opt) => {
-                  let btn = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[#3978D6]/30 text-[var(--text-primary)]';
+                  let btn = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[var(--primary)]/30 text-[var(--text-primary)]';
                   if (isSubmitted) {
                     if (opt === currentConj.correct) btn = 'bg-emerald-500/20 border-emerald-500 text-emerald-300';
                     else if (opt === selected) btn = 'bg-red-500/20 border-red-500 text-red-300';
@@ -509,7 +509,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
               </div>
 
               {isSubmitted && (
-                <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[#3978D6]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[var(--primary)]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1 text-xs">
                     <div className={`font-bold flex items-center gap-1.5 ${selected === currentConj.correct ? 'text-emerald-400' : 'text-red-400'}`}>
                       {selected === currentConj.correct ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -519,7 +519,7 @@ export const ParticleConjugationDrill: React.FC<ParticleConjugationDrillProps> =
                   </div>
                   <button
                     onClick={handleNext}
-                    className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white text-xs font-bold"
+                    className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white text-xs font-bold"
                   >
                     <span>{idx + 1 === total ? 'Lihat Hasil' : 'Soal Berikutnya'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

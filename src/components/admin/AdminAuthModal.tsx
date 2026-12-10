@@ -104,7 +104,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-fade-in">
       <div
-        className={`relative w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] p-6 sm:p-8 shadow-2xl text-[var(--text-primary)] overflow-hidden ${
+        className={`relative w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] p-6 sm:p-8 shadow-2xl text-[var(--text-primary)] overflow-hidden ${
           isShake ? 'animate-shake-soft' : 'animate-modal-pop'
         }`}
       >

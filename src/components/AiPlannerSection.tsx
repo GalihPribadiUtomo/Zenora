@@ -93,7 +93,7 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
   return (
     <div className="space-y-6 pb-16 max-w-6xl mx-auto text-left">
       {/* Header */}
-      <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-sm">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--primary)] text-xs font-bold mb-3">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Asisten Belajar & Personalisasi</span>

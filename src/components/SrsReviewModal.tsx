@@ -81,15 +81,15 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl my-auto rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/35 shadow-[0_25px_70px_rgba(8,21,47,0.95)] text-[var(--text-primary)] overflow-hidden text-left"
+        className="relative w-full max-w-xl my-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/35 shadow-[0_25px_70px_rgba(8,21,47,0.95)] text-[var(--text-primary)] overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#3978D6] via-[#69C9DF] to-[#45C6A5]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--primary)] via-[#69C9DF] to-[#45C6A5]" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-sidebar)]/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-sidebar)]/80">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#3978D6]/20 border border-[#3978D6]/40 text-[var(--soft-sky)]">
+            <div className="p-2 rounded-xl bg-[var(--primary)]/20 border border-[var(--primary)]/40 text-[var(--soft-sky)]">
               <Brain className="w-4 h-4" />
             </div>
             <div>
@@ -132,7 +132,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
               </div>
               <button
                 onClick={onClose}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white font-bold text-xs shadow-lg hover:brightness-110 transition-all"
+                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white font-bold text-xs shadow-lg hover:brightness-110 transition-all"
               >
                 Kembali ke Dashboard
               </button>
@@ -141,7 +141,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
             <div className="space-y-6">
               {/* Type & Level Meta */}
               <div className="flex items-center justify-between">
-                <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-[11px] font-bold uppercase font-mono text-[var(--soft-sky)]">
+                <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[11px] font-bold uppercase font-mono text-[var(--soft-sky)]">
                   {currentItem.type === 'kana' ? 'Kana' : currentItem.type === 'kanji' ? 'Kanji' : 'Kosakata'}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--text-secondary)]">
@@ -151,10 +151,10 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
               </div>
 
               {/* Front Card */}
-              <div className="relative p-8 rounded-3xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-center shadow-inner">
+              <div className="relative p-8 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-center shadow-inner">
                 <button
                   onClick={() => speakJapanese(currentItem.front)}
-                  className="absolute top-4 right-4 p-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--soft-sky)] border border-[#3978D6]/30 transition-colors"
+                  className="absolute top-4 right-4 p-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--soft-sky)] border border-[var(--primary)]/30 transition-colors"
                   title="Putar Audio"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -169,7 +169,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                     Ingat cara baca & artinya dalam hati, lalu buka jawaban.
                   </p>
                 ) : (
-                  <div className="mt-5 pt-5 border-t border-[#3978D6]/20 space-y-2 animate-fade-in">
+                  <div className="mt-5 pt-5 border-t border-[var(--primary)]/20 space-y-2 animate-fade-in">
                     <div className="text-base font-bold text-[var(--secondary-accent)] font-mono">
                       {currentItem.reading}
                     </div>
@@ -192,7 +192,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                     setIsRevealed(true);
                     speakJapanese(currentItem.front);
                   }}
-                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-white font-black text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(57,120,214,0.35)] transition-all active:scale-98"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-white font-black text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98"
                 >
                   <Eye className="w-4 h-4" />
                   <span>Tampilkan Jawaban</span>

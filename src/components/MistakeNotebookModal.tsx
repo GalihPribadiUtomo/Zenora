@@ -108,13 +108,13 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-3xl my-auto rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/35 shadow-[0_25px_70px_rgba(8,21,47,0.95)] text-[var(--text-primary)] overflow-hidden text-left"
+        className="relative w-full max-w-3xl my-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/35 shadow-[0_25px_70px_rgba(8,21,47,0.95)] text-[var(--text-primary)] overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="h-1.5 w-full bg-gradient-to-r from-[#7C6CF0] via-[#4B91F1] to-[#69C9DF]" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-sidebar)]/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-sidebar)]/80">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300">
               <BookX className="w-4 h-4" />
@@ -143,7 +143,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
         <div className="p-6 max-h-[75vh] overflow-y-auto space-y-5">
           {isQuizMode && currentQ ? (
             <div className="space-y-5">
-              <div className="p-6 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 space-y-3">
+              <div className="p-6 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono font-bold text-[var(--soft-sky)] uppercase">
                     {currentQ.title}
@@ -151,7 +151,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                   {currentQ.audioText && (
                     <button
                       onClick={() => speakJapanese(currentQ.audioText!)}
-                      className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[#3978D6]/30"
+                      className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[var(--primary)]/30"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -166,7 +166,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
               {currentQ.options && currentQ.options.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {currentQ.options.map((opt, idx) => {
-                    let style = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[#3978D6]/25 text-[var(--text-primary)]';
+                    let style = 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border-[var(--primary)]/25 text-[var(--text-primary)]';
                     if (isSubmitted) {
                       if (opt === currentQ.correctAnswer) {
                         style = 'bg-emerald-500/20 border-emerald-500 text-emerald-300';
@@ -189,7 +189,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                   })}
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 space-y-2">
+                <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 space-y-2">
                   <div className="text-xs text-[var(--text-secondary)]">Jawaban Benar:</div>
                   <div className="text-base font-black text-emerald-400">{currentQ.correctAnswer}</div>
                   {!isSubmitted && (
@@ -204,7 +204,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
               )}
 
               {isSubmitted && (
-                <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[#3978D6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-2xl bg-[var(--bg-elevated)]/70 border border-[var(--primary)]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="text-xs space-y-1">
                     <div className={`font-bold flex items-center gap-1.5 ${selectedOption === currentQ.correctAnswer ? 'text-emerald-400' : 'text-red-400'}`}>
                       {selectedOption === currentQ.correctAnswer ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -215,7 +215,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
 
                   <button
                     onClick={handleNextQuiz}
-                    className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white text-xs font-bold"
+                    className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white text-xs font-bold"
                   >
                     <span>{quizIndex + 1 === quizList.length ? 'Selesai' : 'Berikutnya'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -237,14 +237,14 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
             </div>
           ) : (
             <>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25">
                 <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Sparkles className="w-4 h-4 text-[var(--soft-sky)]" />
                   <span>Latih ulang soal-soal ini sampai benar untuk menghapusnya otomatis dari daftar.</span>
                 </div>
                 <button
                   onClick={handleStartRetryQuiz}
-                  className="shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white text-xs font-black shadow-md hover:brightness-110 transition-all"
+                  className="shrink-0 flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-black shadow-md hover:brightness-110 transition-all"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Latih Ulang Semua ({Math.min(15, mistakes.length)})</span>
@@ -255,11 +255,11 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                 {mistakes.map((m) => (
                   <div
                     key={m.id}
-                    className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/20 flex items-start justify-between gap-4"
+                    className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 flex items-start justify-between gap-4"
                   >
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[10px] font-mono font-bold text-[var(--soft-sky)] border border-[#3978D6]/30">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[10px] font-mono font-bold text-[var(--soft-sky)] border border-[var(--primary)]/30">
                           {m.title}
                         </span>
                         {m.bab > 0 && (
@@ -281,7 +281,7 @@ export const MistakeNotebookModal: React.FC<MistakeNotebookModalProps> = ({
                       {m.audioText && (
                         <button
                           onClick={() => speakJapanese(m.audioText!)}
-                          className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[#3978D6]/25"
+                          className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25"
                           title="Dengarkan"
                         >
                           <Volume2 className="w-3.5 h-3.5" />

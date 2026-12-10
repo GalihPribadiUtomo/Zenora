@@ -131,7 +131,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           
           {/* Cloud Sync Status */}
           {isSyncing && (
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#2456A6]/20 border border-[#3978D6]/40 text-[11px] text-[var(--text-secondary)] animate-pulse">
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[11px] text-[var(--text-secondary)] animate-pulse">
               <Cloud className="w-3.5 h-3.5 text-[var(--secondary-accent)]" />
               <span className="hidden md:inline">Syncing...</span>
             </div>
@@ -145,7 +145,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             }}
             className={`px-2 sm:px-3 py-2 rounded-xl sm:rounded-2xl border text-xs font-black transition-all shadow-xs flex items-center gap-1.5 cursor-pointer ${
               showFurigana
-                ? 'bg-[var(--bg-elevated)] border-[#3978D6]/50 text-[var(--text-primary)]'
+                ? 'bg-[var(--bg-elevated)] border-[var(--primary)]/50 text-[var(--text-primary)]'
                 : 'bg-[var(--bg-surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             title={showFurigana ? 'Sembunyikan Furigana (Mode Tantangan Kanji)' : 'Tampilkan Furigana'}
@@ -167,7 +167,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             aria-label="Toggle Audio"
           >
             {soundEnabled ? (
-              <Volume2 className="w-4 h-4 text-[#3978D6]" />
+              <Volume2 className="w-4 h-4 text-[var(--primary)]" />
             ) : (
               <VolumeX className="w-4 h-4 text-[var(--text-muted)]" />
             )}
@@ -182,7 +182,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               }}
               className={`relative p-2.5 rounded-2xl border transition-all shadow-xs cursor-pointer ${
                 isNotificationOpen
-                  ? 'bg-[var(--bg-elevated)] border-[#3978D6] text-[var(--text-primary)] shadow-[0_0_15px_rgba(57,120,214,0.35)]'
+                  ? 'bg-[var(--bg-elevated)] border-[var(--primary)] text-[var(--text-primary)] shadow-sm'
                   : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
               title="Pusat Notifikasi Pembelajaran"
@@ -190,7 +190,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             >
               <Bell className="w-4 h-4 text-[var(--text-secondary)]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#3978D6] text-white text-[10px] font-black flex items-center justify-center shadow-[0_0_10px_rgba(57,120,214,0.8)] border border-[#08152F]">
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--primary)] text-white text-[10px] font-black flex items-center justify-center shadow-sm border border-[var(--bg-base)]">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -213,10 +213,10 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 sound.playClick();
                 if (onNavigateToAdmin) onNavigateToAdmin();
               }}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#2456A6]/30 to-[#3978D6]/30 border border-[#3978D6]/50 text-[var(--text-primary)] text-xs font-black shadow-[0_0_15px_rgba(36,86,166,0.3)] hover:brightness-110 transition-all cursor-pointer animate-fade-in"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)]/30 to-[var(--primary)]/30 border border-[var(--primary)]/50 text-[var(--text-primary)] text-xs font-black shadow-sm hover:brightness-110 transition-all cursor-pointer animate-fade-in"
               title="Buka Konsol Administrator"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#3978D6]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>CMS ADMIN</span>
             </button>
           )}
@@ -231,10 +231,10 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 onOpenAuth();
               }
             }}
-            className="flex items-center gap-2 p-1 pl-1 pr-1.5 sm:pr-3 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[#3978D6]/50 transition-all group shadow-xs cursor-pointer"
+            className="flex items-center gap-2 p-1 pl-1 pr-1.5 sm:pr-3 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--primary)]/50 transition-all group shadow-xs cursor-pointer"
             title={user ? 'Buka Profil & Pengaturan' : 'Masuk / Daftar Akun'}
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#2456A6] to-[#3978D6] flex items-center justify-center text-white font-black text-sm shadow-[0_0_12px_rgba(36,86,166,0.4)] group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[var(--primary-deep)] to-[var(--primary)] flex items-center justify-center text-white font-black text-sm shadow-sm group-hover:scale-105 transition-transform">
               {user?.email ? user.email.charAt(0).toUpperCase() : 'Z'}
             </div>
             <span className="hidden sm:inline text-xs font-bold text-[var(--text-primary)] max-w-[100px] truncate">

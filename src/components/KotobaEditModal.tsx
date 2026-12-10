@@ -87,16 +87,16 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl bg-[var(--bg-surface)] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] border border-[#3978D6]/25 text-[var(--text-primary)] overflow-hidden text-left"
+        className="relative w-full max-w-lg rounded-2xl bg-[var(--bg-surface)] shadow-[var(--card-shadow)] border border-[var(--primary)]/25 text-[var(--text-primary)] overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Accent Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[#3978D6] to-[#F2F6FC]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--primary)] to-[#F2F6FC]" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-surface)]/90">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-surface)]/90">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/30">
+            <div className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/30">
               <Pencil className="w-4 h-4" />
             </div>
             <div>
@@ -137,7 +137,7 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
               value={kanji}
               onChange={(e) => setKanji(e.target.value)}
               placeholder="Contoh: アクセサリー atau 友達"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30 focus:border-[#3978D6]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
             />
           </div>
 
@@ -151,7 +151,7 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
               value={kana}
               onChange={(e) => setKana(e.target.value)}
               placeholder="Contoh: アクセサリー atau ともだち"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30 focus:border-[#3978D6]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
             />
           </div>
 
@@ -165,7 +165,7 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
               value={romaji}
               onChange={(e) => setRomaji(e.target.value)}
               placeholder="Contoh: akusesarii atau tomodachi"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-sm font-mono text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30 focus:border-[#3978D6]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm font-mono text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
             />
           </div>
 
@@ -179,7 +179,7 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
               value={arti}
               onChange={(e) => setArti(e.target.value)}
               placeholder="Contoh: Aksesoris, perhiasan"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30 focus:border-[#3978D6]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
             />
           </div>
 
@@ -191,7 +191,7 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
             <select
               value={kategori}
               onChange={(e) => setKategori(e.target.value as KotobaCategory)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30 focus:border-[#3978D6]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)]"
             >
               {CATEGORY_OPTIONS.map((cat) => (
                 <option key={cat} value={cat}>
@@ -202,19 +202,19 @@ export const KotobaEditModal: React.FC<KotobaEditModalProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#3978D6]/25 text-xs font-bold text-[var(--text-muted)] hover:bg-[var(--bg-sidebar)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[var(--primary)]/25 text-xs font-bold text-[var(--text-muted)] hover:bg-[var(--bg-sidebar)] hover:text-[var(--text-primary)] transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] border border-[#3978D6]/40 hover:brightness-110 text-[var(--text-primary)] text-xs font-bold shadow-md transition-all active:scale-95"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/40 hover:brightness-110 text-[var(--text-primary)] text-xs font-bold shadow-md transition-all active:scale-95"
             >
-              <Check className="w-4 h-4 text-[#3978D6]" />
+              <Check className="w-4 h-4 text-[var(--primary)]" />
               <span>Simpan Perubahan</span>
             </button>
           </div>

@@ -354,7 +354,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
     <div className="space-y-5">
       {/* Compound Character View Selector */}
       {isCompound && (
-        <div className="flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/30">
+        <div className="flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/30">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)] mr-1">
             <Layers className="w-3.5 h-3.5 text-[var(--secondary-accent)]" />
             <span>Mode Tampilan:</span>
@@ -367,8 +367,8 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             }}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-mono text-xs font-black transition-all ${
               viewMode === 'compound'
-                ? 'bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white border border-[#3978D6]/50 shadow-md shadow-[#3978D6]/20'
-                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/25'
+                ? 'bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white border border-[var(--primary)]/50 shadow-md shadow-[var(--primary)]/20'
+                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
             }`}
           >
             <span className="font-japanese text-sm">{char}</span>
@@ -384,8 +384,8 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-black transition-all ${
               viewMode === 0
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/50 shadow-xs'
-                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/25'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/50 shadow-xs'
+                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
             }`}
           >
             <span className="font-japanese text-sm">{c1}</span>
@@ -402,7 +402,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-black transition-all ${
               viewMode === 1
                 ? 'bg-gradient-to-r from-[#69C9DF] to-[#69C9DF] text-[var(--text-primary)] border border-[#69C9DF]/50 shadow-xs'
-                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/25'
+                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
             }`}
           >
             <span className="font-japanese text-sm">{c2}</span>
@@ -418,7 +418,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
         /* Dual Canvas Box for Compound Kana (Side-by-Side: Main + Small) */
         <div className="w-full max-w-xl mx-auto grid grid-cols-2 gap-3 sm:gap-4">
           {/* Box 1: Induk Character */}
-          <div className="relative aspect-square rounded-3xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 shadow-lg flex flex-col items-center justify-center overflow-hidden">
+          <div className="relative aspect-square rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 shadow-lg flex flex-col items-center justify-center overflow-hidden">
             {/* Delicate Crosshair Grid */}
             <div className="absolute inset-0 pointer-events-none">
               <svg className="w-full h-full" viewBox="0 0 109 109">
@@ -430,13 +430,13 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
 
             {renderSvgBox(d1, 0, char1StrokeCount, c1)}
 
-            <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-[var(--bg-surface)]/90 border border-[#3978D6]/30 text-[10px] font-black text-[var(--text-secondary)]">
+            <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-[var(--bg-surface)]/90 border border-[var(--primary)]/30 text-[10px] font-black text-[var(--text-secondary)]">
               1. Induk: {c1} ({char1StrokeCount})
             </div>
           </div>
 
           {/* Box 2: Kecil / Pengikut Character */}
-          <div className="relative aspect-square rounded-3xl bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 shadow-lg flex flex-col items-center justify-center overflow-hidden">
+          <div className="relative aspect-square rounded-2xl bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 shadow-lg flex flex-col items-center justify-center overflow-hidden">
             {/* Delicate Crosshair Grid */}
             <div className="absolute inset-0 pointer-events-none">
               <svg className="w-full h-full" viewBox="0 0 109 109">
@@ -455,7 +455,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
         </div>
       ) : (
         /* Single Canvas Box (for Single Kana or Single Sub-Character view) */
-        <div className="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto rounded-3xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 shadow-lg flex items-center justify-center overflow-hidden">
+        <div className="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 shadow-lg flex items-center justify-center overflow-hidden">
           {/* Delicate Crosshair Grid */}
           <div className="absolute inset-0 pointer-events-none">
             <svg className="w-full h-full" viewBox="0 0 109 109">
@@ -476,19 +476,19 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
 
       {/* Current Step Pill Overlay */}
       <div className="flex items-center justify-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[#3978D6]/30 shadow-md text-xs font-bold font-mono text-[var(--text-primary)]">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 shadow-md text-xs font-bold font-mono text-[var(--text-primary)]">
           <span className="w-2 h-2 rounded-full bg-[#45C6A5] animate-pulse" />
           <span>Goresan Selesai: <span className="text-[var(--secondary-accent)] font-black">{visibleStrokes}</span> / {totalStrokes}</span>
         </div>
       </div>
 
       {/* Control Buttons Bar */}
-      <div className="flex flex-wrap items-center justify-center gap-2 p-3 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/30 shadow-md">
+      <div className="flex flex-wrap items-center justify-center gap-2 p-3 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/30 shadow-md">
         {/* Step backward */}
         <button
           onClick={prevStroke}
           disabled={visibleStrokes <= 0 || isAnimating}
-          className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/30 disabled:opacity-35 transition-all shadow-xs cursor-pointer active:scale-95"
+          className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/30 disabled:opacity-35 transition-all shadow-xs cursor-pointer active:scale-95"
           title="Goresan Sebelumnya"
           aria-label="Previous stroke"
         >
@@ -508,7 +508,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
         ) : (
           <button
             onClick={playAnimation}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#3978D6] to-[#69C9DF] border border-[#3978D6]/40 hover:brightness-115 text-white font-black text-xs shadow-lg shadow-[#3978D6]/25 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] border border-[var(--primary)]/40 hover:brightness-115 text-white font-black text-xs shadow-lg shadow-[var(--primary)]/25 transition-all active:scale-95 cursor-pointer"
             title="Putar Animasi Goresan"
           >
             <Play className="w-4 h-4 fill-white" />
@@ -520,7 +520,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
         <button
           onClick={nextStroke}
           disabled={visibleStrokes >= totalStrokes || isAnimating}
-          className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/30 disabled:opacity-35 transition-all shadow-xs cursor-pointer active:scale-95"
+          className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/30 disabled:opacity-35 transition-all shadow-xs cursor-pointer active:scale-95"
           title="Goresan Berikutnya"
           aria-label="Next stroke"
         >
@@ -530,17 +530,17 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
         {/* Reset / Replay */}
         <button
           onClick={resetAnimation}
-          className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/30 transition-all shadow-xs cursor-pointer active:scale-95"
+          className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/30 transition-all shadow-xs cursor-pointer active:scale-95"
           title="Tampilkan Utuh / Reset"
           aria-label="Reset strokes"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
 
-        <div className="h-5 w-px bg-[#3978D6]/30 mx-1"></div>
+        <div className="h-5 w-px bg-[var(--primary)]/30 mx-1"></div>
 
         {/* Speed Selector Pill */}
-        <div className="flex items-center gap-1 bg-[var(--bg-surface)] p-1 rounded-xl border border-[#3978D6]/30">
+        <div className="flex items-center gap-1 bg-[var(--bg-surface)] p-1 rounded-xl border border-[var(--primary)]/30">
           <Gauge className="w-3.5 h-3.5 text-[var(--text-muted)] ml-1.5" />
           {[0.5, 1, 1.5, 2].map((s) => (
             <button
@@ -551,7 +551,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
               }}
               className={`px-2 py-0.5 rounded-lg text-[10px] font-black font-mono transition-colors cursor-pointer ${
                 speed === s
-                  ? 'bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -563,9 +563,9 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
 
       {/* Writing Tips Banner */}
       {writingTips && (
-        <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/30 text-left text-xs leading-relaxed shadow-sm">
+        <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/30 text-left text-xs leading-relaxed shadow-sm">
           <div className="flex items-center gap-1.5 font-black text-[var(--text-primary)] uppercase tracking-wider text-[11px] mb-1">
-            <Sparkles className="w-3.5 h-3.5 text-[#3978D6]" />
+            <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
             <span>Kaidah & Arah Penulisan:</span>
           </div>
           <p className="text-[var(--text-secondary)] font-medium">

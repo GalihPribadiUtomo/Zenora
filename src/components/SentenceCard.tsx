@@ -43,7 +43,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
         return (
           <span
             key={i}
-            className="px-2 py-0.5 mx-0.5 rounded-lg bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] inline-block shadow-2xs font-black border border-[#3978D6]/40"
+            className="px-2 py-0.5 mx-0.5 rounded-lg bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] inline-block shadow-2xs font-black border border-[var(--primary)]/40"
           >
             {part}
           </span>
@@ -55,16 +55,16 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
 
   return (
     <div
-      className={`relative p-5 sm:p-6 rounded-3xl border transition-all ${
+      className={`relative p-5 sm:p-6 rounded-2xl border transition-all ${
         isPlaceholder
-          ? 'bg-[var(--bg-surface)]/60 border-dashed border-[#3978D6]/25'
-          : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/40 border-[#3978D6]/20 hover:border-[#3978D6]/40 shadow-xs hover:shadow-md'
+          ? 'bg-[var(--bg-surface)]/60 border-dashed border-[var(--primary)]/25'
+          : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/40 border-[var(--primary)]/20 hover:border-[var(--primary)]/40 shadow-xs hover:shadow-md'
       }`}
     >
       {/* Top Bar: Number Badge + Status / Audio */}
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/30 font-mono font-black text-xs shadow-xs tracking-wider">
+          <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/30 font-mono font-black text-xs shadow-xs tracking-wider">
             {numberStr}
           </span>
           <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
@@ -80,11 +80,11 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
         ) : (
           <button
             onClick={() => speakJapanese(sentence)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/25 hover:border-[#3978D6]/50 shadow-2xs transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/25 hover:border-[var(--primary)]/50 shadow-2xs transition-all active:scale-95"
             title="Dengarkan pelafalan kalimat bahasa Jepang"
             aria-label="Putar audio kalimat"
           >
-            <Volume2 className="w-4 h-4 text-[#3978D6]" />
+            <Volume2 className="w-4 h-4 text-[var(--primary)]" />
             <span className="text-xs font-bold hidden sm:inline">Audio</span>
           </button>
         )}
@@ -106,7 +106,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
 
           {/* Romaji */}
           {romaji && (
-            <p className="text-sm text-[#3978D6] font-semibold pt-0.5">
+            <p className="text-sm text-[var(--primary)] font-semibold pt-0.5">
               {romaji}
             </p>
           )}
@@ -114,13 +114,13 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
       )}
 
       {/* Divider */}
-      <div className="h-px bg-gradient-to-r from-transparent via-[#3978D6]/20 to-transparent my-3.5" />
+      <div className="h-px bg-gradient-to-r from-transparent via-[var(--primary)]/20 to-transparent my-3.5" />
 
       {/* Translations: English & Indonesia with distinct labels */}
       <div className="space-y-2.5">
         {/* English */}
         <div className="flex items-start gap-2.5">
-          <span className="px-2 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[#3978D6] text-[10px] font-black uppercase tracking-wider font-mono shrink-0 mt-0.5 border border-[#3978D6]/25">
+          <span className="px-2 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[var(--primary)] text-[10px] font-black uppercase tracking-wider font-mono shrink-0 mt-0.5 border border-[var(--primary)]/25">
             EN
           </span>
           <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)] leading-relaxed">
@@ -141,8 +141,8 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
 
       {/* Optional Grammar Note */}
       {grammarNote && !isPlaceholder && (
-        <div className="mt-3.5 p-3 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[#3978D6]/20 flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#3978D6] shrink-0 mt-0.5" />
+        <div className="mt-3.5 p-3 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[var(--primary)]/20 flex items-start gap-2.5">
+          <Info className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
           <div className="text-xs">
             <span className="font-black text-[var(--text-primary)] uppercase tracking-wider block text-[10px] mb-0.5">
               Catatan Tata Bahasa:

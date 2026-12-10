@@ -503,7 +503,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
     <div className="space-y-6 animate-fade-in">
 
       {/* 1. HEADER ADMIN ANALITIK */}
-      <div className="rounded-3xl p-6 sm:p-7 bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="rounded-2xl p-6 sm:p-7 bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary)]/12 border border-[var(--primary)]/25 text-[var(--primary)] text-xs font-extrabold tracking-wider uppercase font-mono">
@@ -1012,7 +1012,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
       {/* Safe User Detail Modal */}
       {selectedUserDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-fade-in">
-          <div className="w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-2xl p-6 space-y-4">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-base font-black text-[var(--text-primary)] font-['Manrope']">
                 Ringkasan Pengguna

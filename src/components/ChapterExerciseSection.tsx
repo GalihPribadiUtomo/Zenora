@@ -90,12 +90,12 @@ const ICON_COMPONENTS: Record<string, React.FC<{ className?: string }>> = {
       };
     case 'Tata Bahasa':
       return {
-        badgeBg: 'bg-gradient-to-br from-[#2456A6] to-[#3978D6]',
+        badgeBg: 'bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)]',
         badgeShadow: 'shadow-[0_4px_14px_rgba(57,120,214,0.3)]',
         badgeBorder: 'border-[#83B7EE]/35',
-        pillBg: 'bg-[#3978D6]/15 text-[var(--primary)] border-[#3978D6]/30',
+        pillBg: 'bg-[var(--primary)]/15 text-[var(--primary)] border-[var(--primary)]/30',
         pillIcon: BookOpen,
-        hoverBorder: 'hover:border-[#3978D6]/60'
+        hoverBorder: 'hover:border-[var(--primary)]/60'
       };
     case 'Keterampilan':
       return {
@@ -405,8 +405,8 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
     const isPassed = pct >= 70;
 
     return (
-      <div className="p-6 sm:p-10 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] text-center text-[var(--text-primary)] space-y-6 shadow-[var(--card-shadow)]">
-        <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-[#2866B5] to-[#55BDD2] p-0.5 shadow-[0_8px_24px_rgba(40,102,181,0.28)] flex items-center justify-center">
+      <div className="p-6 sm:p-10 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-center text-[var(--text-primary)] space-y-6 shadow-[var(--card-shadow)]">
+        <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-[#2866B5] to-[#55BDD2] p-0.5 shadow-[0_8px_24px_rgba(40,102,181,0.28)] flex items-center justify-center">
           <Award className="w-10 h-10 text-white animate-bounce" />
         </div>
 
@@ -423,7 +423,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
         </div>
 
         {/* Score Ring / Card */}
-        <div className="inline-block p-6 rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+        <div className="inline-block p-6 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border)]">
           <span className="text-5xl sm:text-6xl font-black font-['Manrope'] bg-gradient-to-r from-[var(--primary-deep)] via-[var(--primary)] to-[var(--secondary-accent)] bg-clip-text text-transparent">
             {pct}%
           </span>
@@ -542,24 +542,24 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
     return (
       <div className="space-y-6 text-left">
         {/* Top Bar Navigation */}
-        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/25 shadow-xs">
+        <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 shadow-xs">
           <button
             type="button"
             onClick={handleExitToModeSelector}
             className="flex items-center gap-2 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4 text-[#3978D6]" />
+            <ChevronLeft className="w-4 h-4 text-[var(--primary)]" />
             <span>Keluar Latihan</span>
           </button>
 
           {/* Progress */}
           <div className="flex items-center gap-3">
-            <span className="text-xs font-mono font-bold text-[#3978D6]">
+            <span className="text-xs font-mono font-bold text-[var(--primary)]">
               Soal {currentIdx + 1} / {questions.length}
             </span>
-            <div className="w-24 sm:w-36 h-2 rounded-full bg-[var(--bg-sidebar)] border border-[#3978D6]/20 overflow-hidden">
+            <div className="w-24 sm:w-36 h-2 rounded-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[var(--bg-elevated)] to-[#3978D6] rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--primary)] rounded-full transition-all duration-300"
                 style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}
               />
             </div>
@@ -570,24 +570,24 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
             <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold border ${
               timeLeft <= 5 
                 ? 'bg-red-500/20 text-red-300 border-red-500/40 animate-pulse' 
-                : 'bg-[var(--bg-sidebar)] text-[#3978D6] border-[#3978D6]/30'
+                : 'bg-[var(--bg-sidebar)] text-[var(--primary)] border-[var(--primary)]/30'
             }`}>
               <Clock className="w-3.5 h-3.5" />
               <span>{timeLeft}s</span>
             </div>
           ) : (
             <div className="text-xs font-semibold text-[var(--text-muted)]">
-              Skor: <span className="text-[#3978D6] font-bold">{score}</span>
+              Skor: <span className="text-[var(--primary)] font-bold">{score}</span>
             </div>
           )}
         </div>
 
         {/* Question Card Box */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/25 shadow-xl space-y-6">
+        <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/25 shadow-xl space-y-6">
           {/* Header Info */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-bold font-mono">
-              <Sparkles className="w-3.5 h-3.5 text-[#3978D6]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-bold font-mono">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>{currentQ.title}</span>
             </div>
 
@@ -597,7 +597,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                   sound.playClick();
                   speakJapanese(currentQ.audioText!);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] text-[#3978D6] text-xs font-bold border border-[#3978D6]/30 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] text-[var(--primary)] text-xs font-bold border border-[var(--primary)]/30 transition-colors"
                 title="Dengarkan Audio"
               >
                 <Volume2 className="w-4 h-4" />
@@ -613,7 +613,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
 
           {/* Reading Passage if Dokkai */}
           {currentQ.readingPassage && (
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[#3978D6]/20 whitespace-pre-line text-sm text-[var(--text-primary)] leading-relaxed font-sans">
+            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[var(--primary)]/20 whitespace-pre-line text-sm text-[var(--text-primary)] leading-relaxed font-sans">
               <FuriganaText text={currentQ.readingPassage} />
             </div>
           )}
@@ -624,7 +624,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
               <FuriganaText text={currentQ.question} reading={currentQ.reading} />
             </h3>
             {currentQ.reading && (
-              <p className="text-xs sm:text-sm font-mono text-[#3978D6] mt-1">
+              <p className="text-xs sm:text-sm font-mono text-[var(--primary)] mt-1">
                 {currentQ.reading}
               </p>
             )}
@@ -636,7 +636,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
           {currentQ.mode === 'sentence-arrange' && (
             <div className="space-y-4">
               {/* Target Drop Zone */}
-              <div className="min-h-[56px] p-3 rounded-2xl bg-[var(--bg-sidebar)]/60 border-2 border-dashed border-[#3978D6]/30 flex flex-wrap items-center gap-2">
+              <div className="min-h-[56px] p-3 rounded-2xl bg-[var(--bg-sidebar)]/60 border-2 border-dashed border-[var(--primary)]/30 flex flex-wrap items-center gap-2">
                 {userArrangedTokens.length === 0 ? (
                   <span className="text-xs text-[var(--text-muted)] italic px-2">
                     Klik potongan kata di bawah untuk menyusun kalimat...
@@ -646,7 +646,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                     <button
                       key={i}
                       onClick={() => handleTokenClick(tok, true)}
-                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 text-sm font-bold shadow-xs hover:opacity-80 transition-opacity"
+                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 text-sm font-bold shadow-xs hover:opacity-80 transition-opacity"
                     >
                       {tok} ✕
                     </button>
@@ -660,7 +660,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                   <button
                     key={i}
                     onClick={() => handleTokenClick(tok, false)}
-                    className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/25 text-sm font-bold transition-all shadow-xs"
+                    className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/25 text-sm font-bold transition-all shadow-xs"
                   >
                     {tok}
                   </button>
@@ -672,7 +672,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                   <button
                     onClick={handleCheckArrangement}
                     disabled={userArrangedTokens.length === 0}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 disabled:opacity-50 text-[var(--text-primary)] border border-[#3978D6]/40 font-bold text-xs shadow-md transition-all"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 disabled:opacity-50 text-[var(--text-primary)] border border-[var(--primary)]/40 font-bold text-xs shadow-md transition-all"
                   >
                     Periksa Susunan
                   </button>
@@ -686,7 +686,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
             <div className="grid grid-cols-2 gap-4">
               {/* Left Column (Japanese) */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-[#3978D6] uppercase block mb-1">
+                <span className="text-xs font-bold text-[var(--primary)] uppercase block mb-1">
                   Bahasa Jepang
                 </span>
                 {currentQ.matchingPairs.map((p) => {
@@ -701,8 +701,8 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                         isMatched
                           ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 opacity-60'
                           : isSelected
-                          ? 'bg-[var(--bg-elevated)] border-[#3978D6] text-[var(--text-primary)] shadow-[0_0_15px_rgba(57,120,214,0.3)]'
-                          : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/20'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--primary)] text-[var(--text-primary)] shadow-sm'
+                          : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/20'
                       }`}
                     >
                       {p.left}
@@ -713,7 +713,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
 
               {/* Right Column (Indonesian) */}
               <div className="space-y-2">
-                <span className="text-xs font-bold text-[#3978D6] uppercase block mb-1">
+                <span className="text-xs font-bold text-[var(--primary)] uppercase block mb-1">
                   Arti Indonesia
                 </span>
                 {currentQ.matchingPairs
@@ -729,7 +729,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                         className={`w-full p-3 rounded-xl text-xs sm:text-sm font-bold text-left transition-all ${
                           isMatched
                             ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 opacity-60'
-                            : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/20'
+                            : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/20'
                         }`}
                       >
                         {p.right}
@@ -743,14 +743,14 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
           {/* C. WRITING PRACTICE CANVAS */}
           {currentQ.mode === 'writing-practice' && (
             <div className="space-y-4 flex flex-col items-center">
-              <div className="relative w-64 h-64 rounded-2xl bg-[var(--bg-sidebar)] border-2 border-[#3978D6]/30 shadow-inner overflow-hidden">
+              <div className="relative w-64 h-64 rounded-2xl bg-[var(--bg-sidebar)] border-2 border-[var(--primary)]/30 shadow-inner overflow-hidden">
                 {/* Background watermark of the character */}
                 <div className="absolute inset-0 flex items-center justify-center text-7xl font-black text-[var(--text-primary)]/5 pointer-events-none select-none font-sans">
                   {currentQ.targetWritingChar}
                 </div>
                 {/* Center cross guide lines */}
-                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#3978D6]/15 pointer-events-none" />
-                <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[#3978D6]/15 pointer-events-none" />
+                <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-[var(--primary)]/15 pointer-events-none" />
+                <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-[var(--primary)]/15 pointer-events-none" />
 
                 <canvas
                   ref={canvasRef}
@@ -771,9 +771,9 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={clearCanvas}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-bold border border-[#3978D6]/25"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-bold border border-[var(--primary)]/25"
                 >
-                  <Eraser className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <Eraser className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>Hapus Kanvas</span>
                 </button>
                 <button
@@ -783,9 +783,9 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                     setScore((prev) => prev + 1);
                   }}
                   disabled={isAnswerSubmitted}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 text-xs font-bold shadow-md hover:brightness-110"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 text-xs font-bold shadow-md hover:brightness-110"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>Selesai Menulis</span>
                 </button>
               </div>
@@ -795,8 +795,8 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
           {/* D. SPEAKING / KAIWA INTERACTIVE PRACTICE */}
           {currentQ.mode === 'speaking' && (
             <div className="space-y-4 text-center">
-              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25">
-                <span className="text-xs font-mono text-[#3978D6] block mb-1">
+              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25">
+                <span className="text-xs font-mono text-[var(--primary)] block mb-1">
                   Tokoh: {currentQ.speaker || 'Penutur'}
                 </span>
                 <p className="text-xl sm:text-2xl font-black text-[var(--text-primary)]">
@@ -810,7 +810,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                     sound.playClick();
                     speakJapanese(currentQ.question);
                   }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] text-[#3978D6] text-xs font-bold border border-[#3978D6]/30 hover:bg-[var(--bg-elevated)]"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] text-[var(--primary)] text-xs font-bold border border-[var(--primary)]/30 hover:bg-[var(--bg-elevated)]"
                 >
                   <Volume2 className="w-4 h-4" />
                   <span>Dengarkan Intonasi Asli</span>
@@ -831,10 +831,10 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                   className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all ${
                     isSpeakingActive
                       ? 'bg-red-500 text-white animate-pulse'
-                      : 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-md'
+                      : 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-md'
                   }`}
                 >
-                  <Mic className="w-4 h-4 text-[#3978D6]" />
+                  <Mic className="w-4 h-4 text-[var(--primary)]" />
                   <span>{isSpeakingActive ? 'Mendengarkan Suara...' : 'Latih Ucapkan'}</span>
                 </button>
               </div>
@@ -847,11 +847,11 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
               {currentQ.options.map((opt, i) => {
                 const isSelected = selectedOption === opt;
                 const isCorrect = opt === currentQ.correctAnswer;
-                let btnStyle = 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[#3978D6]/20 hover:border-[#3978D6]/50';
+                let btnStyle = 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--primary)]/20 hover:border-[var(--primary)]/50';
 
                 if (isAnswerSubmitted) {
                   if (isCorrect) {
-                    btnStyle = 'bg-emerald-500/20 text-emerald-400 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)]';
+                    btnStyle = 'bg-emerald-500/20 text-emerald-400 border-emerald-500 shadow-sm';
                   } else if (isSelected) {
                     btnStyle = 'bg-red-500/20 text-red-300 border-red-500';
                   } else {
@@ -883,8 +883,8 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
 
           {/* Explanation Box on Submit */}
           {isAnswerSubmitted && currentQ.explanation && (
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[#3978D6]/25 text-xs sm:text-sm text-[var(--text-primary)]/90 space-y-1">
-              <span className="font-bold text-[#3978D6] block">Pembahasan:</span>
+            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[var(--primary)]/25 text-xs sm:text-sm text-[var(--text-primary)]/90 space-y-1">
+              <span className="font-bold text-[var(--primary)] block">Pembahasan:</span>
               <div className="leading-relaxed">
                 <FuriganaText text={currentQ.explanation} />
               </div>
@@ -896,10 +896,10 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
             <div className="flex justify-end pt-2">
               <button
                 onClick={handleNextQuestion}
-                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-[var(--text-primary)] border border-[#3978D6]/40 font-black text-sm shadow-[0_0_20px_rgba(57,120,214,0.3)] transition-all active:scale-95"
+                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-[var(--text-primary)] border border-[var(--primary)]/40 font-black text-sm shadow-sm transition-all active:scale-95"
               >
                 <span>{currentIdx + 1 === questions.length ? 'Lihat Hasil Akhir' : 'Soal Selanjutnya'}</span>
-                <ArrowRight className="w-4 h-4 text-[#3978D6]" />
+                <ArrowRight className="w-4 h-4 text-[var(--primary)]" />
               </button>
             </div>
           )}
@@ -914,11 +914,11 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
   return (
     <div className="space-y-6 text-left">
       {/* Hero Header */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/25 shadow-xl">
+      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/25 shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-black uppercase font-mono mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#3978D6]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-black uppercase font-mono mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>Pusat Latihan Interaktif · 第{bab}課</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope']">
@@ -930,14 +930,14 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="px-3.5 py-2 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-bold font-mono">
+            <span className="px-3.5 py-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-bold font-mono">
               18 Mode Lengkap
             </span>
           </div>
         </div>
 
         {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-[#3978D6]/20">
+        <div className="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-[var(--primary)]/20">
           {categories.map((cat) => {
             const getFilterIcon = () => {
               if (cat === 'Semua') return Layers;
@@ -979,7 +979,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
             <div
               key={meta.id}
               onClick={() => handleStartMode(meta.id)}
-              className={`group relative overflow-hidden rounded-3xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[#3978D6]/25 ${catMeta.hoverBorder} p-5 sm:p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_36px_rgba(8,21,47,0.7)] flex flex-col justify-between`}
+              className={`group relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/25 ${catMeta.hoverBorder} p-5 sm:p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_36px_rgba(8,21,47,0.7)] flex flex-col justify-between`}
             >
               {/* Top ambient glow on hover */}
               <div className={`absolute top-0 right-0 w-36 h-36 ${catMeta.badgeBg} opacity-5 blur-2xl pointer-events-none group-hover:opacity-20 transition-opacity`} />
@@ -999,7 +999,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                 </div>
 
                 {/* Japanese title tag */}
-                <div className="text-xs font-mono font-black text-[#2456A6] tracking-wider uppercase mb-1">
+                <div className="text-xs font-mono font-black text-[var(--primary-deep)] tracking-wider uppercase mb-1">
                   {meta.jpName}
                 </div>
 
@@ -1015,14 +1015,14 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
               </div>
 
               {/* Action Footer with Icons */}
-              <div className="mt-5 pt-3.5 border-t border-[#3978D6]/15 flex items-center justify-between">
+              <div className="mt-5 pt-3.5 border-t border-[var(--primary)]/15 flex items-center justify-between">
                 <span className="text-xs font-black text-[var(--text-primary)] group-hover:text-[var(--text-primary)] group-hover:translate-x-1 transition-all flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5 fill-current text-[#3978D6] group-hover:text-[var(--text-primary)] transition-colors" />
+                  <Play className="w-3.5 h-3.5 fill-current text-[var(--primary)] group-hover:text-[var(--text-primary)] transition-colors" />
                   <span>Mulai Latihan</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#3978D6] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[var(--primary)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-all" />
                 </span>
                 <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1">
-                  <HelpCircle className="w-3 h-3 text-[#3978D6]/70" />
+                  <HelpCircle className="w-3 h-3 text-[var(--primary)]/70" />
                   <span>10 Soal</span>
                 </span>
               </div>

@@ -618,7 +618,7 @@ export function parseFuriganaElements(
                       }
                     : undefined
                 }
-                className={`ruby-furigana ${meaning && onLookup ? 'cursor-pointer hover:text-[var(--secondary-accent)] underline decoration-[#3978D6]/30 decoration-dotted underline-offset-4 transition-colors' : ''}`}
+                className={`ruby-furigana ${meaning && onLookup ? 'cursor-pointer hover:text-[var(--secondary-accent)] underline decoration-[var(--primary)]/30 decoration-dotted underline-offset-4 transition-colors' : ''}`}
                 title={meaning ? `Klik untuk arti: ${key} (${kana})` : undefined}
               >
                 {p.text}
@@ -713,7 +713,7 @@ export const FuriganaText: React.FC<FuriganaTextProps> = ({
       <span className={`japanese-text inline leading-relaxed ${className}`}>{renderedElements}</span>
       {lookupInfo && (
         <span
-          className="fixed bottom-5 right-5 z-50 w-72 p-4 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/50 shadow-[0_15px_40px_rgba(8,21,47,0.95)] text-left animate-fade-in block"
+          className="fixed bottom-5 right-5 z-50 w-72 p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/50 shadow-[0_15px_40px_rgba(8,21,47,0.95)] text-left animate-fade-in block"
           onClick={(e) => e.stopPropagation()}
         >
           <span className="flex items-start justify-between gap-2 mb-2">
@@ -737,13 +737,13 @@ export const FuriganaText: React.FC<FuriganaTextProps> = ({
             <button
               type="button"
               onClick={() => speakJapanese(lookupInfo.word)}
-              className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[#3978D6]/30"
+              className="p-2 rounded-xl bg-[var(--bg-elevated)] text-[var(--soft-sky)] hover:text-[var(--text-primary)] border border-[var(--primary)]/30"
               title="Dengarkan"
             >
               <Volume2 className="w-4 h-4" />
             </button>
           </span>
-          <span className="block mt-2 pt-2 border-t border-[#3978D6]/20 text-xs font-semibold text-[var(--text-primary)]">
+          <span className="block mt-2 pt-2 border-t border-[var(--primary)]/20 text-xs font-semibold text-[var(--text-primary)]">
             {lookupInfo.meaning}
           </span>
         </span>

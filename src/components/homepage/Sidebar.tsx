@@ -320,11 +320,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }}
             className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-sm transition-all duration-200 group cursor-pointer ${
               isProfil
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-[0_0_25px_rgba(36,86,166,0.45)]'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
             }`}
           >
-            <UserIcon className={`w-5 h-5 transition-transform group-hover:scale-110 ${isProfil ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+            <UserIcon className={`w-5 h-5 transition-transform group-hover:scale-110 ${isProfil ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
             <span>{user ? (user.email?.split('@')[0] || 'Profil') : 'Profil'}</span>
           </button>
 
@@ -337,15 +337,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl font-bold text-sm transition-all duration-200 group animate-fade-in cursor-pointer ${
                 isAdmin
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-[0_0_25px_rgba(36,86,166,0.45)] ring-1 ring-[#3978D6]'
-                  : 'text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[#3978D6]/70'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm ring-1 ring-[var(--primary)]'
+                  : 'text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--primary)]/70'
               }`}
             >
               <div className="flex items-center gap-3.5">
-                <ShieldCheck className={`w-5 h-5 transition-transform group-hover:scale-110 ${isAdmin ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+                <ShieldCheck className={`w-5 h-5 transition-transform group-hover:scale-110 ${isAdmin ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
                 <span>Admin & CMS</span>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#2456A6]/40 text-[var(--text-primary)] border border-[#3978D6]/50 shadow-xs">
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--primary-deep)]/40 text-[var(--text-primary)] border border-[var(--primary)]/50 shadow-xs">
                 PRO
               </span>
             </button>
@@ -363,7 +363,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                style={{ backgroundImage: `url('/assets/homepage/zenora-jlpt.jpg')` }} />
           <div className="relative z-10">
             <div className="flex items-center gap-1.5 text-[var(--soft-sky)] text-xs font-bold mb-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#3978D6]" />
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>Jepang Menantimu</span>
             </div>
             <p className="text-[11px] text-[var(--text-secondary)] leading-tight font-medium">
@@ -383,7 +383,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             title="Masuk sebagai Administrator atau Instruktur"
           >
             <div className="flex items-center gap-2">
-              <Lock className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[#3978D6] transition-colors" />
+              <Lock className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--primary)] transition-colors" />
               <span>Portal Staf & Admin</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity" />
@@ -434,7 +434,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                 themePreference === 'dark'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-sm'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
               title="Mode Gelap (Luxury Midnight Ocean Blue)"
@@ -451,7 +451,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               className={`flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                 themePreference === 'system'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-sm'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
               title="Ikuti Preferensi Sistem Perangkat"

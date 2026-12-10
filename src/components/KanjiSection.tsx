@@ -32,20 +32,20 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
       name: 'Pemula', 
       count: KANJI_DATA.filter(k => k.jlpt === 'N5').length, 
       color: 'from-[var(--bg-surface)] to-[var(--bg-elevated)]', 
-      bg: 'bg-[var(--bg-elevated)] text-[#3978D6]' 
+      bg: 'bg-[var(--bg-elevated)] text-[var(--primary)]' 
     },
     { 
       level: 'N4', 
       name: 'Dasar', 
       count: KANJI_DATA.filter(k => k.jlpt === 'N4').length, 
-      color: 'from-[#2456A6] to-[#3978D6]', 
-      bg: 'bg-[var(--bg-surface)] text-[#3978D6]' 
+      color: 'from-[var(--primary-deep)] to-[var(--primary)]', 
+      bg: 'bg-[var(--bg-surface)] text-[var(--primary)]' 
     },
     { 
       level: 'N3', 
       name: 'Menengah', 
       count: KANJI_DATA.filter(k => k.jlpt === 'N3').length, 
-      color: 'from-[var(--bg-elevated)] to-[#3978D6]', 
+      color: 'from-[var(--bg-elevated)] to-[var(--primary)]', 
       bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]' 
     },
     { 
@@ -59,8 +59,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
       level: 'N1', 
       name: 'Mahir', 
       count: KANJI_DATA.filter(k => k.jlpt === 'N1').length, 
-      color: 'from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[#3978D6]', 
-      bg: 'bg-[var(--bg-elevated)] text-[#3978D6]' 
+      color: 'from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[var(--primary)]', 
+      bg: 'bg-[var(--bg-elevated)] text-[var(--primary)]' 
     },
   ];
 
@@ -99,10 +99,10 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
     <div className="space-y-8 text-left pb-16">
       
       {/* Hero Header */}
-      <div className="bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] rounded-3xl border border-[#3978D6]/25 shadow-[0_20px_60px_-15px_rgba(8,21,47,0.9)] p-6 sm:p-8">
+      <div className="bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] rounded-2xl border border-[var(--primary)]/25 shadow-[var(--card-shadow)] p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-black uppercase tracking-wider mb-2 font-mono">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-black uppercase tracking-wider mb-2 font-mono">
               Kanji Hub · {KANJI_DATA.length} Kanji Lengkap N5 & N4
             </div>
             <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight flex items-center gap-3 font-['Manrope']">
@@ -122,7 +122,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari Kanji (karakter, On, Kun, arti)..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30 focus:border-[#3978D6] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition-all"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           {selectedLevel !== 'ALL' && (
             <button
               onClick={() => setSelectedLevel('ALL')}
-              className="text-xs font-bold text-[#3978D6] hover:text-[var(--text-primary)] transition-colors"
+              className="text-xs font-bold text-[var(--primary)] hover:text-[var(--text-primary)] transition-colors"
             >
               Lihat Semua Level ({KANJI_DATA.length} Kanji)
             </button>
@@ -158,14 +158,14 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                   sound.playClick();
                   setSelectedLevel(isSelected ? 'ALL' : (lvl.level as JLPTLevel));
                 }}
-                className={`p-4 rounded-3xl cursor-pointer border transition-all text-left relative overflow-hidden group shadow-[0_4px_16px_rgba(8,21,47,0.4)] ${
+                className={`p-4 rounded-2xl cursor-pointer border transition-all text-left relative overflow-hidden group shadow-[var(--card-shadow)] ${
                   isSelected 
-                    ? 'border-[#3978D6] ring-2 ring-[#3978D6]/30 bg-[var(--bg-elevated)]' 
-                    : 'border-[#3978D6]/20 bg-[var(--bg-surface)] hover:border-[#3978D6]/50'
+                    ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/30 bg-[var(--bg-elevated)]' 
+                    : 'border-[var(--primary)]/20 bg-[var(--bg-surface)] hover:border-[var(--primary)]/50'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className={`px-2.5 py-1 rounded-xl text-xs font-black bg-gradient-to-r ${lvl.color} text-[var(--text-primary)] border border-[#3978D6]/30 shadow-xs`}>
+                  <span className={`px-2.5 py-1 rounded-xl text-xs font-black bg-gradient-to-r ${lvl.color} text-[var(--text-primary)] border border-[var(--primary)]/30 shadow-xs`}>
                     {lvl.level}
                   </span>
                   <span className="text-[11px] font-bold text-[var(--text-muted)]">
@@ -179,7 +179,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                   </div>
                   
                   {/* Progress bar */}
-                  <div className="mt-2 w-full bg-[var(--bg-sidebar)] border border-[#3978D6]/15 rounded-full h-1.5 overflow-hidden">
+                  <div className="mt-2 w-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/15 rounded-full h-1.5 overflow-hidden">
                     <div 
                       className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
                       style={{ width: `${totalInLevel > 0 ? (learnedInLevel / totalInLevel) * 100 : 0}%` }}
@@ -204,7 +204,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           {selectedCategory !== 'Semua' && (
             <button
               onClick={() => setSelectedCategory('Semua')}
-              className="text-xs font-bold text-[#3978D6] hover:text-[var(--text-primary)] transition-colors"
+              className="text-xs font-bold text-[var(--primary)] hover:text-[var(--text-primary)] transition-colors"
             >
               Semua Kategori
             </button>
@@ -219,8 +219,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
             }}
             className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold transition-all ${
               selectedCategory === 'Semua'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-                : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[#3978D6]/20'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+                : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/20'
             }`}
           >
             Semua ({KANJI_DATA.length})
@@ -239,8 +239,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 }}
                 className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                   selectedCategory === cat
-                    ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-                    : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[#3978D6]/20'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+                    : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/20'
                 }`}
               >
                 <span>{cat}</span>
@@ -252,10 +252,10 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
       </div>
 
       {/* FILTER BAB MINNA NO NIHONGO (BAB 1–50) */}
-      <div className="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 shadow-xs">
+      <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#3978D6]" />
+            <span className="w-2 h-2 rounded-full bg-[var(--primary)]" />
             <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider font-['Manrope']">
               Filter Bab Minna no Nihongo (Bab 1–50)
             </h3>
@@ -263,7 +263,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           {selectedBab !== 'ALL' && (
             <button
               onClick={() => setSelectedBab('ALL')}
-              className="text-xs font-bold text-[#3978D6] hover:text-[var(--text-primary)] transition-colors text-left"
+              className="text-xs font-bold text-[var(--primary)] hover:text-[var(--text-primary)] transition-colors text-left"
             >
               Reset Filter Bab (Tampilkan Semua)
             </button>
@@ -278,8 +278,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
             }}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
               selectedBab === 'ALL'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-                : 'bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[#3978D6]/15'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+                : 'bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/15'
             }`}
           >
             Semua Bab
@@ -296,8 +296,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-                    : 'bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[#3978D6]/15'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+                    : 'bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/15'
                 }`}
               >
                 <span>Bab {b}</span>
@@ -316,12 +316,12 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           <div className="flex items-center gap-2">
             <span className="text-[var(--text-primary)]">Menampilkan {filteredKanji.length} Kanji</span>
             <span className="text-[var(--text-muted)]/60">•</span>
-            <span className="text-[#3978D6]">Klik kartu untuk panduan cara nulis & kanvas latihan</span>
+            <span className="text-[var(--primary)]">Klik kartu untuk panduan cara nulis & kanvas latihan</span>
           </div>
 
           {/* SAKELAR GAYA FONT KANJI */}
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/25 self-start sm:self-auto shadow-xs">
-            <span className="text-[10px] uppercase font-mono text-[#3978D6] px-2 font-black">Font:</span>
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 self-start sm:self-auto shadow-xs">
+            <span className="text-[10px] uppercase font-mono text-[var(--primary)] px-2 font-black">Font:</span>
             <button
               onClick={() => {
                 sound.playClick();
@@ -329,7 +329,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
               }}
               className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
                 kanjiFontStyle === 'klee'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
               title="Font Buku Teks Edukasi Jepang (Goresan tangan sangat jelas, presisi dan alami)"
@@ -343,7 +343,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
               }}
               className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
                 kanjiFontStyle === 'serif'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
               title="Font Kaligrafi Tradisional Mincho (Tajam, bersudut elegan dan kontras)"
@@ -357,7 +357,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
               }}
               className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
                 kanjiFontStyle === 'sans'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
               title="Font Cetak Modern Gothic (Sans-serif tebal)"
@@ -378,7 +378,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                   sound.playClick();
                   onSelectKanji(kanji, filteredKanji);
                 }}
-                className={`p-4 rounded-3xl cursor-pointer border transition-all flex flex-col justify-between group shadow-[var(--card-shadow)] ${
+                className={`p-4 rounded-2xl cursor-pointer border transition-all flex flex-col justify-between group shadow-[var(--card-shadow)] ${
                   isLearned
                     ? 'border-[var(--success-border)] bg-[var(--success-bg)]'
                     : 'border-[var(--border)] bg-[var(--bg-card)] hover:border-[var(--primary)] hover:shadow-[var(--card-hover-shadow)]'
@@ -439,9 +439,9 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 </div>
 
                 {/* Bottom: Cara Nulis Pill & Checkmark */}
-                <div className="mt-3 pt-2.5 border-t border-[#3978D6]/15 flex items-center justify-between">
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-[#3978D6] group-hover:text-[var(--text-primary)] transition-colors">
-                    <PenTool className="w-3 h-3 text-[#3978D6]" />
+                <div className="mt-3 pt-2.5 border-t border-[var(--primary)]/15 flex items-center justify-between">
+                  <div className="flex items-center gap-1 text-[11px] font-bold text-[var(--primary)] group-hover:text-[var(--text-primary)] transition-colors">
+                    <PenTool className="w-3 h-3 text-[var(--primary)]" />
                     <span>Cara Nulis</span>
                   </div>
 

@@ -243,11 +243,9 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           1. EXECUTIVE ADMIN HEADER
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="relative overflow-hidden rounded-3xl border border-[var(--border)] shadow-[var(--card-shadow)] bg-[var(--bg-card)] p-6 sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--card-shadow)] bg-[var(--bg-card)] p-6 sm:p-8">
         
         {/* Ambient Glow */}
-        <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[var(--primary)]/12 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-60 h-60 rounded-full bg-[var(--secondary-accent)]/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -350,7 +348,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
           {/* Key Metric Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-2 card-interactive">
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-2 card-interactive">
               <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] uppercase">Total Kosakata</span>
               <span className="text-3xl font-black text-[var(--text-primary)] font-['Manrope'] block">
                 {kotobaList.length.toLocaleString()}
@@ -358,7 +356,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
               <p className="text-xs text-[var(--text-secondary)]">Minna no Nihongo Bab 1–50</p>
             </div>
 
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-2 card-interactive">
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-2 card-interactive">
               <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] uppercase">Total Kanji Interaktif</span>
               <span className="text-3xl font-black text-[#69C9DF] font-['Manrope'] block">
                 {KANJI_DATA.length}
@@ -366,7 +364,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
               <p className="text-xs text-[var(--text-secondary)]">Kanji N5 & N4 dengan coretan</p>
             </div>
 
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-2 card-interactive">
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-2 card-interactive">
               <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] uppercase">Sektor Industri SSW</span>
               <span className="text-3xl font-black text-[#45C6A5] font-['Manrope'] block">
                 {SSW_ALL_SECTORS.length} Sektor
@@ -374,7 +372,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
               <p className="text-xs text-[var(--text-secondary)]">30 Bab Kurikulum Terakreditasi</p>
             </div>
 
-            <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-2 card-interactive">
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-2 card-interactive">
               <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] uppercase">Status Cloud Supabase</span>
               <span className="text-xl font-black text-[#E9BD72] font-['Manrope'] block pt-1">
                 {user ? 'Tersambung' : 'Mode Offline'}
@@ -391,10 +389,10 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             
             <div 
               onClick={() => { sound.playClick(); setActiveAdminTab('materi'); }}
-              className="p-6 rounded-3xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[#3978D6]/40 cursor-pointer card-interactive flex flex-col justify-between shadow-[0_0_20px_rgba(57,120,214,0.15)]"
+              className="p-6 rounded-2xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[var(--primary)]/40 cursor-pointer card-interactive flex flex-col justify-between shadow-sm"
             >
               <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/40 flex items-center justify-center text-[#3978D6]">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/40 flex items-center justify-center text-[var(--primary)]">
                   <BookOpen className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">Kelola Materi Bab 1–50</h3>
@@ -402,15 +400,15 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   Kelola Bunpou (Tata Bahasa), Bunkei (Pola Kalimat), Reibun (Contoh), dan Kaiwa (Percakapan).
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#2456A6] pt-4 block">Buka Editor Materi →</span>
+              <span className="text-xs font-bold text-[var(--primary-deep)] pt-4 block">Buka Editor Materi →</span>
             </div>
 
             <div 
               onClick={() => { sound.playClick(); setIsAddModalOpen(true); }}
-              className="p-6 rounded-3xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[#3978D6]/30 cursor-pointer card-interactive flex flex-col justify-between"
+              className="p-6 rounded-2xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[var(--primary)]/30 cursor-pointer card-interactive flex flex-col justify-between"
             >
               <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 flex items-center justify-center text-[#3978D6]">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 flex items-center justify-center text-[var(--primary)]">
                   <Plus className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">Tambah Kosakata Baru</h3>
@@ -418,12 +416,12 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   Tambahkan entri kosakata Minna baru lengkap dengan kanji, furigana, romaji, dan terjemahan Indonesia.
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#2456A6] pt-4 block">Buka Formulir Tambah →</span>
+              <span className="text-xs font-bold text-[var(--primary-deep)] pt-4 block">Buka Formulir Tambah →</span>
             </div>
 
             <div 
               onClick={() => { sound.playClick(); setActiveAdminTab('cbt'); }}
-              className="p-6 rounded-3xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[#69C9DF]/30 cursor-pointer card-interactive flex flex-col justify-between"
+              className="p-6 rounded-2xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[#69C9DF]/30 cursor-pointer card-interactive flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 flex items-center justify-center text-[#69C9DF]">
@@ -439,7 +437,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
 
             <div 
               onClick={handleExportBackup}
-              className="p-6 rounded-3xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-emerald-500/30 cursor-pointer card-interactive flex flex-col justify-between"
+              className="p-6 rounded-2xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-emerald-500/30 cursor-pointer card-interactive flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-emerald-500/30 flex items-center justify-center text-emerald-400">
@@ -472,18 +470,18 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
         <div className="space-y-6">
           
           {/* Controls Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25">
             
             <div className="flex flex-wrap items-center gap-3 flex-1">
               {/* Search input */}
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="w-4 h-4 text-[#3978D6] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[var(--primary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchKotoba}
                   onChange={(e) => setSearchKotoba(e.target.value)}
                   placeholder="Cari kanji, kana, romaji, arti..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 text-xs sm:text-sm text-[var(--text-primary)] placeholder-[#7186A5] focus:outline-hidden focus:border-[#3978D6]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 text-xs sm:text-sm text-[var(--text-primary)] placeholder-[#7186A5] focus:outline-hidden focus:border-[var(--primary)]"
                 />
               </div>
 
@@ -491,7 +489,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
               <select
                 value={filterBab}
                 onChange={(e) => setFilterBab(e.target.value === 'all' ? 'all' : parseInt(e.target.value, 10))}
-                className="px-3.5 py-2.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 text-xs text-[var(--text-primary)] focus:outline-hidden"
+                className="px-3.5 py-2.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 text-xs text-[var(--text-primary)] focus:outline-hidden"
               >
                 <option value="all">Semua Bab (1–50)</option>
                 {Array.from({ length: 50 }, (_, i) => i + 1).map((b) => (
@@ -515,15 +513,15 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
           </div>
 
           {/* Kotoba Table */}
-          <div className="rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 overflow-hidden shadow-lg">
-            <div className="p-4 bg-[var(--bg-sidebar)] border-b border-[#3978D6]/20 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
+          <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 overflow-hidden shadow-lg">
+            <div className="p-4 bg-[var(--bg-sidebar)] border-b border-[var(--primary)]/20 flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
               <span>Menampilkan {filteredKotoba.length} kata</span>
               <span>Total kosakata terdaftar: {kotobaList.length}</span>
             </div>
 
             <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--bg-sidebar)]/90 text-[#3978D6] uppercase font-mono tracking-wider sticky top-0 z-10 border-b border-[#3978D6]/20">
+                <thead className="bg-[var(--bg-sidebar)]/90 text-[var(--primary)] uppercase font-mono tracking-wider sticky top-0 z-10 border-b border-[var(--primary)]/20">
                   <tr>
                     <th className="p-4">Bab</th>
                     <th className="p-4">Kanji</th>
@@ -533,7 +531,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     <th className="p-4 text-center">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#3978D6]/15">
+                <tbody className="divide-y divide-[var(--primary)]/15">
                   {filteredKotoba.slice(0, 100).map((item) => (
                     <tr key={item.id} className="hover:bg-[var(--bg-elevated)]/50 transition-colors">
                       <td className="p-4 font-mono font-bold text-[#DCEBFA]">#{item.bab}</td>
@@ -544,7 +542,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                       </td>
                       <td className="p-4 text-[var(--text-primary)] font-medium max-w-xs">{item.arti}</td>
                       <td className="p-4">
-                        <span className="px-2.5 py-1 rounded-md bg-[var(--bg-sidebar)] border border-[#3978D6]/25 text-[10px] font-bold text-[#69C9DF]">
+                        <span className="px-2.5 py-1 rounded-md bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 text-[10px] font-bold text-[#69C9DF]">
                           {item.kategori}
                         </span>
                       </td>
@@ -556,7 +554,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                               setFormData(item);
                               setIsAddModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[#3978D6] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[var(--primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                             title="Edit Kata"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -587,15 +585,15 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
         <div className="space-y-6">
           
           {/* Sector Selector Pills */}
-          <div className="flex flex-wrap gap-2.5 p-4 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25">
+          <div className="flex flex-wrap gap-2.5 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25">
             {SSW_ALL_SECTORS.map((sec) => (
               <button
                 key={sec.id}
                 onClick={() => setSelectedSswSector(sec.id)}
                 className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                   selectedSswSector === sec.id
-                    ? 'bg-[#3978D6] text-white shadow-md'
-                    : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+                    ? 'bg-[var(--primary)] text-white shadow-md'
+                    : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
                 }`}
               >
                 {sec.japaneseName} · {sec.name}
@@ -608,23 +606,23 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             const sec = SSW_ALL_SECTORS.find(s => s.id === selectedSswSector) || SSW_ALL_SECTORS[0];
             return (
               <div className="space-y-6">
-                <div className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-4">
+                <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <h2 className="text-2xl font-black text-[var(--text-primary)] font-['Manrope']">{sec.japaneseName} ({sec.name})</h2>
                       <p className="text-xs text-[var(--text-secondary)] mt-1">{sec.overview.workEnvironment}</p>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-xs font-bold text-[#DCEBFA]">
+                    <span className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-xs font-bold text-[#DCEBFA]">
                       {sec.chapters.length} Bab Kurikulum
                     </span>
                   </div>
 
                   {/* Chapters List */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#3978D6]/15">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[var(--primary)]/15">
                     {sec.chapters.map((ch) => (
-                      <div key={ch.id} className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-2">
+                      <div key={ch.id} className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono font-bold text-[#3978D6] uppercase">Bab {ch.chapterNumber} · {ch.category}</span>
+                          <span className="text-[10px] font-mono font-bold text-[var(--primary)] uppercase">Bab {ch.chapterNumber} · {ch.category}</span>
                           <span className="text-[10px] text-[var(--text-muted)]">~{ch.estimatedMinutes} menit</span>
                         </div>
                         <h4 className="text-sm font-bold text-[var(--text-primary)]">{ch.title}</h4>
@@ -646,7 +644,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {activeAdminTab === 'cbt' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-4">
+          <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">Manajemen Bank Soal Ujian Komputer (CBT)</h3>
@@ -658,19 +656,19 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-2">
+              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-2">
                 <span className="text-xs font-bold text-[var(--text-primary)] block">Paket JFT-Basic A2</span>
                 <p className="text-xs text-[var(--text-muted)]">Standar bahasa kerja The Japan Foundation (Passing score 200/250).</p>
                 <span className="text-[10px] font-mono text-[#45C6A5] font-bold block pt-2">✓ 60 Soal Tersedia</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-2">
+              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-2">
                 <span className="text-xs font-bold text-[var(--text-primary)] block">Paket JLPT N4</span>
                 <p className="text-xs text-[var(--text-muted)]">Soal Moji-Goi, Bunpou-Dokkai, dan Choukai terstandarisasi.</p>
                 <span className="text-[10px] font-mono text-[#45C6A5] font-bold block pt-2">✓ 45 Soal Tersedia</span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-2">
+              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-2">
                 <span className="text-xs font-bold text-[var(--text-primary)] block">Skill Test Sektor SSW</span>
                 <p className="text-xs text-[var(--text-muted)]">Soal bergambar evaluasi keahlian teknis (OTAFF & Prometric).</p>
                 <span className="text-[10px] font-mono text-[#45C6A5] font-bold block pt-2">✓ 6 Sektor Terintegrasi</span>
@@ -685,10 +683,10 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {activeAdminTab === 'announcements' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] space-y-6">
+          <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-[#2456A6]/20 border border-[#3978D6]/40 text-[#83B7EE]">
+                <div className="p-3 rounded-2xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[#83B7EE]">
                   <Megaphone className="w-6 h-6" />
                 </div>
                 <div>
@@ -698,7 +696,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[#3978D6]/20 border border-[#3978D6]/40 text-[#83B7EE] text-xs font-bold font-mono">
+              <span className="px-3 py-1 rounded-full bg-[var(--primary)]/20 border border-[var(--primary)]/40 text-[#83B7EE] text-xs font-bold font-mono">
                 {announcements.length} Pengumuman Aktif
               </span>
             </div>
@@ -706,7 +704,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             {/* Create Announcement Form */}
             <form onSubmit={handleCreateAnnouncement} className="p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--border)] space-y-4">
               <h4 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                <Plus className="w-4 h-4 text-[#3978D6]" />
+                <Plus className="w-4 h-4 text-[var(--primary)]" />
                 Buat Pengumuman Baru
               </h4>
 
@@ -718,7 +716,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     value={newAnnTitle}
                     onChange={(e) => setNewAnnTitle(e.target.value)}
                     placeholder="Contoh: Jadwal Ujian Tryout JLPT & Update Materi Bab 26"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:border-[#3978D6]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:border-[var(--primary)]"
                     required
                   />
                 </div>
@@ -728,7 +726,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   <select
                     value={newAnnTarget}
                     onChange={(e) => setNewAnnTarget(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:border-[#3978D6]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:border-[var(--primary)]"
                   >
                     <option value="all">Semua Pengguna & Tamu</option>
                     <option value="user">Pengguna Terdaftar</option>
@@ -744,7 +742,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   onChange={(e) => setNewAnnContent(e.target.value)}
                   placeholder="Tuliskan isi pengumuman lengkap di sini. Pesan akan tampil di pusat notifikasi pengguna..."
                   rows={3}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:border-[#3978D6]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-sm text-[var(--text-primary)] focus:border-[var(--primary)]"
                   required
                 />
               </div>
@@ -755,14 +753,14 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     type="checkbox"
                     checked={newAnnPublish}
                     onChange={(e) => setNewAnnPublish(e.target.checked)}
-                    className="rounded border-[var(--border)] text-[#3978D6]"
+                    className="rounded border-[var(--border)] text-[var(--primary)]"
                   />
                   <span>Kirim dan publikasikan seketika (Broadcast Live)</span>
                 </label>
 
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white text-xs font-bold shadow-[0_0_15px_rgba(36,86,166,0.4)] hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-bold shadow-sm hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Megaphone className="w-4 h-4" />
                   <span>Kirim Notifikasi Pengumuman</span>
@@ -786,7 +784,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   {announcements.map((ann) => (
                     <div
                       key={ann.id}
-                      className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#3978D6]/40 transition-colors"
+                      className="p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[var(--primary)]/40 transition-colors"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2.5">
@@ -829,7 +827,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {activeAdminTab === 'database' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-6">
+          <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-6">
             <div>
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">Pusat Cadangan & Pemulihan Sistem</h3>
               <p className="text-xs text-[var(--text-secondary)]">Kelola arsip data kustom dan pembersihan cache lokal</p>
@@ -837,9 +835,9 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               
-              <div className="p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-3">
+              <div className="p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-3">
                 <h4 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                  <Download className="w-4 h-4 text-[#3978D6]" />
+                  <Download className="w-4 h-4 text-[var(--primary)]" />
                   Unduh Salinan Cadangan (Export Backup)
                 </h4>
                 <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -847,7 +845,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 </p>
                 <button
                   onClick={handleExportBackup}
-                  className="px-4 py-2.5 rounded-xl bg-[#3978D6] hover:bg-[#2456A6] text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-deep)] text-white text-xs font-bold transition-all shadow-md cursor-pointer"
                 >
                   Ekspor Berkas Cadangan (.JSON)
                 </button>
@@ -891,10 +889,10 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
           onClick={() => setIsAddModalOpen(false)}
         >
           <div 
-            className="relative w-full max-w-lg rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/40 p-6 sm:p-8 space-y-5 shadow-2xl animate-modal-pop"
+            className="relative w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/40 p-6 sm:p-8 space-y-5 shadow-2xl animate-modal-pop"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/20">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/20">
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">
                 {editingWord ? 'Edit Kosakata' : 'Tambah Kosakata Baru'}
               </h3>
@@ -914,7 +912,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   <select
                     value={formData.bab}
                     onChange={(e) => setFormData({ ...formData, bab: parseInt(e.target.value, 10) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] focus:outline-hidden"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] focus:outline-hidden"
                   >
                     {Array.from({ length: 50 }, (_, i) => i + 1).map((b) => (
                       <option key={b} value={b}>Bab {b}</option>
@@ -927,7 +925,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   <select
                     value={formData.kategori}
                     onChange={(e) => setFormData({ ...formData, kategori: e.target.value as KotobaCategory })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] focus:outline-hidden"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] focus:outline-hidden"
                   >
                     {[
                       'Kata Kerja', 'Kata Sifat', 'Waktu & Angka', 
@@ -948,7 +946,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   placeholder="Contoh: 食べる, 日本語, 本"
                   value={formData.kanji || ''}
                   onChange={(e) => setFormData({ ...formData, kanji: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] text-base japanese-text focus:outline-hidden focus:border-[#3978D6]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] text-base japanese-text focus:outline-hidden focus:border-[var(--primary)]"
                 />
               </div>
 
@@ -961,7 +959,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     placeholder="Contoh: たべる"
                     value={formData.kana || ''}
                     onChange={(e) => setFormData({ ...formData, kana: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] focus:outline-hidden focus:border-[#3978D6]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] focus:outline-hidden focus:border-[var(--primary)]"
                   />
                 </div>
 
@@ -972,7 +970,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     placeholder="Contoh: taberu"
                     value={formData.romaji || ''}
                     onChange={(e) => setFormData({ ...formData, romaji: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] focus:outline-hidden focus:border-[#3978D6]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] focus:outline-hidden focus:border-[var(--primary)]"
                   />
                 </div>
               </div>
@@ -985,11 +983,11 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   placeholder="Contoh: Makan, mengonsumsi makanan"
                   value={formData.arti || ''}
                   onChange={(e) => setFormData({ ...formData, arti: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] focus:outline-hidden focus:border-[#3978D6]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] focus:outline-hidden focus:border-[var(--primary)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}

@@ -38,14 +38,14 @@ export const KotobaDeleteModal: React.FC<KotobaDeleteModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-3xl bg-[var(--bg-surface)] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] border border-[#3978D6]/25 text-[var(--text-primary)] overflow-hidden text-left"
+        className="relative w-full max-w-md rounded-2xl bg-[var(--bg-surface)] shadow-[var(--card-shadow)] border border-[var(--primary)]/25 text-[var(--text-primary)] overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Accent Bar */}
         <div className="h-1.5 w-full bg-gradient-to-r from-red-500 to-amber-500" />
 
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-surface)]/90">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-surface)]/90">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-red-950/40 text-red-400 border border-red-500/30">
               <AlertTriangle className="w-4 h-4" />
@@ -76,12 +76,12 @@ export const KotobaDeleteModal: React.FC<KotobaDeleteModalProps> = ({
           </p>
 
           {/* Word Details Preview Card */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/20 space-y-1.5">
+          <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 space-y-1.5">
             <div className="flex items-baseline gap-2">
               <span className="kanji-font text-2xl font-black text-[var(--text-primary)]">
                 {word.kanji}
               </span>
-              <span className="text-xs font-bold text-[#3978D6]">
+              <span className="text-xs font-bold text-[var(--primary)]">
                 【{word.kana}】
               </span>
             </div>
@@ -105,7 +105,7 @@ export const KotobaDeleteModal: React.FC<KotobaDeleteModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#3978D6]/25 text-xs font-bold text-[var(--text-muted)] hover:bg-[var(--bg-sidebar)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-4 py-2.5 rounded-xl border border-[var(--primary)]/25 text-xs font-bold text-[var(--text-muted)] hover:bg-[var(--bg-sidebar)] hover:text-[var(--text-primary)] transition-colors"
             >
               Batal
             </button>

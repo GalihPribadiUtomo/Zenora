@@ -111,28 +111,28 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-[#3978D6]" />
+            <UserCheck className="w-5 h-5 text-[var(--primary)]" />
             <h3 className="text-lg font-black font-['Manrope'] text-[var(--text-primary)]">
               Daftar Izin Akses (Invite-Only Allowlist)
             </h3>
           </div>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Pengguna yang masuk via Google OAuth atau Email & Password otomatis tercatat di sini dengan role <code className="px-1.5 py-0.5 rounded bg-[#3978D6]/15 text-[#3978D6] font-bold">user</code>. Admin tetap dapat memantau atau menambah catatan pengguna.
+            Pengguna yang masuk via Google OAuth atau Email & Password otomatis tercatat di sini dengan role <code className="px-1.5 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-bold">user</code>. Admin tetap dapat memantau atau menambah catatan pengguna.
           </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="px-3 py-1.5 rounded-xl bg-[#3978D6]/15 border border-[#3978D6]/30 text-xs font-black text-[#3978D6]">
+          <span className="px-3 py-1.5 rounded-xl bg-[var(--primary)]/15 border border-[var(--primary)]/30 text-xs font-black text-[var(--primary)]">
             {entries.length} Email Diizinkan
           </span>
           <button
             type="button"
             onClick={loadAllowlist}
             disabled={loading}
-            className="p-2.5 rounded-xl bg-[var(--bg-elevated)] hover:bg-[#3978D6]/15 border border-[var(--border)] text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--primary)]/15 border border-[var(--border)] text-[var(--text-primary)] transition-colors cursor-pointer"
             title="Muat ulang daftar izin"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -150,10 +150,10 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
       {/* Add Email Form */}
       <form
         onSubmit={handleAddEmails}
-        className="p-5 sm:p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-4"
+        className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-4"
       >
         <div className="flex items-center gap-2 text-sm font-black text-[var(--text-primary)]">
-          <UserPlus className="w-4 h-4 text-[#3978D6]" />
+          <UserPlus className="w-4 h-4 text-[var(--primary)]" />
           <span>Tambah Email ke Daftar Izin</span>
         </div>
 
@@ -167,7 +167,7 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               placeholder="siswa1@gmail.com, siswa2@gmail.com"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[#3978D6]/25 text-sm text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30"
             />
           </div>
 
@@ -180,20 +180,20 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
               value={noteInput}
               onChange={(e) => setNoteInput(e.target.value)}
               placeholder="Contoh: Siswa N5 Batch 1"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[#3978D6]/25 text-sm text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30"
             />
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#3978D6]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--primary)]" />
             <span>Role Admin hanya dapat ditetapkan melalui SQL/Backend, tidak melalui daftar undangan.</span>
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2463B9] to-[#3978D6] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2463B9] to-[var(--primary)] hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             {submitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
             <span>Izinkan Email</span>
@@ -202,7 +202,7 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
       </form>
 
       {/* Allowlist Table / Cards */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-4">
         <div className="relative">
           <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -210,7 +210,7 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari email atau catatan..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[#3978D6]/20 text-sm text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/30"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--primary)]/20 text-sm text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30"
           />
         </div>
 
@@ -230,15 +230,15 @@ export const AdminAllowlistManager: React.FC<AdminAllowlistManagerProps> = ({
                 className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border)]"
               >
                 <div className="flex items-start sm:items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-[#3978D6]/15 border border-[#3978D6]/30 flex items-center justify-center shrink-0">
-                    <Mail className="w-4 h-4 text-[#3978D6]" />
+                  <div className="w-9 h-9 rounded-xl bg-[var(--primary)]/15 border border-[var(--primary)]/30 flex items-center justify-center shrink-0">
+                    <Mail className="w-4 h-4 text-[var(--primary)]" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-[var(--text-primary)] break-all">
                       {item.email}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)] mt-0.5">
-                      <span className="px-1.5 py-0.5 rounded bg-[#3978D6]/15 text-[#3978D6] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-bold">
                         {item.role}
                       </span>
                       {item.note && <span>• {item.note}</span>}

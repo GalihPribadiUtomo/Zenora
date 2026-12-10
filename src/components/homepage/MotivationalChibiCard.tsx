@@ -3,7 +3,7 @@ import { Trophy, Sparkles } from 'lucide-react';
 
 export const MotivationalChibiCard: React.FC = () => {
   return (
-    <div className="relative rounded-3xl p-4 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[var(--border)] shadow-[0_10px_30px_rgba(8,21,47,0.7)] overflow-hidden text-left flex items-center justify-between group">
+    <div className="relative rounded-2xl p-4 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[var(--border)] shadow-[var(--card-shadow)] overflow-hidden text-left flex items-center justify-between group">
       
       {/* Background Soft Glow */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-[#69C9DF]/10 rounded-full blur-2xl pointer-events-none" />
@@ -28,11 +28,11 @@ export const MotivationalChibiCard: React.FC = () => {
 
       {/* Right: Anime Chibi Student Illustration */}
       <div className="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24">
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-[#2456A6]/40 to-[#69C9DF]/30 blur-md group-hover:blur-lg transition-all" />
+        <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-[var(--primary-deep)]/40 to-[#69C9DF]/30 blur-md group-hover:blur-lg transition-all" />
         <img
           src="/assets/homepage/zenora-motivation.jpg"
           alt="Zenora Chibi Student"
-          className="relative w-full h-full object-cover rounded-2xl border border-[#3978D6]/40 shadow-[0_0_15px_rgba(36,86,166,0.4)] group-hover:scale-105 transition-transform duration-300"
+          className="relative w-full h-full object-cover rounded-2xl border border-[var(--primary)]/40 shadow-sm group-hover:scale-105 transition-transform duration-300"
         />
         <div className="absolute -top-1 -right-1 text-[var(--secondary-accent)] animate-bounce">
           <Sparkles className="w-3.5 h-3.5" />

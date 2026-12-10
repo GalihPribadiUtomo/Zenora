@@ -87,7 +87,7 @@ export const ZEmptyState: React.FC<{
   description: string;
   action?: React.ReactNode;
 }> = ({ title, description, action }) => (
-  <div className="p-8 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] text-center space-y-3 shadow-[var(--card-shadow)]">
+  <div className="p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-center space-y-3 shadow-[var(--card-shadow)]">
     <div className="mx-auto w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--primary)] flex items-center justify-center">
       <Inbox className="w-6 h-6" />
     </div>
@@ -112,7 +112,7 @@ export const ZErrorState: React.FC<{
   message: string;
   onRetry?: () => void;
 }> = ({ message, onRetry }) => (
-  <div className="p-6 rounded-3xl bg-[var(--destructive-bg)] border border-[var(--destructive-border)] text-center space-y-3">
+  <div className="p-6 rounded-2xl bg-[var(--destructive-bg)] border border-[var(--destructive-border)] text-center space-y-3">
     <AlertCircle className="w-7 h-7 text-[var(--destructive)] mx-auto" />
     <p className="text-xs sm:text-sm font-bold text-[var(--destructive)]">{message}</p>
     {onRetry && (

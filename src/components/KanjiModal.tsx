@@ -288,17 +288,17 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
     >
       {/* Modal Container */}
       <div 
-        className="relative w-full max-w-4xl my-auto rounded-3xl bg-[var(--bg-card)] shadow-2xl border border-[var(--border)] text-[var(--text-primary)] overflow-hidden text-left animate-modal-pop"
+        className="relative w-full max-w-4xl my-auto rounded-2xl bg-[var(--bg-card)] shadow-2xl border border-[var(--border)] text-[var(--text-primary)] overflow-hidden text-left animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         
         {/* Top Gradient Header Accent Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--bg-elevated)] to-[#3978D6]"></div>
+        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--bg-elevated)] to-[var(--primary)]"></div>
 
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-sidebar)]/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-sidebar)]/80">
           <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/30 text-xs font-black uppercase tracking-wider shadow-xs font-mono">
+            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/30 text-xs font-black uppercase tracking-wider shadow-xs font-mono">
               {kanji.jlpt} · #{kanji.id}
             </span>
             <span className="text-xs font-bold text-[var(--text-muted)]">
@@ -315,7 +315,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 isLearned 
                   ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-xs' 
-                  : 'bg-[var(--bg-surface)] hover:bg-emerald-500/15 hover:text-emerald-400 text-[var(--text-primary)] border border-[#3978D6]/25'
+                  : 'bg-[var(--bg-surface)] hover:bg-emerald-500/15 hover:text-emerald-400 text-[var(--text-primary)] border border-[var(--primary)]/25'
               }`}
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -338,7 +338,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
             
             {/* Left: Big Kanji Display with Furigana & Meaning */}
-            <div className="md:col-span-5 flex flex-col justify-between p-6 rounded-3xl bg-gradient-to-b from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/30 text-[var(--text-primary)] shadow-md relative overflow-hidden">
+            <div className="md:col-span-5 flex flex-col justify-between p-6 rounded-2xl bg-gradient-to-b from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--text-primary)] shadow-md relative overflow-hidden">
               
               {/* Subtle decorative watermark */}
               <div className="absolute -right-6 -bottom-6 text-[180px] font-black kanji-font text-[var(--text-primary)]/5 pointer-events-none select-none">
@@ -347,17 +347,17 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/20 px-2.5 py-1 rounded-lg">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 px-2.5 py-1 rounded-lg">
                     JLPT {kanji.jlpt}
                   </span>
-                  <span className="text-xs font-mono font-bold text-[#3978D6]">
+                  <span className="text-xs font-mono font-bold text-[var(--primary)]">
                     {kanji.strokeCount} Goresan
                   </span>
                 </div>
 
                 {/* Furigana & Master Kanji */}
                 <div className="text-center py-4">
-                  <span className="text-sm font-bold text-[#3978D6] tracking-wider block mb-1">
+                  <span className="text-sm font-bold text-[var(--primary)] tracking-wider block mb-1">
                     {kanji.reading}
                   </span>
                   <h1 className="kanji-font text-8xl font-black text-[var(--text-primary)] select-none drop-shadow-sm">
@@ -366,7 +366,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#3978D6]/20">
+              <div className="pt-4 border-t border-[var(--primary)]/20">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs text-[var(--text-muted)] font-medium block">Arti Bahasa Indonesia:</span>
@@ -380,7 +380,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
                   <button
                     onClick={() => speakJapanese(kanji.reading)}
-                    className="p-3 rounded-2xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/25 transition-all shadow-xs"
+                    className="p-3 rounded-2xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/25 transition-all shadow-xs"
                     title="Dengarkan pelafalan"
                   >
                     <Volume2 className="w-5 h-5" />
@@ -393,11 +393,11 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
             {/* Right: Comprehensive Reading Breakdown & Writing Keys */}
             <div className="md:col-span-7 flex flex-col justify-between space-y-4">
               
-              <div className="p-5 rounded-3xl space-y-4 border border-[var(--border)] bg-[var(--bg-elevated)] flex-1 shadow-[var(--card-shadow)]">
+              <div className="p-5 rounded-2xl space-y-4 border border-[var(--border)] bg-[var(--bg-elevated)] flex-1 shadow-[var(--card-shadow)]">
                 
-                <div className="flex items-center justify-between border-b border-[#3978D6]/15 pb-3">
+                <div className="flex items-center justify-between border-b border-[var(--primary)]/15 pb-3">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-[#3978D6]" />
+                    <BookOpen className="w-4 h-4 text-[var(--primary)]" />
                     <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
                       Sistem Pelafalan Huruf (Onyomi & Kunyomi)
                     </h4>
@@ -408,10 +408,10 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 </div>
 
                 {/* ONYOMI */}
-                <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/20 flex items-center justify-between">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 flex items-center justify-between">
                   <div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#3978D6]">
-                      <span className="px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] text-[#3978D6] border border-[#3978D6]/25 text-[10px]">音 ON</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-[var(--primary)]">
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] text-[var(--primary)] border border-[var(--primary)]/25 text-[10px]">音 ON</span>
                       Onyomi (Bacaan Serapan Han / Katakana)
                     </span>
                     <p className="font-mono text-lg font-black text-[var(--text-primary)] tracking-wider mt-0.5">
@@ -422,7 +422,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   {kanji.onyomi && kanji.onyomi !== '—' && (
                     <button
                       onClick={() => speakJapanese(kanji.onyomi)}
-                      className="text-[#3978D6] hover:text-[var(--text-primary)] p-2 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] border border-[#3978D6]/25 transition-colors"
+                      className="text-[var(--primary)] hover:text-[var(--text-primary)] p-2 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/25 transition-colors"
                       title="Dengarkan Onyomi"
                     >
                       <Volume2 className="w-4 h-4" />
@@ -431,10 +431,10 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 </div>
 
                 {/* KUNYOMI */}
-                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)]/60 border border-[#3978D6]/25 flex items-center justify-between">
+                <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)]/60 border border-[var(--primary)]/25 flex items-center justify-between">
                   <div>
                     <span className="inline-flex items-center gap-1.5 text-xs font-black text-[var(--text-secondary)]">
-                      <span className="px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] text-[var(--text-secondary)] border border-[#3978D6]/25 text-[10px]">訓 KUN</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] text-[var(--text-secondary)] border border-[var(--primary)]/25 text-[10px]">訓 KUN</span>
                       Kunyomi (Bacaan Asli Jepang / Hiragana)
                     </span>
                     <p className="font-mono text-lg font-black text-[var(--text-primary)] tracking-wider mt-0.5">
@@ -445,7 +445,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   {kanji.kunyomi && kanji.kunyomi !== '—' && (
                     <button
                       onClick={() => speakJapanese(kanji.kunyomi)}
-                      className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] border border-[#3978D6]/25 transition-colors"
+                      className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-2 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/25 transition-colors"
                       title="Dengarkan Kunyomi"
                     >
                       <Volume2 className="w-4 h-4" />
@@ -455,9 +455,9 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
                 {/* Stroke Rules & Writing Key */}
                 {kanji.strokeRules && (
-                  <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/20">
-                    <div className="flex items-center gap-1.5 text-xs font-black text-[#3978D6] mb-1">
-                      <HelpCircle className="w-4 h-4 text-[#3978D6]" />
+                  <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20">
+                    <div className="flex items-center gap-1.5 text-xs font-black text-[var(--primary)] mb-1">
+                      <HelpCircle className="w-4 h-4 text-[var(--primary)]" />
                       Kaidah & Kunci Urutan Penulisan:
                     </div>
                     <p className="text-xs text-[var(--text-muted)] font-medium leading-relaxed">
@@ -473,21 +473,21 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
           </div>
 
           {/* LOWER SECTION: INTERACTIVE EDUCATIONAL TABS */}
-          <div className="rounded-3xl overflow-hidden border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[var(--card-shadow)]">
+          <div className="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[var(--card-shadow)]">
             
             {/* Tab Switcher */}
-            <div className="flex items-center border-b border-[#3978D6]/20 bg-[var(--bg-surface)] px-4 py-2 gap-2 overflow-x-auto">
+            <div className="flex items-center border-b border-[var(--primary)]/20 bg-[var(--bg-surface)] px-4 py-2 gap-2 overflow-x-auto">
               
               {/* Tab 1: Stroke Order */}
               <button
                 onClick={() => setActiveTab('goresan')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                   activeTab === 'goresan'
-                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[#3978D6]/40'
+                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <ListOrdered className="w-3.5 h-3.5 text-[#3978D6]" />
+                <ListOrdered className="w-3.5 h-3.5 text-[var(--primary)]" />
                 <span>書き順 Urutan Goresan</span>
               </button>
 
@@ -496,11 +496,11 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 onClick={() => setActiveTab('kalimat')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                   activeTab === 'kalimat'
-                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[#3978D6]/40'
+                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <BookOpen className="w-3.5 h-3.5 text-[#3978D6]" />
+                <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
                 <span>例文 4 Contoh Kalimat ({sentenceExamples.length})</span>
               </button>
 
@@ -509,11 +509,11 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 onClick={() => setActiveTab('menulis')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                   activeTab === 'menulis'
-                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[#3978D6]/40'
+                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <PenTool className="w-3.5 h-3.5 text-[#3978D6]" />
+                <PenTool className="w-3.5 h-3.5 text-[var(--primary)]" />
                 <span>なぞり書き Kanvas Latihan Menulis</span>
               </button>
 
@@ -523,11 +523,11 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   onClick={() => setActiveTab('jukugo')}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                     activeTab === 'jukugo'
-                      ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[#3978D6]/40'
+                      ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>語彙 Kata Majemuk ({kanji.examples.length})</span>
                 </button>
               )}
@@ -541,7 +541,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
                 {/* Stroke step descriptions below */}
                 {kanji.strokeOrderGuide && kanji.strokeOrderGuide.length > 0 && (
-                  <div className="mt-6 pt-5 border-t border-[#3978D6]/15">
+                  <div className="mt-6 pt-5 border-t border-[var(--primary)]/15">
                     <h5 className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-3">
                       Deskripsi Kaidah Langkah Goresan:
                     </h5>
@@ -549,10 +549,10 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       {kanji.strokeOrderGuide.map((stepDesc, idx) => (
                         <div 
                           key={idx}
-                          className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/20 hover:border-[#3978D6]/40 transition-colors"
+                          className="flex items-start gap-3 p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 hover:border-[var(--primary)]/40 transition-colors"
                         >
                           <span 
-                            className="w-5 h-5 rounded-full flex items-center justify-center text-[var(--text-primary)] text-[10px] font-black shrink-0 mt-0.5 bg-gradient-to-r from-[#2456A6] to-[#3978D6] border border-[#3978D6]/30 shadow-xs"
+                            className="w-5 h-5 rounded-full flex items-center justify-center text-[var(--text-primary)] text-[10px] font-black shrink-0 mt-0.5 bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/30 shadow-xs"
                           >
                             {idx + 1}
                           </span>
@@ -570,17 +570,17 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
             {/* TAB 2: SENTENCE EXAMPLES (DIGITAL TEXTBOOK MATERIAL - 4 CONTOH KALIMAT) */}
             {activeTab === 'kalimat' && (
               <div className="p-6 space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#3978D6]/15 pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--primary)]/15 pb-4">
                   <div>
                     <h4 className="text-sm font-extrabold text-[var(--text-primary)] flex items-center gap-2">
-                      <BookOpen className="w-4 h-4 text-[#3978D6]" />
+                      <BookOpen className="w-4 h-4 text-[var(--primary)]" />
                       <span>4 Contoh Kalimat Kanji 「{kanji.kanji}」</span>
                     </h4>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       Empat variasi kalimat alami untuk memahami makna, cara baca, dan konteks penggunaan kanji ini dalam 3 bahasa (日本語, English, Indonesia).
                     </p>
                   </div>
-                  <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-black font-mono">
+                  <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-black font-mono">
                     4 Kalimat Lengkap
                   </span>
                 </div>
@@ -609,10 +609,10 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
               <div className="p-6 space-y-5">
                 
                 {/* Header & Modes Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#3978D6]/15">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--primary)]/15">
                   <div>
                     <h4 className="text-sm font-extrabold text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
-                      <PenTool className="w-4 h-4 text-[#3978D6]" />
+                      <PenTool className="w-4 h-4 text-[var(--primary)]" />
                       <span>Digital Handwriting Learning Canvas</span>
                     </h4>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -621,7 +621,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   </div>
 
                   {/* Mode Selector Pill: Guided vs Freehand */}
-                  <div className="flex items-center gap-1 bg-[var(--bg-sidebar)] p-1 rounded-2xl border border-[#3978D6]/25">
+                  <div className="flex items-center gap-1 bg-[var(--bg-sidebar)] p-1 rounded-2xl border border-[var(--primary)]/25">
                     <button
                       onClick={() => {
                         setIsGuidedMode(true);
@@ -629,7 +629,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                         isGuidedMode
-                          ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[#3978D6]/30'
+                          ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/30'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
@@ -642,7 +642,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       }}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                         !isGuidedMode
-                          ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[#3978D6]/30'
+                          ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/30'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
@@ -652,7 +652,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 </div>
 
                 {/* Canvas Toolbar Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/20">
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20">
                   
                   {/* Colors & Pen Sizes */}
                   <div className="flex items-center gap-4">
@@ -672,7 +672,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                           onClick={() => setBrushColor(swatch.color)}
                           className={`w-6 h-6 rounded-lg transition-transform ${
                             brushColor === swatch.color 
-                              ? 'ring-2 ring-[#3978D6] scale-110 shadow-xs' 
+                              ? 'ring-2 ring-[var(--primary)] scale-110 shadow-xs' 
                               : 'opacity-80 hover:opacity-100'
                           }`}
                           style={{ backgroundColor: swatch.color }}
@@ -681,7 +681,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       ))}
                     </div>
 
-                    <div className="h-5 w-px bg-[#3978D6]/20"></div>
+                    <div className="h-5 w-px bg-[var(--primary)]/20"></div>
 
                     {/* Pen Size Buttons */}
                     <div className="flex items-center gap-1">
@@ -696,7 +696,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                           onClick={() => setBrushSize(item.size)}
                           className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors ${
                             brushSize === item.size
-                              ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-xs border border-[#3978D6]/30'
+                              ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-xs border border-[var(--primary)]/30'
                               : 'text-[var(--text-muted)] hover:bg-[var(--bg-sidebar)]'
                           }`}
                         >
@@ -713,30 +713,30 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                     <button
                       onClick={handleUndo}
                       disabled={strokes.length === 0}
-                      className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/20 disabled:opacity-30 transition-colors"
+                      className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/20 disabled:opacity-30 transition-colors"
                       title="Undo (Batalkan goresan)"
                     >
-                      <Undo2 className="w-3.5 h-3.5 text-[#3978D6]" />
+                      <Undo2 className="w-3.5 h-3.5 text-[var(--primary)]" />
                     </button>
 
                     <button
                       onClick={handleRedo}
                       disabled={redoStack.length === 0}
-                      className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/20 disabled:opacity-30 transition-colors"
+                      className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/20 disabled:opacity-30 transition-colors"
                       title="Redo (Ulangi goresan)"
                     >
-                      <Redo2 className="w-3.5 h-3.5 text-[#3978D6]" />
+                      <Redo2 className="w-3.5 h-3.5 text-[var(--primary)]" />
                     </button>
 
                     <button
                       onClick={() => setShowGhost(!showGhost)}
                       className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                         showGhost 
-                          ? 'bg-[var(--bg-elevated)] border-[#3978D6]/40 text-[var(--text-primary)]' 
-                          : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[#3978D6]/20'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--primary)]/40 text-[var(--text-primary)]' 
+                          : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[var(--primary)]/20'
                       }`}
                     >
-                      {showGhost ? <Eye className="w-3.5 h-3.5 text-[#3978D6]" /> : <EyeOff className="w-3.5 h-3.5" />}
+                      {showGhost ? <Eye className="w-3.5 h-3.5 text-[var(--primary)]" /> : <EyeOff className="w-3.5 h-3.5" />}
                       <span>Pola Bayangan</span>
                     </button>
 
@@ -744,17 +744,17 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       onClick={() => setShowHint(!showHint)}
                       className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                         showHint 
-                          ? 'bg-[var(--bg-elevated)] border-[#3978D6]/40 text-[#3978D6]' 
-                          : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[#3978D6]/20'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--primary)]/40 text-[var(--primary)]' 
+                          : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[var(--primary)]/20'
                       }`}
                     >
-                      <HelpCircle className="w-3.5 h-3.5 text-[#3978D6]" />
+                      <HelpCircle className="w-3.5 h-3.5 text-[var(--primary)]" />
                       <span>Petunjuk</span>
                     </button>
 
                     <button
                       onClick={handleClear}
-                      className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/20 transition-colors"
+                      className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20 transition-colors"
                       title="Bersihkan Kanvas"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -766,19 +766,19 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
                 {/* Educational Hint Banner if triggered */}
                 {showHint && kanji.strokeRules && (
-                  <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/30 text-xs text-[var(--text-primary)] font-medium leading-relaxed flex items-center gap-2">
-                    <span className="font-bold text-[#3978D6] shrink-0">💡 Kunci:</span>
+                  <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-xs text-[var(--text-primary)] font-medium leading-relaxed flex items-center gap-2">
+                    <span className="font-bold text-[var(--primary)] shrink-0">💡 Kunci:</span>
                     <span>{kanji.strokeRules}</span>
                   </div>
                 )}
 
                 {/* Centered Large Canvas Area */}
-                <div className="relative mx-auto w-[320px] h-[320px] rounded-3xl bg-[var(--bg-sidebar)] border-2 border-[#3978D6]/30 shadow-inner overflow-hidden select-none touch-none flex items-center justify-center">
+                <div className="relative mx-auto w-[320px] h-[320px] rounded-2xl bg-[var(--bg-sidebar)] border-2 border-[var(--primary)]/30 shadow-inner overflow-hidden select-none touch-none flex items-center justify-center">
                   
                   {/* Ghost Kanji Reference */}
                   {showGhost && (
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
-                      <span className="kanji-font text-[210px] font-black text-[#3978D6] select-none">
+                      <span className="kanji-font text-[210px] font-black text-[var(--primary)] select-none">
                         {kanji.kanji}
                       </span>
                     </div>
@@ -800,7 +800,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   />
 
                   {/* Stroke counter floating badge */}
-                  <div className="absolute bottom-3 left-3 z-20 px-2.5 py-1 rounded-xl bg-[var(--bg-surface)]/90 backdrop-blur-xs border border-[#3978D6]/25 text-[11px] font-mono font-bold text-[var(--text-primary)] shadow-xs">
+                  <div className="absolute bottom-3 left-3 z-20 px-2.5 py-1 rounded-xl bg-[var(--bg-surface)]/90 backdrop-blur-xs border border-[var(--primary)]/25 text-[11px] font-mono font-bold text-[var(--text-primary)] shadow-xs">
                     {strokes.length} / {kanji.strokeCount} Goresan
                   </div>
                 </div>
@@ -836,9 +836,9 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
                   <button
                     onClick={handleCheckWriting}
-                    className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-[var(--text-primary)] border border-[#3978D6]/40 font-bold text-xs shadow-xs transition-all flex items-center gap-2"
+                    className="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-[var(--text-primary)] border border-[var(--primary)]/40 font-bold text-xs shadow-xs transition-all flex items-center gap-2"
                   >
-                    <Check className="w-4 h-4 text-[#3978D6]" />
+                    <Check className="w-4 h-4 text-[var(--primary)]" />
                     <span>Periksa Tulisan</span>
                   </button>
                 </div>
@@ -851,7 +851,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
               <div className="p-6 space-y-4">
                 <div>
                   <h4 className="text-sm font-extrabold text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#3978D6]" />
+                    <Sparkles className="w-4 h-4 text-[var(--primary)]" />
                     <span>Contoh Penggunaan Kata Majemuk (Jukugo)</span>
                   </h4>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -863,7 +863,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   {kanji.examples.map((ex, idx) => (
                     <div 
                       key={idx}
-                      className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/20 hover:border-[#3978D6]/40 flex items-center justify-between transition-colors shadow-xs"
+                      className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 hover:border-[var(--primary)]/40 flex items-center justify-between transition-colors shadow-xs"
                     >
                       <div>
                         <div className="text-lg font-black text-[var(--text-primary)] mb-1">
@@ -873,7 +873,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                       </div>
                       <button
                         onClick={() => speakJapanese(ex.word)}
-                        className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/20 transition-colors shadow-2xs"
+                        className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors shadow-2xs"
                         title="Dengarkan kata"
                       >
                         <Volume2 className="w-4 h-4" />

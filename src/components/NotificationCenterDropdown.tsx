@@ -123,7 +123,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
       case 'progress':
         return <Award className="w-4 h-4 text-[#45C6A5]" />;
       case 'material':
-        return <BookOpen className="w-4 h-4 text-[#3978D6]" />;
+        return <BookOpen className="w-4 h-4 text-[var(--primary)]" />;
       case 'announcement':
         return <Megaphone className="w-4 h-4 text-[#E9BD72]" />;
       case 'account':
@@ -165,14 +165,14 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
       {/* 1. Header */}
       <div className="px-4 py-3.5 bg-gradient-to-r from-[var(--bg-sidebar)] via-[#102447] to-[var(--bg-elevated)] border-b border-[var(--border)] flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-[#2456A6]/30 border border-[#3978D6]/40 text-[var(--soft-sky)]">
+          <div className="p-2 rounded-xl bg-[var(--primary-deep)]/30 border border-[var(--primary)]/40 text-[var(--soft-sky)]">
             <Bell className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">Pusat Notifikasi</h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#3978D6] text-[var(--text-primary)] text-[10px] font-black shadow-[0_0_10px_rgba(57,120,214,0.6)]">
+                <span className="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--text-primary)] text-[10px] font-black shadow-sm">
                   {unreadCount} baru
                 </span>
               )}
@@ -224,7 +224,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
 
       {/* 2. Web Notification Permission Banner (polite opt-in) */}
       {browserPerm === 'default' && (
-        <div className="mx-3 mt-3 p-3 rounded-xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[#3978D6]/35 flex items-start gap-2.5">
+        <div className="mx-3 mt-3 p-3 rounded-xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[var(--primary)]/35 flex items-start gap-2.5">
           <Sparkles className="w-4 h-4 text-[var(--secondary-accent)] shrink-0 mt-0.5" />
           <div className="flex-1 text-xs">
             <p className="font-semibold text-[var(--text-primary)]">Aktifkan Pengingat Browser</p>
@@ -235,7 +235,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
               <button
                 onClick={handleEnableBrowserNotification}
                 disabled={requestingPerm}
-                className="px-2.5 py-1 rounded-lg bg-[#2456A6] hover:bg-[#3978D6] text-white text-[11px] font-bold shadow-[0_0_10px_rgba(57,120,214,0.4)] transition-all cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[var(--primary-deep)] hover:bg-[var(--primary)] text-white text-[11px] font-bold shadow-sm transition-all cursor-pointer"
               >
                 {requestingPerm ? 'Meminta izin...' : 'Aktifkan'}
               </button>
@@ -250,7 +250,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
           onClick={() => { sound.playClick(); setFilter('all'); }}
           className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
             filter === 'all'
-              ? 'bg-[#2456A6] text-white shadow-[0_0_12px_rgba(36,86,166,0.5)] font-bold'
+              ? 'bg-[var(--primary-deep)] text-white shadow-sm font-bold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
           }`}
         >
@@ -260,7 +260,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
           onClick={() => { sound.playClick(); setFilter('unread'); }}
           className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
             filter === 'unread'
-              ? 'bg-[#2456A6] text-white shadow-[0_0_12px_rgba(36,86,166,0.5)] font-bold'
+              ? 'bg-[var(--primary-deep)] text-white shadow-sm font-bold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
           }`}
         >
@@ -270,7 +270,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
           onClick={() => { sound.playClick(); setFilter('reminder'); }}
           className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
             filter === 'reminder'
-              ? 'bg-[#2456A6] text-white shadow-[0_0_12px_rgba(36,86,166,0.5)] font-bold'
+              ? 'bg-[var(--primary-deep)] text-white shadow-sm font-bold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
           }`}
         >
@@ -280,7 +280,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
           onClick={() => { sound.playClick(); setFilter('announcement'); }}
           className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
             filter === 'announcement'
-              ? 'bg-[#2456A6] text-white shadow-[0_0_12px_rgba(36,86,166,0.5)] font-bold'
+              ? 'bg-[var(--primary-deep)] text-white shadow-sm font-bold'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
           }`}
         >
@@ -310,7 +310,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
               className={`group relative p-3 rounded-xl transition-all cursor-pointer border ${
                 item.read 
                   ? 'bg-[var(--bg-surface)]/60 hover:bg-[var(--bg-elevated)]/70 border-transparent hover:border-[var(--border)]' 
-                  : 'bg-gradient-to-r from-[var(--bg-surface)] to-[var(--bg-elevated)] border-[#3978D6]/40 shadow-[0_2px_12px_rgba(8,21,47,0.5)]'
+                  : 'bg-gradient-to-r from-[var(--bg-surface)] to-[var(--bg-elevated)] border-[var(--primary)]/40 shadow-[0_2px_12px_rgba(8,21,47,0.5)]'
               }`}
             >
               <div className="flex items-start gap-3">
@@ -318,7 +318,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
                 <div className={`p-2 rounded-xl shrink-0 border ${
                   item.read
                     ? 'bg-[var(--bg-elevated)] border-[var(--border)]'
-                    : 'bg-[var(--bg-elevated)] border-[#3978D6]/50 shadow-[0_0_10px_rgba(57,120,214,0.2)]'
+                    : 'bg-[var(--bg-elevated)] border-[var(--primary)]/50 shadow-sm'
                 }`}>
                   {getCategoryIcon(item.category)}
                 </div>
@@ -332,7 +332,7 @@ export const NotificationCenterDropdown: React.FC<NotificationCenterDropdownProp
                       {item.title}
                     </h4>
                     {!item.read && (
-                      <span className="w-2 h-2 rounded-full bg-[#3978D6] shadow-[0_0_6px_#3978D6] shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--primary)] shadow-sm shrink-0" />
                     )}
                   </div>
 

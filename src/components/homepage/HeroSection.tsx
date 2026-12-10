@@ -76,9 +76,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section
-      className={`relative w-full rounded-3xl overflow-hidden border transition-all duration-300 ${
+      className={`relative w-full rounded-2xl overflow-hidden border transition-all duration-300 ${
         darkMode
-          ? 'border-[#263D60] shadow-[0_20px_60px_-15px_rgba(8,21,47,0.95),0_0_35px_rgba(36,86,166,0.18)] bg-[#08152F]'
+          ? 'border-[#263D60] shadow-[var(--card-shadow)] bg-[var(--bg-base)]'
           : 'border-[#D8E5F3] shadow-[0_20px_50px_-12px_rgba(40,102,181,0.16),0_4px_18px_rgba(23,43,70,0.06)] bg-[#E8F1FB]'
       }`}
     >
@@ -91,8 +91,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {darkMode ? (
           <>
             {/* Dark Mode: Midnight Ocean translucent overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#08152F] via-[#08152F]/70 via-42% to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08152F]/70 via-transparent to-[#08152F]/20" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-base)]/70 via-42% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)]/70 via-transparent to-[var(--bg-base)]/20" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_50%,rgba(36,86,166,0.20),transparent_55%)]" />
           </>
         ) : (
@@ -116,7 +116,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div
               className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md border text-xs font-bold tracking-wide transition-colors ${
                 darkMode
-                  ? 'bg-[#111F38]/85 border-[#263D60] text-[#F2F6FC] shadow-[0_0_15px_rgba(36,86,166,0.25)]'
+                  ? 'bg-[#111F38]/85 border-[#263D60] text-[#F2F6FC] shadow-sm'
                   : 'bg-[#FFFFFF]/85 border-[#D8E5F3] text-[#172B46] shadow-[0_4px_14px_rgba(40,102,181,0.10)]'
               }`}
             >
@@ -136,7 +136,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <h2
                 className={`text-3xl sm:text-4xl lg:text-5xl font-black font-['Manrope'] tracking-tight leading-[1.15] text-transparent bg-clip-text ${
                   darkMode
-                    ? 'bg-gradient-to-r from-[#83B7EE] via-[#3978D6] to-[#69C9DF] drop-shadow-[0_4px_25px_rgba(36,86,166,0.4)]'
+                    ? 'bg-gradient-to-r from-[#83B7EE] via-[var(--primary)] to-[#69C9DF] drop-shadow-[0_4px_25px_rgba(36,86,166,0.4)]'
                     : 'bg-gradient-to-r from-[#2866B5] to-[#4389D4]'
                 }`}
               >
@@ -162,7 +162,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 }}
                 className={`px-6 py-3.5 rounded-2xl text-white font-black text-sm sm:text-base flex items-center gap-2.5 active:scale-95 cursor-pointer transition-all ${
                   darkMode
-                    ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] shadow-[0_4px_20px_rgba(36,86,166,0.4)] hover:shadow-[0_6px_25px_rgba(57,120,214,0.6)] hover:brightness-110'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] shadow-[var(--card-shadow)] hover:shadow-[0_6px_25px_rgba(57,120,214,0.6)] hover:brightness-110'
                     : 'bg-gradient-to-r from-[#2866B5] to-[#4389D4] shadow-[0_8px_22px_rgba(40,102,181,0.28)] hover:shadow-[0_10px_26px_rgba(40,102,181,0.38)] hover:brightness-105'
                 }`}
               >
@@ -178,38 +178,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 }}
                 className={`px-5 py-3.5 rounded-2xl font-bold text-sm sm:text-base border backdrop-blur-md transition-all flex items-center gap-2 active:scale-95 cursor-pointer ${
                   darkMode
-                    ? 'bg-[#111F38]/85 hover:bg-[#172945] text-[#F2F6FC] border-[#263D60] hover:border-[#3978D6]/60 shadow-lg'
+                    ? 'bg-[#111F38]/85 hover:bg-[#172945] text-[#F2F6FC] border-[#263D60] hover:border-[var(--primary)]/60 shadow-lg'
                     : 'bg-[#FFFFFF]/88 hover:bg-[#FFFFFF] text-[#172B46] border-[#D8E5F3] hover:border-[#2866B5]/50 shadow-[0_6px_18px_rgba(23,43,70,0.08)]'
                 }`}
               >
-                <BarChart2 className={`w-4 h-4 ${darkMode ? 'text-[#3978D6]' : 'text-[#2866B5]'}`} />
+                <BarChart2 className={`w-4 h-4 ${darkMode ? 'text-[var(--primary)]' : 'text-[#2866B5]'}`} />
                 <span>Lihat Progress</span>
               </button>
             </div>
 
           </div>
 
-          {/* Right Column: Dual-Theme Luxury Glassmorphism Progress Belajar Card */}
+          {/* Right Column: Clean Editorial Progress Belajar Card */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
             <div 
-              className="w-full max-w-[400px] rounded-[30px] p-5 sm:p-7 relative overflow-hidden transition-all duration-500 ease-out hover:-translate-y-1.5 group"
-              style={
-                darkMode
-                  ? {
-                      background: 'linear-gradient(145deg, rgba(57, 120, 214, 0.09) 0%, rgba(16, 36, 71, 0.14) 50%, rgba(8, 21, 47, 0.22) 100%)',
-                      backdropFilter: 'blur(5px) saturate(140%)',
-                      WebkitBackdropFilter: 'blur(5px) saturate(140%)',
-                      border: '1.5px solid rgba(131, 183, 238, 0.62)',
-                      boxShadow: '0 22px 50px -12px rgba(8, 21, 47, 0.65), 0 0 28px rgba(57, 120, 214, 0.30), inset 0 1px 1px rgba(220, 235, 250, 0.55), inset 0 -1px 1px rgba(105, 201, 223, 0.25)'
-                    }
-                  : {
-                      background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(247, 249, 253, 0.74) 100%)',
-                      backdropFilter: 'blur(14px) saturate(125%)',
-                      WebkitBackdropFilter: 'blur(14px) saturate(125%)',
-                      border: '1px solid rgba(220, 230, 242, 0.95)',
-                      boxShadow: '0 18px 40px -12px rgba(33, 79, 145, 0.14), 0 4px 16px rgba(40, 102, 181, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
-                    }
-              }
+              className="w-full max-w-[400px] rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300 bg-[var(--bg-surface)]/95 border border-[var(--border)] shadow-[var(--card-shadow)] group"
             >
               {/* Subtle Japanese Seigaiha wave watermark only in Dark Mode; Light Mode stays clean & minimalist */}
               {darkMode && (
@@ -241,7 +224,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <div 
                     className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
                       darkMode
-                        ? 'border-[#83B7EE]/45 shadow-[0_0_16px_rgba(105,201,223,0.3)]'
+                        ? 'border-[#83B7EE]/45 shadow-sm'
                         : 'border-[#2866B5]/25 shadow-[0_4px_12px_rgba(40,102,181,0.12)]'
                     }`}
                     style={{
@@ -275,7 +258,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <div 
                   className={`px-2.5 sm:px-3 py-1 rounded-full flex items-center gap-1 text-xs font-extrabold border shrink-0 ${
                     darkMode
-                      ? 'text-[#69C9DF] border-[#69C9DF]/45 shadow-[0_0_14px_rgba(105,201,223,0.28)]'
+                      ? 'text-[#69C9DF] border-[#69C9DF]/45 shadow-sm'
                       : 'text-[#2866B5] border-[#2866B5]/25 shadow-[0_2px_10px_rgba(40,102,181,0.10)]'
                   }`}
                   style={{
@@ -354,7 +337,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <span
                     className={`text-4xl sm:text-5xl font-black font-['Manrope'] tracking-tight ${
                       darkMode
-                        ? 'text-[#F2F6FC] drop-shadow-[0_4px_16px_rgba(8,21,47,0.95)]'
+                        ? 'text-[#F2F6FC] drop-shadow-[var(--card-shadow)]'
                         : 'text-[#172B46]'
                     }`}
                   >

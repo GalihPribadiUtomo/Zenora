@@ -258,7 +258,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
     <div className="space-y-4 text-left">
       
       {/* Canvas Toolbar: Colors, Pen Sizes, & Tools */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[#3978D6]/25">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[var(--primary)]/25">
         
         {/* Color Palette */}
         <div className="flex items-center gap-1.5">
@@ -275,7 +275,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
               onClick={() => setBrushColor(swatch.color)}
               className={`w-5 h-5 rounded-lg transition-transform ${
                 brushColor === swatch.color 
-                  ? 'ring-2 ring-[#3978D6] scale-110 shadow-xs' 
+                  ? 'ring-2 ring-[var(--primary)] scale-110 shadow-xs' 
                   : 'opacity-80 hover:opacity-100'
               }`}
               style={{ backgroundColor: swatch.color }}
@@ -283,7 +283,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
             />
           ))}
 
-          <div className="h-4 w-px bg-[#3978D6]/20 mx-1"></div>
+          <div className="h-4 w-px bg-[var(--primary)]/20 mx-1"></div>
 
           {/* Pen Size */}
           <div className="flex items-center gap-1">
@@ -297,7 +297,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
                 onClick={() => setBrushSize(item.size)}
                 className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors ${
                   brushSize === item.size
-                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-xs border border-[#3978D6]/30'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-xs border border-[var(--primary)]/30'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -312,7 +312,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
           <button
             onClick={handleUndo}
             disabled={strokes.length === 0}
-            className="p-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/25 disabled:opacity-30 transition-colors shadow-2xs"
+            className="p-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/25 disabled:opacity-30 transition-colors shadow-2xs"
             title="Undo"
           >
             <Undo2 className="w-3.5 h-3.5" />
@@ -321,7 +321,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
           <button
             onClick={handleRedo}
             disabled={redoStack.length === 0}
-            className="p-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/25 disabled:opacity-30 transition-colors shadow-2xs"
+            className="p-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/25 disabled:opacity-30 transition-colors shadow-2xs"
             title="Redo"
           >
             <Redo2 className="w-3.5 h-3.5" />
@@ -331,11 +331,11 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
             onClick={() => setShowGhost(!showGhost)}
             className={`px-2.5 py-1 rounded-xl text-xs font-bold border flex items-center gap-1 transition-colors ${
               showGhost 
-                ? 'bg-[var(--bg-elevated)] border-[#3978D6]/40 text-[var(--text-primary)]' 
-                : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[#3978D6]/25'
+                ? 'bg-[var(--bg-elevated)] border-[var(--primary)]/40 text-[var(--text-primary)]' 
+                : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[var(--primary)]/25'
             }`}
           >
-            {showGhost ? <Eye className="w-3 h-3 text-[#3978D6]" /> : <EyeOff className="w-3 h-3 text-[var(--text-muted)]" />}
+            {showGhost ? <Eye className="w-3 h-3 text-[var(--primary)]" /> : <EyeOff className="w-3 h-3 text-[var(--text-muted)]" />}
             <span className="text-[11px]">Bayangan</span>
           </button>
 
@@ -344,7 +344,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
             className={`px-2.5 py-1 rounded-xl text-xs font-bold border flex items-center gap-1 transition-colors ${
               showHint 
                 ? 'bg-amber-950/40 border-amber-500/40 text-amber-300' 
-                : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[#3978D6]/25'
+                : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border-[var(--primary)]/25'
             }`}
           >
             <HelpCircle className="w-3 h-3 text-amber-400" />
@@ -353,7 +353,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
 
           <button
             onClick={handleClear}
-            className="p-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/25 transition-colors shadow-2xs"
+            className="p-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25 transition-colors shadow-2xs"
             title="Bersihkan Kanvas"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -364,7 +364,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
 
       {/* Sub-character selector if compound */}
       {chars.length > 1 && (
-        <div className="flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/30">
+        <div className="flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/30">
           <span className="text-xs font-bold text-[var(--text-secondary)]">Pilih Karakter untuk Ditulis:</span>
           {chars.map((c, idx) => {
             const cStrokes = KANA_STROKE_DATA[c]?.paths.length || '?';
@@ -377,8 +377,8 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
                 }}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-mono text-xs font-black transition-all cursor-pointer ${
                   selectedSubIndex === idx
-                    ? 'bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white border border-[#3978D6]/50 shadow-md'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/25'
+                    ? 'bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white border border-[var(--primary)]/50 shadow-md'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
                 }`}
               >
                 <span className="font-japanese text-base">{c}</span>
@@ -392,12 +392,12 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
       )}
 
       {/* Interactive Canvas Box */}
-      <div className="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto rounded-3xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 shadow-md overflow-hidden flex items-center justify-center select-none touch-none">
+      <div className="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 shadow-md overflow-hidden flex items-center justify-center select-none touch-none">
         
         {/* Ghost Template Character underneath */}
         {showGhost && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-            <span className="kanji-font text-[170px] sm:text-[190px] font-black text-[#3978D6]/20 leading-none transition-opacity">
+            <span className="kanji-font text-[170px] sm:text-[190px] font-black text-[var(--primary)]/20 leading-none transition-opacity">
               {activeChar}
             </span>
           </div>
@@ -419,7 +419,7 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
         />
 
         {/* Live Stroke Counter */}
-        <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[#3978D6]/25 shadow-xs text-[11px] font-bold font-mono text-[var(--text-primary)] z-20">
+        <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-xs border border-[var(--primary)]/25 shadow-xs text-[11px] font-bold font-mono text-[var(--text-primary)] z-20">
           Tarikan: {strokes.length} / {strokeCount}
         </div>
       </div>
@@ -428,9 +428,9 @@ export const KanaCanvasPractice: React.FC<KanaCanvasPracticeProps> = ({
       <div className="flex items-center justify-center pt-1">
         <button
           onClick={handleCheckWriting}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] border border-[#3978D6]/40 hover:brightness-110 text-[var(--text-primary)] font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95"
+          className="flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/40 hover:brightness-110 text-[var(--text-primary)] font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-95"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#3978D6]" />
+          <CheckCircle2 className="w-4 h-4 text-[var(--primary)]" />
           <span>Periksa Hasil Tulisan</span>
         </button>
       </div>

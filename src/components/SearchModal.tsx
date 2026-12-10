@@ -171,16 +171,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     >
       {/* Modal Dialog */}
       <div 
-        className="relative w-full max-w-3xl rounded-3xl bg-[var(--bg-surface)] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)] border border-[var(--border)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[85vh] text-left animate-modal-pop"
+        className="relative w-full max-w-3xl rounded-2xl bg-[var(--bg-surface)] shadow-[var(--card-shadow)] border border-[var(--border)] text-[var(--text-primary)] overflow-hidden flex flex-col max-h-[85vh] text-left animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         
         {/* Top Gradient Header Accent */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[#2456A6] to-[#69C9DF]"></div>
+        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--primary-deep)] to-[#69C9DF]"></div>
 
         {/* Search Bar Input Row */}
         <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-[var(--border)] bg-[var(--bg-surface)]/90">
-          <Search className="w-5 h-5 text-[#3978D6] shrink-0" />
+          <Search className="w-5 h-5 text-[var(--primary)] shrink-0" />
           
           <input
             ref={inputRef}
@@ -222,7 +222,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               onClick={() => setActiveTab('semua')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'semua'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -238,7 +238,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               onClick={() => setActiveTab('kanji')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'kanji'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -255,7 +255,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               onClick={() => setActiveTab('kotoba')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'kotoba'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -272,7 +272,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               onClick={() => setActiveTab('kana')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                 activeTab === 'kana'
-                  ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -298,7 +298,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#3978D6]" />
+                      <Clock className="w-3.5 h-3.5 text-[var(--primary)]" />
                       <span>Pencarian Terakhir</span>
                     </span>
                     <button
@@ -316,9 +316,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           setQuery(term);
                           saveRecentSearch(term);
                         }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] border border-[#3978D6]/25 transition-colors"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] border border-[var(--primary)]/25 transition-colors"
                       >
-                        <Clock className="w-3 h-3 text-[#3978D6]" />
+                        <Clock className="w-3 h-3 text-[var(--primary)]" />
                         <span>{term}</span>
                       </button>
                     ))}
@@ -329,7 +329,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Popular Tags / Quick Suggestions */}
               <div className="space-y-2.5">
                 <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>Kategori & Pencarian Populer</span>
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -340,7 +340,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         setQuery(tag.query);
                         saveRecentSearch(tag.query);
                       }}
-                      className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-xs font-bold text-[var(--text-primary)] border border-[#3978D6]/25 hover:border-[#3978D6] shadow-2xs transition-all active:scale-95"
+                      className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-xs font-bold text-[var(--text-primary)] border border-[var(--primary)]/25 hover:border-[var(--primary)] shadow-2xs transition-all active:scale-95"
                     >
                       {tag.label}
                     </button>
@@ -349,12 +349,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </div>
 
               {/* Database Overview Information */}
-              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[#3978D6]/25 flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[var(--primary)]/25 flex items-center justify-between text-xs text-[var(--text-muted)]">
                 <div>
                   <span className="font-bold text-[var(--text-primary)] block">Cakupan Database Pencarian ZENORA:</span>
                   <span>{allKotoba.length} Kosakata · {KANJI_DATA.length} Kanji N5 & N4 · {ALL_KANA_DATA.length} Aksara Kana</span>
                 </div>
-                <kbd className="hidden sm:inline font-mono bg-[var(--bg-sidebar)] px-2 py-1 rounded border border-[#3978D6]/25 text-[10px] text-[var(--text-primary)]">
+                <kbd className="hidden sm:inline font-mono bg-[var(--bg-sidebar)] px-2 py-1 rounded border border-[var(--primary)]/25 text-[10px] text-[var(--text-primary)]">
                   Ketik apa saja untuk mulai
                 </kbd>
               </div>
@@ -366,13 +366,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
-                  <PenTool className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <PenTool className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>Kanji Terkait ({kanjiMatches.length})</span>
                 </span>
                 {kanjiMatches.length > 6 && activeTab === 'semua' && (
                   <button
                     onClick={() => setActiveTab('kanji')}
-                    className="text-xs font-bold text-[#3978D6] hover:underline"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline"
                   >
                     Lihat semua kanji ({kanjiMatches.length})
                   </button>
@@ -388,10 +388,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onSelectKanji(k);
                       onClose();
                     }}
-                    className="p-3.5 rounded-2xl border border-[#3978D6]/20 hover:border-[#3978D6]/50 bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] cursor-pointer flex items-center justify-between gap-3 transition-all group shadow-2xs"
+                    className="p-3.5 rounded-2xl border border-[var(--primary)]/20 hover:border-[var(--primary)]/50 bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] cursor-pointer flex items-center justify-between gap-3 transition-all group shadow-2xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2456A6] to-[#3978D6] border border-[#3978D6]/30 text-[var(--text-primary)] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/30 text-[var(--text-primary)] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                         <span className="kanji-font text-2xl font-black">{k.kanji}</span>
                       </div>
                       <div className="min-w-0">
@@ -399,14 +399,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           <span className="text-xs font-black text-[var(--text-primary)] font-['Manrope'] truncate">
                             {k.reading}
                           </span>
-                          <span className="text-[9px] bg-[var(--bg-sidebar)] text-[#3978D6] font-black px-1.5 py-0.5 rounded border border-[#3978D6]/30 shrink-0">
+                          <span className="text-[9px] bg-[var(--bg-sidebar)] text-[var(--primary)] font-black px-1.5 py-0.5 rounded border border-[var(--primary)]/30 shrink-0">
                             {k.jlpt}
                           </span>
                         </div>
                         <span className="text-xs text-[var(--text-muted)] block truncate font-medium">
                           {k.meaning}
                         </span>
-                        <span className="text-[10px] text-[#3978D6] font-mono block truncate">
+                        <span className="text-[10px] text-[var(--primary)] font-mono block truncate">
                           {k.onyomi?.split('・')[0]} · {k.kunyomi?.split('・')[0]}
                         </span>
                       </div>
@@ -414,7 +414,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
                     <button
                       onClick={(e) => handlePlayAudio(e, k.reading)}
-                      className="p-2 rounded-xl hover:bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border border-transparent hover:border-[#3978D6]/25"
+                      className="p-2 rounded-xl hover:bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border border-transparent hover:border-[var(--primary)]/25"
                       title="Dengarkan pengucapan"
                     >
                       <Volume2 className="w-4 h-4" />
@@ -430,13 +430,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>Kosakata Minna no Nihongo ({kotobaMatches.length})</span>
                 </span>
                 {kotobaMatches.length > 8 && activeTab === 'semua' && (
                   <button
                     onClick={() => setActiveTab('kotoba')}
-                    className="text-xs font-bold text-[#3978D6] hover:underline"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline"
                   >
                     Lihat semua ({kotobaMatches.length})
                   </button>
@@ -452,12 +452,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onSelectBab(w.bab);
                       onClose();
                     }}
-                    className="p-3.5 rounded-2xl border border-[#3978D6]/20 hover:border-[#3978D6]/50 bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] cursor-pointer flex items-center justify-between gap-3 transition-all group shadow-2xs"
+                    className="p-3.5 rounded-2xl border border-[var(--primary)]/20 hover:border-[var(--primary)]/50 bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] cursor-pointer flex items-center justify-between gap-3 transition-all group shadow-2xs"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <button
                         onClick={(e) => handlePlayAudio(e, w.kana || w.kanji)}
-                        className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border border-[#3978D6]/25 shrink-0"
+                        className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border border-[var(--primary)]/25 shrink-0"
                         title="Dengarkan audio"
                       >
                         <Volume2 className="w-4 h-4" />
@@ -468,7 +468,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           <span className="kanji-font text-lg sm:text-xl font-black text-[var(--text-primary)]">
                             <FuriganaText text={w.kanji || w.kana} />
                           </span>
-                          <span className="text-xs font-bold text-[#3978D6]">
+                          <span className="text-xs font-bold text-[var(--primary)]">
                             {w.kana}
                           </span>
                           <span className="text-[11px] font-mono text-[var(--text-muted)] hidden sm:inline">
@@ -482,7 +482,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-bold bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[#3978D6]/30 px-2 py-0.5 rounded-lg">
+                      <span className="text-[10px] font-bold bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/30 px-2 py-0.5 rounded-lg">
                         Bab {w.bab}
                       </span>
                       <span className="text-[10px] font-medium text-[var(--text-muted)] hidden md:inline">
@@ -501,13 +501,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
-                  <Languages className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <Languages className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>Aksara Kana (Hiragana & Katakana) ({kanaMatches.length})</span>
                 </span>
                 {kanaMatches.length > 6 && activeTab === 'semua' && (
                   <button
                     onClick={() => setActiveTab('kana')}
-                    className="text-xs font-bold text-[#3978D6] hover:underline"
+                    className="text-xs font-bold text-[var(--primary)] hover:underline"
                   >
                     Lihat semua kana ({kanaMatches.length})
                   </button>
@@ -523,10 +523,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onNavigate?.('kana');
                       onClose();
                     }}
-                    className="p-3.5 rounded-2xl border border-[#3978D6]/20 hover:border-[#3978D6]/50 bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] cursor-pointer flex items-center justify-between gap-3 transition-all group shadow-2xs"
+                    className="p-3.5 rounded-2xl border border-[var(--primary)]/20 hover:border-[var(--primary)]/50 bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] cursor-pointer flex items-center justify-between gap-3 transition-all group shadow-2xs"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2456A6] to-[#3978D6] border border-[#3978D6]/30 text-[var(--text-primary)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/30 text-[var(--text-primary)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <span className="kanji-font text-2xl font-black">{item.char}</span>
                       </div>
                       <div className="min-w-0">
@@ -534,7 +534,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           <span className="text-xs font-mono font-bold text-[var(--text-primary)] uppercase">
                             /{item.romaji}/
                           </span>
-                          <span className="text-[9px] bg-[var(--bg-sidebar)] text-[#3978D6] font-bold px-1.5 py-0.5 rounded border border-[#3978D6]/30 uppercase">
+                          <span className="text-[9px] bg-[var(--bg-sidebar)] text-[var(--primary)] font-bold px-1.5 py-0.5 rounded border border-[var(--primary)]/30 uppercase">
                             {item.type}
                           </span>
                         </div>
@@ -548,7 +548,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
                     <button
                       onClick={(e) => handlePlayAudio(e, item.char)}
-                      className="p-2 rounded-xl hover:bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border border-transparent hover:border-[#3978D6]/25"
+                      className="p-2 rounded-xl hover:bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors border border-transparent hover:border-[var(--primary)]/25"
                       title="Dengarkan pengucapan"
                     >
                       <Volume2 className="w-4 h-4" />
@@ -562,7 +562,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           {/* NO RESULTS FOUND */}
           {q && totalResults === 0 && (
             <div className="py-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] text-[#3978D6] mx-auto flex items-center justify-center border border-[#3978D6]/25">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] text-[var(--primary)] mx-auto flex items-center justify-center border border-[var(--primary)]/25">
                 <Search className="w-6 h-6" />
               </div>
               <h4 className="font-black text-base text-[var(--text-primary)] font-['Manrope']">
@@ -577,19 +577,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         {/* Modal Footer Bar with Keyboard Hints */}
-        <div className="px-6 py-3 border-t border-[#3978D6]/20 bg-[var(--bg-sidebar)]/60 flex items-center justify-between text-[11px] text-[var(--text-muted)] font-medium">
+        <div className="px-6 py-3 border-t border-[var(--primary)]/20 bg-[var(--bg-sidebar)]/60 flex items-center justify-between text-[11px] text-[var(--text-muted)] font-medium">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
-              <kbd className="font-mono bg-[var(--bg-sidebar)] px-1.5 py-0.5 rounded border border-[#3978D6]/25 text-[10px] text-[var(--text-primary)]">↵</kbd>
+              <kbd className="font-mono bg-[var(--bg-sidebar)] px-1.5 py-0.5 rounded border border-[var(--primary)]/25 text-[10px] text-[var(--text-primary)]">↵</kbd>
               <span>Simpan Riwayat</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="font-mono bg-[var(--bg-sidebar)] px-1.5 py-0.5 rounded border border-[#3978D6]/25 text-[10px] text-[var(--text-primary)]">ESC</kbd>
+              <kbd className="font-mono bg-[var(--bg-sidebar)] px-1.5 py-0.5 rounded border border-[var(--primary)]/25 text-[10px] text-[var(--text-primary)]">ESC</kbd>
               <span>Tutup</span>
             </span>
           </div>
 
-          <span className="font-bold text-[#3978D6]">
+          <span className="font-bold text-[var(--primary)]">
             ZENORA Global Search
           </span>
         </div>

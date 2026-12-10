@@ -91,7 +91,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* GUEST SYNC PROMPT BANNER */}
       {isGuest && !guestBannerDismissed && onOpenAuth && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-[var(--accent-soft)] border border-[var(--primary)]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--card-shadow)]">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[var(--accent-soft)] border border-[var(--primary)]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--card-shadow)]">
           <div className="flex items-start sm:items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shrink-0">
               <Cloud className="w-5 h-5" />
@@ -137,7 +137,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* SECTION 2.5: SMART STUDY HUB (DAILY GOAL, SRS REVIEW, MISTAKE NOTEBOOK) */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* 1. Target Harian */}
-        <div className="p-5 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-lg flex flex-col justify-between space-y-3">
+        <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-lg flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
@@ -156,16 +156,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
           <div className="w-full h-2.5 rounded-full bg-[var(--bg-sidebar)] border border-[var(--border)] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#45C6A5] to-[#3978D6] rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#45C6A5] to-[var(--primary)] rounded-full transition-all duration-500"
               style={{ width: `${dailyPct}%` }}
             />
           </div>
         </div>
 
         {/* 2. Waktunya Review SRS */}
-        <div className="p-5 rounded-3xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--border)] shadow-lg flex items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--border)] shadow-lg flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[#2456A6]/20 border border-[#3978D6]/40 text-[var(--soft-sky)]">
+            <div className="p-2.5 rounded-2xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[var(--soft-sky)]">
               <Brain className="w-5 h-5" />
             </div>
             <div>
@@ -180,7 +180,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               sound.playClick();
               setSrsOpen(true);
             }}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
           >
             <span>Mulai</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* 3. Buku Catatan Kesalahan */}
-        <div className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-[var(--accent-violet-soft)] border border-[var(--border)] text-[var(--accent-violet)]">
               <BookX className="w-5 h-5" />
@@ -262,7 +262,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* Modals for SRS & Mistake Notebook */}
       {stats && gamification && (() => {
         return (
-          <section className="p-5 sm:p-6 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+          <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
@@ -279,7 +279,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
             <div className="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#2456A6] to-[#4B91F1] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[var(--primary-deep)] to-[#4B91F1] transition-all duration-500"
                 style={{ width: `${gamification.levelProgressPct}%` }}
               />
             </div>

@@ -8,14 +8,14 @@ export const MidnightFooter: React.FC = () => {
         
         {/* Brand & Platform details */}
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-[#2456A6] to-[#3978D6] flex items-center justify-center text-white font-black text-xs shadow-[0_0_10px_rgba(36,86,166,0.4)]">
+          <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-[var(--primary-deep)] to-[var(--primary)] flex items-center justify-center text-white font-black text-xs shadow-sm">
             Z
           </div>
           <div>
             <span className="font-black text-[var(--text-primary)] font-['Manrope'] tracking-wide">
               ZENORA
             </span>
-            <span className="mx-2 text-[#3978D6]">·</span>
+            <span className="mx-2 text-[var(--primary)]">·</span>
             <span className="text-[var(--text-secondary)]">
               Midnight Ocean Edition
             </span>

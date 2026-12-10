@@ -252,8 +252,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
     <div className="space-y-8 text-left animate-fade-in pb-12">
 
       {/* 1. HEADER ANALITIK SISWA */}
-      <div className="relative rounded-3xl p-6 sm:p-8 bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-[var(--primary)]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative rounded-2xl p-6 sm:p-8 bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--primary)] text-xs font-extrabold tracking-wider uppercase font-mono">

@@ -135,7 +135,7 @@ export const ChartCard: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ title, subtitle, icon: Icon, rightSlot, children, className = '' }) => (
-  <div className={`rounded-3xl p-5 sm:p-7 bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-5 ${className}`}>
+  <div className={`rounded-2xl p-5 sm:p-7 bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-5 ${className}`}>
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <h3 className="text-base sm:text-lg font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">

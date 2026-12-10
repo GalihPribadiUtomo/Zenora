@@ -75,7 +75,7 @@ export const ItemNavigationButtons: React.FC<ItemNavigationButtonsProps> = ({
 
   return (
     <div 
-      className={`pt-4 mt-6 border-t border-[#3978D6]/20 flex flex-col sm:flex-row items-center justify-between gap-3 ${className}`}
+      className={`pt-4 mt-6 border-t border-[var(--primary)]/20 flex flex-col sm:flex-row items-center justify-between gap-3 ${className}`}
     >
       {/* 1. BUTTON: PREVIOUS (SEBELUMNYA) */}
       <button
@@ -85,15 +85,15 @@ export const ItemNavigationButtons: React.FC<ItemNavigationButtonsProps> = ({
         aria-label="Materi Sebelumnya"
         className={`w-full sm:w-auto px-5 py-2.5 rounded-2xl flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold transition-all duration-200 select-none ${
           hasPrev
-            ? 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/35 hover:border-[#3978D6]/70 hover:shadow-[0_0_15px_rgba(57,120,214,0.25)] active:scale-95 cursor-pointer group'
+            ? 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/35 hover:border-[var(--primary)]/70 hover:shadow-sm active:scale-95 cursor-pointer group'
             : 'bg-[var(--bg-sidebar)]/50 text-[var(--text-muted)]/40 border border-white/5 opacity-40 cursor-not-allowed pointer-events-none'
         }`}
       >
-        <ChevronLeft className={`w-4 h-4 transition-transform ${hasPrev ? 'group-hover:-translate-x-1 text-[#3978D6]' : 'text-current'}`} />
+        <ChevronLeft className={`w-4 h-4 transition-transform ${hasPrev ? 'group-hover:-translate-x-1 text-[var(--primary)]' : 'text-current'}`} />
         <div className="flex flex-col text-left">
           <span className="leading-tight">Sebelumnya</span>
           {prevLabel && hasPrev && (
-            <span className="text-[10px] font-mono text-[#3978D6] truncate max-w-[100px]">
+            <span className="text-[10px] font-mono text-[var(--primary)] truncate max-w-[100px]">
               {prevLabel}
             </span>
           )}
@@ -102,8 +102,8 @@ export const ItemNavigationButtons: React.FC<ItemNavigationButtonsProps> = ({
 
       {/* 2. CENTER: POSITION & PROGRESS INDICATOR */}
       <div className="flex flex-col items-center gap-1.5 order-first sm:order-none">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[#3978D6]/25 text-xs font-mono font-bold text-[var(--text-primary)] shadow-xs">
-          <span className="text-[#3978D6] font-black">{currentIndex + 1}</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 text-xs font-mono font-bold text-[var(--text-primary)] shadow-xs">
+          <span className="text-[var(--primary)] font-black">{currentIndex + 1}</span>
           <span className="text-[var(--text-muted)]">/</span>
           <span className="text-[var(--text-secondary)]">{totalCount}</span>
           <span className="text-[10px] text-[var(--text-muted)] font-sans font-normal uppercase tracking-wider pl-1">
@@ -112,9 +112,9 @@ export const ItemNavigationButtons: React.FC<ItemNavigationButtonsProps> = ({
         </div>
 
         {/* Mini progress bar */}
-        <div className="w-28 sm:w-36 h-1 bg-[var(--bg-sidebar)] rounded-full overflow-hidden border border-[#3978D6]/20">
+        <div className="w-28 sm:w-36 h-1 bg-[var(--bg-sidebar)] rounded-full overflow-hidden border border-[var(--primary)]/20">
           <div 
-            className="h-full bg-gradient-to-r from-[#2456A6] to-[#3978D6] rounded-full transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] rounded-full transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -128,7 +128,7 @@ export const ItemNavigationButtons: React.FC<ItemNavigationButtonsProps> = ({
         aria-label="Materi Berikutnya"
         className={`w-full sm:w-auto px-5 py-2.5 rounded-2xl flex items-center justify-center gap-2.5 text-xs sm:text-sm font-bold transition-all duration-200 select-none ${
           hasNext
-            ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.35)] active:scale-95 cursor-pointer group'
+            ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-white border border-[var(--primary)]/40 shadow-sm active:scale-95 cursor-pointer group'
             : 'bg-[var(--bg-sidebar)]/50 text-[var(--text-muted)]/40 border border-white/5 opacity-40 cursor-not-allowed pointer-events-none'
         }`}
       >

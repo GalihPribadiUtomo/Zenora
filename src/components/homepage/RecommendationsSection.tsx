@@ -80,7 +80,7 @@ export const RecommendationsSection: React.FC<RecommendationsSectionProps> = ({
             sound.playClick();
             onNavigate('kotoba');
           }}
-          className="text-xs font-bold text-[#3978D6] hover:text-[var(--soft-sky)] flex items-center gap-1 transition-colors cursor-pointer"
+          className="text-xs font-bold text-[var(--primary)] hover:text-[var(--soft-sky)] flex items-center gap-1 transition-colors cursor-pointer"
         >
           <span>Lihat Semua</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -98,7 +98,7 @@ export const RecommendationsSection: React.FC<RecommendationsSectionProps> = ({
                 sound.playClick();
                 card.action();
               }}
-              className="group cursor-pointer rounded-3xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[#3978D6]/60 shadow-[0_10px_30px_rgba(8,21,47,0.7)] hover:shadow-[0_16px_40px_rgba(36,86,166,0.3)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
+              className="group cursor-pointer rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--primary)]/60 shadow-[var(--card-shadow)] hover:shadow-[0_16px_40px_rgba(36,86,166,0.3)] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 {/* Thumbnail Image with Midnight Ocean Badge */}
@@ -112,7 +112,7 @@ export const RecommendationsSection: React.FC<RecommendationsSectionProps> = ({
                   <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-surface)] via-transparent to-black/40" />
                   
                   {/* Category Badge - Midnight Ocean Pill */}
-                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-black border backdrop-blur-md uppercase tracking-wider bg-[#2456A6]/35 text-[var(--soft-sky)] border-[#3978D6]/40 shadow-[0_0_10px_rgba(36,86,166,0.3)]">
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-black border backdrop-blur-md uppercase tracking-wider bg-[var(--primary-deep)]/35 text-[var(--soft-sky)] border-[var(--primary)]/40 shadow-sm">
                     {card.badge}
                   </span>
                 </div>
@@ -131,11 +131,11 @@ export const RecommendationsSection: React.FC<RecommendationsSectionProps> = ({
               {/* Card Footer */}
               <div className="p-4 pt-0 flex items-center justify-between border-t border-[var(--border)] mt-2">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] font-semibold">
-                  <Icon className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <Icon className="w-3.5 h-3.5 text-[var(--primary)]" />
                   <span>{card.meta}</span>
                 </div>
 
-                <div className="w-7 h-7 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center text-white group-hover:bg-[#2456A6] group-hover:shadow-[0_0_12px_rgba(36,86,166,0.6)] transition-all">
+                <div className="w-7 h-7 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center text-white group-hover:bg-[var(--primary-deep)] group-hover:shadow-sm transition-all">
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>

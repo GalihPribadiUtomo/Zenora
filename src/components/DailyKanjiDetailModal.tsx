@@ -32,19 +32,19 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl bg-[var(--bg-surface)] shadow-[0_20px_60px_-15px_rgba(8,21,47,0.9)] border border-[#3978D6]/25 text-[var(--text-primary)] overflow-hidden text-left"
+        className="relative w-full max-w-lg rounded-2xl bg-[var(--bg-surface)] shadow-[var(--card-shadow)] border border-[var(--primary)]/25 text-[var(--text-primary)] overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Accent Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[#3978D6]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[var(--primary)]" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#3978D6]/20 bg-[var(--bg-sidebar)]/90">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-sidebar)]/90">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[var(--bg-elevated)] to-[#3978D6] text-[#08152F] text-[11px] font-black uppercase tracking-wider font-mono shadow-xs">
+            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--primary)] text-[var(--bg-base)] text-[11px] font-black uppercase tracking-wider font-mono shadow-xs">
               KANJI HARI INI
             </span>
-            <span className="text-xs font-bold text-[var(--text-muted)] bg-[var(--bg-surface)] px-2.5 py-1 rounded-xl border border-[#3978D6]/20">
+            <span className="text-xs font-bold text-[var(--text-muted)] bg-[var(--bg-surface)] px-2.5 py-1 rounded-xl border border-[var(--primary)]/20">
               {displayDate}
             </span>
           </div>
@@ -62,10 +62,10 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
         <div className="p-6 space-y-5">
           
           {/* Main Hero Card for the Kanji */}
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] text-[var(--text-primary)] relative overflow-hidden flex items-center justify-between gap-4 border border-[#3978D6]/25 shadow-lg">
+          <div className="p-6 rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] text-[var(--text-primary)] relative overflow-hidden flex items-center justify-between gap-4 border border-[var(--primary)]/25 shadow-lg">
             <div className="space-y-1 relative z-10">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-sidebar)] text-[#3978D6] border border-[#3978D6]/30">
+                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-sidebar)] text-[var(--primary)] border border-[var(--primary)]/30">
                   {kanji.jlpt}
                 </span>
                 <span className="text-xs font-bold text-[var(--text-secondary)]">
@@ -75,7 +75,7 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
               <h2 className="text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
                 {kanji.meaning}
               </h2>
-              <p className="text-xs text-[#3978D6] font-mono">
+              <p className="text-xs text-[var(--primary)] font-mono">
                 {kanji.meaningEn} · {kanji.strokeCount} Goresan
               </p>
             </div>
@@ -90,10 +90,10 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
                   sound.playClick();
                   speakJapanese(kanji.kanji);
                 }}
-                className="mt-1 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-[11px] font-bold transition-all active:scale-95 border border-[#3978D6]/25"
+                className="mt-1 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-[11px] font-bold transition-all active:scale-95 border border-[var(--primary)]/25"
                 title="Dengarkan pengucapan"
               >
-                <Volume2 className="w-3.5 h-3.5 text-[#3978D6]" />
+                <Volume2 className="w-3.5 h-3.5 text-[var(--primary)]" />
                 <span>Audio</span>
               </button>
             </div>
@@ -106,8 +106,8 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
 
           {/* Readings: Onyomi & Kunyomi */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-1">
-              <div className="text-[10px] font-black text-[#3978D6] uppercase tracking-wider font-mono">
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-1">
+              <div className="text-[10px] font-black text-[var(--primary)] uppercase tracking-wider font-mono">
                 音読み (On'yomi)
               </div>
               <div className="kanji-font text-sm font-bold text-[var(--text-primary)] leading-tight">
@@ -115,8 +115,8 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-1">
-              <div className="text-[10px] font-black text-[#3978D6] uppercase tracking-wider font-mono">
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-1">
+              <div className="text-[10px] font-black text-[var(--primary)] uppercase tracking-wider font-mono">
                 訓読み (Kun'yomi)
               </div>
               <div className="kanji-font text-sm font-bold text-[var(--text-primary)] leading-tight">
@@ -129,21 +129,21 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
           {kanji.examples && kanji.examples.length > 0 && (
             <div className="space-y-2">
               <div className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-[#3978D6]" />
+                <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
                 <span>Contoh Kosakata (Jukugo):</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {kanji.examples.slice(0, 2).map((ex, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 flex items-center justify-between gap-2 shadow-2xs"
+                    className="p-3 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 flex items-center justify-between gap-2 shadow-2xs"
                   >
                     <div>
                       <div className="flex items-baseline gap-1.5">
                         <span className="kanji-font font-black text-sm text-[var(--text-primary)]">
                           {ex.word}
                         </span>
-                        <span className="text-[11px] font-mono text-[#3978D6]">
+                        <span className="text-[11px] font-mono text-[var(--primary)]">
                           【{ex.reading}】
                         </span>
                       </div>
@@ -172,11 +172,11 @@ export const DailyKanjiDetailModal: React.FC<DailyKanjiDetailModalProps> = ({
                 onClose();
                 onOpenFullDetail(kanji);
               }}
-              className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-gradient-to-r from-[var(--bg-elevated)] to-[#3978D6] hover:brightness-110 text-[#08152F] font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-95"
+              className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--primary)] hover:brightness-110 text-[var(--bg-base)] font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-95"
             >
-              <Sparkles className="w-4 h-4 text-[#08152F]" />
+              <Sparkles className="w-4 h-4 text-[var(--bg-base)]" />
               <span>Pelajari Kanji Ini Lebih Lanjut (Animasi Goresan & Latihan Tulis)</span>
-              <ArrowRight className="w-4 h-4 text-[#08152F]" />
+              <ArrowRight className="w-4 h-4 text-[var(--bg-base)]" />
             </button>
           </div>
 

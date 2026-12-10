@@ -379,12 +379,9 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           1. PROFILE HERO SECTION (Personal Japanese Learning Dashboard)
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#3978D6]/30 shadow-[0_24px_70px_-15px_rgba(8,21,47,0.95),0_0_50px_rgba(57, 120, 214,0.2)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-surface)] p-6 sm:p-10">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--primary)]/30 shadow-[0_24px_70px_-15px_rgba(8,21,47,0.95),0_0_50px_rgba(57, 120, 214,0.2)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-surface)] p-6 sm:p-10">
         
         {/* Ambient atmospheric lighting */}
-        <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-[#3978D6]/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[#69C9DF]/15 blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-60 h-60 rounded-full bg-[#2456A6]/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           
@@ -393,7 +390,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
             
             {/* Glowing Avatar */}
             <div className="relative group shrink-0">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-[#3978D6] via-[#2456A6] to-[#69C9DF] p-1 shadow-[0_0_30px_rgba(57,120,214,0.5)] group-hover:scale-105 transition-transform duration-300">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[var(--primary)] via-[var(--primary-deep)] to-[#69C9DF] p-1 shadow-sm group-hover:scale-105 transition-transform duration-300">
                 <div className="w-full h-full rounded-[22px] bg-[var(--bg-sidebar)] flex flex-col items-center justify-center text-center overflow-hidden border border-white/20">
                   {user?.user_metadata?.avatar_url ? (
                     <img 
@@ -410,7 +407,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
               </div>
 
               {/* Verified / Online Level Badge */}
-              <div className="absolute -bottom-2 -right-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white text-[11px] font-black border-2 border-[#08152F] shadow-lg flex items-center gap-1 font-mono">
+              <div className="absolute -bottom-2 -right-2 px-2.5 py-1 rounded-full bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-[11px] font-black border-2 border-[var(--bg-base)] shadow-lg flex items-center gap-1 font-mono">
                 <Sparkles className="w-3 h-3 text-[#E9BD72]" />
                 Lv.{level}
               </div>
@@ -419,7 +416,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
             {/* User Title & Credentials */}
             <div className="space-y-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[#3978D6]/40 text-[var(--text-primary)] text-xs font-bold font-mono">
+                <span className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs font-bold font-mono">
                   {levelName}
                 </span>
                 {user ? (
@@ -439,7 +436,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
 
               <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)]">
                 <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#3978D6]" />
+                  <Mail className="w-3.5 h-3.5 text-[var(--primary)]" />
                   {user?.email || 'Belum tersinkron ke cloud'}
                 </span>
                 <span className="flex items-center gap-1.5 font-mono">
@@ -454,13 +451,13 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                   <span className="text-[var(--text-secondary)] flex items-center gap-1 font-bold">
                     <Zap className="w-3.5 h-3.5 text-[#E9BD72]" /> {totalXp.toLocaleString()} XP
                   </span>
-                  <span className="text-[#2456A6] font-bold">
+                  <span className="text-[var(--primary-deep)] font-bold">
                     Target Lv.{level + 1} ({levelProgress}%)
                   </span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-[var(--bg-sidebar)] border border-[#3978D6]/30 overflow-hidden p-0.5">
+                <div className="w-full h-2.5 rounded-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 overflow-hidden p-0.5">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#3978D6] via-[#2456A6] to-[#69C9DF] shadow-[0_0_10px_rgba(57,120,214,0.7)] transition-all duration-700"
+                    className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] via-[var(--primary-deep)] to-[#69C9DF] shadow-sm transition-all duration-700"
                     style={{ width: `${levelProgress}%` }}
                   />
                 </div>
@@ -475,9 +472,9 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 <button
                   onClick={() => { sound.playClick(); onSync(); }}
                   disabled={isSyncing}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[#3978D6]/40 text-[var(--text-primary)] text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                 >
-                  <RefreshCw className={`w-4 h-4 text-[#3978D6] ${isSyncing ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 text-[var(--primary)] ${isSyncing ? 'animate-spin' : ''}`} />
                   <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkron Cloud'}</span>
                 </button>
                 <button
@@ -517,7 +514,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2.5">
-              <BarChart3 className="w-6 h-6 text-[#3978D6]" />
+              <BarChart3 className="w-6 h-6 text-[var(--primary)]" />
               Statistik Pembelajaran
             </h2>
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -526,7 +523,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </div>
           <button
             onClick={() => { sound.playClick(); onNavigate('analitik'); }}
-            className="text-xs font-bold text-[#3978D6] hover:text-[#2456A6] flex items-center gap-1 transition-colors"
+            className="text-xs font-bold text-[var(--primary)] hover:text-[var(--primary-deep)] flex items-center gap-1 transition-colors"
           >
             <span>Buka Analitik Penuh</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -537,12 +534,12 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Card 1: Kotoba */}
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-3 hover:border-[#3978D6]/60 hover:shadow-[0_10px_30px_rgba(57,120,214,0.15)] transition-all">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-3 hover:border-[var(--primary)]/60 hover:shadow-[var(--card-shadow)] transition-all">
             <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-[#3978D6]" />
+              <div className="w-10 h-10 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 flex items-center justify-center">
+                <BookOpen className="w-5 h-5 text-[var(--primary)]" />
               </div>
-              <span className="text-[11px] font-mono font-bold text-[#2456A6]">
+              <span className="text-[11px] font-mono font-bold text-[var(--primary-deep)]">
                 {Math.round((totalKotobaLearned / KOTOBA_DATA.length) * 100)}%
               </span>
             </div>
@@ -560,7 +557,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </div>
 
           {/* Card 2: Kanji */}
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-3 hover:border-[#3978D6]/60 hover:shadow-[0_10px_30px_rgba(57,120,214,0.15)] transition-all">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-3 hover:border-[var(--primary)]/60 hover:shadow-[var(--card-shadow)] transition-all">
             <div className="flex items-center justify-between">
               <div className="w-10 h-10 rounded-2xl bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 flex items-center justify-center">
                 <PenTool className="w-5 h-5 text-[var(--secondary-accent)]" />
@@ -583,7 +580,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </div>
 
           {/* Card 3: Kana */}
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-3 hover:border-[#3978D6]/60 hover:shadow-[0_10px_30px_rgba(57,120,214,0.15)] transition-all">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-3 hover:border-[var(--primary)]/60 hover:shadow-[var(--card-shadow)] transition-all">
             <div className="flex items-center justify-between">
               <div className="w-10 h-10 rounded-2xl bg-[var(--accent-violet-soft)] border border-[var(--border)] flex items-center justify-center">
                 <Languages className="w-5 h-5 text-[var(--accent-violet)]" />
@@ -606,7 +603,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </div>
 
           {/* Card 4: Streak Belajar */}
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-3 hover:border-[#3978D6]/60 hover:shadow-[0_10px_30px_rgba(57,120,214,0.15)] transition-all">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-3 hover:border-[var(--primary)]/60 hover:shadow-[var(--card-shadow)] transition-all">
             <div className="flex items-center justify-between">
               <div className="w-10 h-10 rounded-2xl bg-[var(--bg-sidebar)] border border-[#E9BD72]/30 flex items-center justify-center">
                 <Flame className="w-5 h-5 text-[#E9BD72]" />
@@ -633,27 +630,27 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
         {/* 4 Cards Grid - Row 2: Performance */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-2">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-2">
             <span className="text-[11px] font-mono text-[var(--text-muted)] uppercase font-bold block">Total Latihan</span>
             <span className="text-2xl font-black text-[var(--text-primary)] font-['Manrope']">{totalQuizzes}</span>
             <p className="text-xs text-[var(--text-secondary)]">Sesi latihan diselesaikan</p>
           </div>
 
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-2">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-2">
             <span className="text-[11px] font-mono text-[var(--text-muted)] uppercase font-bold block">Akurasi Rata-rata</span>
             <span className="text-2xl font-black text-[#45C6A5] font-['Manrope']">{averageQuizScore}%</span>
             <p className="text-xs text-[var(--text-secondary)]">Rata-rata skor evaluasi kuis</p>
           </div>
 
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-2">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-2">
             <span className="text-[11px] font-mono text-[var(--text-muted)] uppercase font-bold block">Disimpan</span>
             <span className="text-2xl font-black text-[#E9BD72] font-['Manrope']">{totalBookmarks}</span>
             <p className="text-xs text-[var(--text-secondary)]">Kosakata & kanji ditandai</p>
           </div>
 
-          <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-5 space-y-2">
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-5 space-y-2">
             <span className="text-[11px] font-mono text-[var(--text-muted)] uppercase font-bold block">Target Harian</span>
-            <span className="text-2xl font-black text-[#3978D6] font-['Manrope']">{dailyGoalMinutes} Menit</span>
+            <span className="text-2xl font-black text-[var(--primary)] font-['Manrope']">{dailyGoalMinutes} Menit</span>
             <p className="text-xs text-[var(--text-secondary)]">Target konsistensi belajar</p>
           </div>
 
@@ -674,7 +671,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
               {unlockedCount} dari {achievements.length} lencana kehormatan telah terbuka
             </p>
           </div>
-          <span className="px-3 py-1.5 rounded-full bg-[var(--bg-elevated)] border border-[#3978D6]/40 text-[var(--text-primary)] text-xs font-black font-mono">
+          <span className="px-3 py-1.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs font-black font-mono">
             {unlockedCount} / {achievements.length} Terbuka
           </span>
         </div>
@@ -683,22 +680,22 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           {achievements.map((ach) => (
             <div
               key={ach.id}
-              className={`p-4 rounded-3xl border transition-all duration-300 flex flex-col justify-between ${
+              className={`p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between ${
                 ach.unlocked
-                  ? 'bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border-[#3978D6]/50 shadow-[0_4px_20px_rgba(57,120,214,0.2)] hover:scale-[1.02]'
-                  : 'bg-[var(--bg-sidebar)]/80 border-[#3978D6]/15 opacity-60'
+                  ? 'bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border-[var(--primary)]/50 shadow-[var(--card-shadow)] hover:scale-[1.02]'
+                  : 'bg-[var(--bg-sidebar)]/80 border-[var(--primary)]/15 opacity-60'
               }`}
             >
               <div className="space-y-2.5">
                 <div className="flex items-start justify-between">
                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${
-                    ach.unlocked ? 'bg-[var(--bg-sidebar)] border border-[#3978D6]/40 shadow-inner' : 'bg-[var(--bg-surface)] grayscale'
+                    ach.unlocked ? 'bg-[var(--bg-sidebar)] border border-[var(--primary)]/40 shadow-inner' : 'bg-[var(--bg-surface)] grayscale'
                   }`}>
                     {ach.icon}
                   </div>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
                     ach.unlocked
-                      ? 'bg-[#3978D6]/20 text-[var(--text-primary)] border border-[#3978D6]/30'
+                      ? 'bg-[var(--primary)]/20 text-[var(--text-primary)] border border-[var(--primary)]/30'
                       : 'bg-white/5 text-[var(--text-muted)] border border-white/10'
                   }`}>
                     +{ach.xp} XP
@@ -715,7 +712,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#3978D6]/15 flex items-center justify-between text-[10px] font-mono">
+              <div className="mt-4 pt-3 border-t border-[var(--primary)]/15 flex items-center justify-between text-[10px] font-mono">
                 {ach.unlocked ? (
                   <span className="text-emerald-400 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Terbuka
@@ -746,7 +743,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </p>
         </div>
 
-        <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-6 space-y-6">
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 space-y-6">
           
           {/* Heatmap Grid */}
           <div>
@@ -756,12 +753,12 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                   key={i}
                   className={`aspect-square rounded-xl flex flex-col items-center justify-center text-[10px] font-mono transition-transform hover:scale-110 cursor-default border ${
                     d.intensity === 3
-                      ? 'bg-gradient-to-br from-[#2456A6] to-[#3978D6] border-[#83B7EE] text-white shadow-[0_0_10px_rgba(57,120,214,0.6)]'
+                      ? 'bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] border-[#83B7EE] text-white shadow-sm'
                       : d.intensity === 2
-                      ? 'bg-[#3978D6]/60 border-[#3978D6] text-white'
+                      ? 'bg-[var(--primary)]/60 border-[var(--primary)] text-white'
                       : d.intensity === 1
-                      ? 'bg-[#3978D6]/25 border-[#3978D6]/40 text-[var(--text-primary)]'
-                      : 'bg-[var(--bg-sidebar)] border-[#3978D6]/15 text-[var(--text-muted)]/40'
+                      ? 'bg-[var(--primary)]/25 border-[var(--primary)]/40 text-[var(--text-primary)]'
+                      : 'bg-[var(--bg-sidebar)] border-[var(--primary)]/15 text-[var(--text-muted)]/40'
                   }`}
                   title={`${d.date}: ${d.quizCount} aktivitas`}
                 >
@@ -770,13 +767,13 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[var(--text-muted)] mt-4 pt-3 border-t border-[#3978D6]/15">
+            <div className="flex items-center justify-between text-xs text-[var(--text-muted)] mt-4 pt-3 border-t border-[var(--primary)]/15">
               <span>Kurang aktif</span>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-md bg-[var(--bg-sidebar)] border border-[#3978D6]/20" />
-                <span className="w-3 h-3 rounded-md bg-[#3978D6]/25 border border-[#3978D6]/40" />
-                <span className="w-3 h-3 rounded-md bg-[#3978D6]/60" />
-                <span className="w-3 h-3 rounded-md bg-gradient-to-br from-[#2456A6] to-[#3978D6]" />
+                <span className="w-3 h-3 rounded-md bg-[var(--bg-sidebar)] border border-[var(--primary)]/20" />
+                <span className="w-3 h-3 rounded-md bg-[var(--primary)]/25 border border-[var(--primary)]/40" />
+                <span className="w-3 h-3 rounded-md bg-[var(--primary)]/60" />
+                <span className="w-3 h-3 rounded-md bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)]" />
               </div>
               <span>Sangat aktif</span>
             </div>
@@ -784,7 +781,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
 
           {/* Recent Quiz Logs */}
           <div className="space-y-3">
-            <h3 className="text-xs font-mono font-bold text-[#2456A6] uppercase tracking-wider">
+            <h3 className="text-xs font-mono font-bold text-[var(--primary-deep)] uppercase tracking-wider">
               Aktivitas Terakhir
             </h3>
 
@@ -795,10 +792,10 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/20 flex items-center justify-between gap-4"
+                      className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 flex items-center justify-between gap-4"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] text-[#3978D6] flex items-center justify-center font-bold text-xs">
+                        <div className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] text-[var(--primary)] flex items-center justify-center font-bold text-xs">
                           {idx + 1}
                         </div>
                         <div>
@@ -833,7 +830,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           4.5. SERTIFIKAT DIGITAL & MILESTONE
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 space-y-4">
+      <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
@@ -939,7 +936,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
       <div className="space-y-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2.5">
-            <Settings className="w-6 h-6 text-[#3978D6]" />
+            <Settings className="w-6 h-6 text-[var(--primary)]" />
             Pengaturan Akun & Preferensi
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
@@ -947,12 +944,12 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </p>
         </div>
 
-        <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 divide-y divide-[#3978D6]/15 overflow-hidden">
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 divide-y divide-[var(--primary)]/15 overflow-hidden">
           
           {/* Group A: Preferensi Belajar */}
           <div className="p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <Target className="w-5 h-5 text-[#3978D6]" />
+              <Target className="w-5 h-5 text-[var(--primary)]" />
               <div>
                 <h3 className="text-sm font-black text-[var(--text-primary)] font-['Manrope']">Target Belajar Harian</h3>
                 <p className="text-xs text-[var(--text-secondary)]">Tentukan berapa lama Anda ingin berlatih setiap hari</p>
@@ -966,8 +963,8 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                   onClick={() => handleSetDailyGoal(mins)}
                   className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all ${
                     dailyGoalMinutes === mins
-                      ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_15px_rgba(57,120,214,0.4)]'
-                      : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] border border-[#3978D6]/20 hover:text-[var(--text-primary)]'
+                      ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+                      : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] border border-[var(--primary)]/20 hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {mins} Menit
@@ -976,7 +973,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
             </div>
 
             {/* Target JLPT */}
-            <div className="pt-4 border-t border-[#3978D6]/15">
+            <div className="pt-4 border-t border-[var(--primary)]/15">
               <label className="text-xs font-bold text-[var(--text-secondary)] block mb-2">
                 Target Ujian JLPT / Karier:
               </label>
@@ -987,8 +984,8 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                     onClick={() => handleSetTargetJlpt(lvl)}
                     className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                       targetJlpt === lvl
-                        ? 'bg-[#3978D6] text-white shadow-md'
-                        : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[#3978D6]/15'
+                        ? 'bg-[var(--primary)] text-white shadow-md'
+                        : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/15'
                     }`}
                   >
                     {lvl}
@@ -1045,7 +1042,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   themePreference === 'dark'
-                    ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -1061,7 +1058,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   themePreference === 'system'
-                    ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white shadow-sm'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -1088,7 +1085,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 <button
                   onClick={() => { sound.playClick(); onSync(); }}
                   disabled={isSyncing}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-white text-xs font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-white text-xs font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                   <span>{isSyncing ? 'Menyinkron...' : 'Sinkron Sekarang'}</span>
@@ -1096,7 +1093,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
               ) : (
                 <button
                   onClick={() => { sound.playClick(); onOpenAuth(); }}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
                 >
                   Masuk Sekarang
                 </button>
@@ -1108,7 +1105,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           <div className="p-6 space-y-5 border-t border-[var(--border)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-[#2456A6]/20 border border-[#3978D6]/40 text-[var(--soft-sky)]">
+                <div className="p-2.5 rounded-xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[var(--soft-sky)]">
                   <Bell className="w-5 h-5" />
                 </div>
                 <div>
@@ -1152,7 +1149,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 <button
                   onClick={() => handleUpdateNotifPref('studyReminders', !notifPrefs.studyReminders)}
                   className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
-                    notifPrefs.studyReminders ? 'bg-[#3978D6]' : 'bg-[var(--bg-elevated)]'
+                    notifPrefs.studyReminders ? 'bg-[var(--primary)]' : 'bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${
@@ -1170,7 +1167,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 <button
                   onClick={() => handleUpdateNotifPref('progressUpdates', !notifPrefs.progressUpdates)}
                   className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
-                    notifPrefs.progressUpdates ? 'bg-[#3978D6]' : 'bg-[var(--bg-elevated)]'
+                    notifPrefs.progressUpdates ? 'bg-[var(--primary)]' : 'bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${
@@ -1188,7 +1185,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 <button
                   onClick={() => handleUpdateNotifPref('newMaterials', !notifPrefs.newMaterials)}
                   className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
-                    notifPrefs.newMaterials ? 'bg-[#3978D6]' : 'bg-[var(--bg-elevated)]'
+                    notifPrefs.newMaterials ? 'bg-[var(--primary)]' : 'bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${
@@ -1206,7 +1203,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 <button
                   onClick={() => handleUpdateNotifPref('announcements', !notifPrefs.announcements)}
                   className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
-                    notifPrefs.announcements ? 'bg-[#3978D6]' : 'bg-[var(--bg-elevated)]'
+                    notifPrefs.announcements ? 'bg-[var(--primary)]' : 'bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${
@@ -1232,7 +1229,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                     onClick={() => handleUpdateNotifPref('reminderTime', timeStr)}
                     className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       notifPrefs.reminderTime === timeStr
-                        ? 'bg-[#2456A6] text-white shadow-[0_0_10px_rgba(36,86,166,0.6)]'
+                        ? 'bg-[var(--primary-deep)] text-white shadow-sm'
                         : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
                     }`}
                   >
@@ -1243,7 +1240,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
             </div>
 
             {/* Web Browser Notification API Status & Button */}
-            <div className="p-4 rounded-2xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[#3978D6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[var(--primary)]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[var(--secondary-accent)]" />
@@ -1266,7 +1263,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
               {browserPermStatus !== 'granted' && browserPermStatus !== 'unsupported' && (
                 <button
                   onClick={handleRequestBrowserPerm}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white text-xs font-bold shadow-[0_0_12px_rgba(36,86,166,0.5)] hover:brightness-110 transition-all cursor-pointer whitespace-nowrap"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-bold shadow-sm hover:brightness-110 transition-all cursor-pointer whitespace-nowrap"
                 >
                   Minta Izin Notifikasi
                 </button>
@@ -1275,7 +1272,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </div>
 
           {/* Group D: Hak Akses Role (Siswa vs Admin) */}
-          <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#3978D6]/15 bg-gradient-to-r from-[#3978D6]/10 via-transparent to-[#69C9DF]/10">
+          <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[var(--primary)]/15 bg-gradient-to-r from-[var(--primary)]/10 via-transparent to-[#69C9DF]/10">
             <div className="flex items-center gap-3">
               <Shield className="w-5 h-5 text-[var(--secondary-accent)] shrink-0" />
               <div>
@@ -1284,7 +1281,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                   <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
                     isAdminMode
                       ? 'bg-[#00C99A]/20 text-[#00C99A] border-[#00C99A]/40'
-                      : 'bg-[#3978D6]/25 text-[var(--soft-sky)] border-[#3978D6]/40'
+                      : 'bg-[var(--primary)]/25 text-[var(--soft-sky)] border-[var(--primary)]/40'
                   }`}>
                     {isAdminMode ? 'Role: Administrator' : 'Role: Siswa'}
                   </span>
@@ -1305,7 +1302,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                       sound.playClick();
                       onNavigate('admin');
                     }}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-white text-xs font-bold shadow-[0_0_15px_rgba(57,120,214,0.4)] transition-all flex items-center gap-2 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 cursor-pointer"
                   >
                     <span>Buka CMS</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1315,7 +1312,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                       sound.playClick();
                       if (onExitAdminMode) onExitAdminMode();
                     }}
-                    className="px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
                     title="Keluar dari sesi Admin dan kembali ke Mode Siswa"
                   >
                     Mode Siswa
@@ -1327,7 +1324,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                     sound.playClick();
                     if (onOpenAdminAuth) onOpenAdminAuth();
                   }}
-                  className="px-4 py-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] border border-[#3978D6]/40 hover:border-[#3978D6] text-[var(--text-primary)] text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                  className="px-4 py-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] border border-[var(--primary)]/40 hover:border-[var(--primary)] text-[var(--text-primary)] text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Lock className="w-3.5 h-3.5 text-[var(--secondary-accent)]" />
                   <span>Verifikasi Akses Admin</span>

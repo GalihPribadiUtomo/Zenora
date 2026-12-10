@@ -269,12 +269,12 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
     <div className="space-y-6 text-left font-['Plus_Jakarta_Sans',sans-serif]">
       
       {/* ── Header Controls ── */}
-      <div className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/30 space-y-5">
+      <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/30 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#45C6A5] animate-pulse" />
-              <span className="text-xs font-mono font-bold text-[#3978D6] uppercase tracking-wider">
+              <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider">
                 Sistem Manajemen Materi (CMS PRO)
               </span>
             </div>
@@ -288,12 +288,12 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
 
           {/* Chapter Selector & Reset */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-[var(--bg-sidebar)] p-2 rounded-2xl border border-[#3978D6]/30">
-              <span className="text-xs font-bold text-[#3978D6] pl-2 font-mono">Pilih Bab:</span>
+            <div className="flex items-center gap-2 bg-[var(--bg-sidebar)] p-2 rounded-2xl border border-[var(--primary)]/30">
+              <span className="text-xs font-bold text-[var(--primary)] pl-2 font-mono">Pilih Bab:</span>
               <select
                 value={selectedBab}
                 onChange={(e) => setSelectedBab(parseInt(e.target.value, 10))}
-                className="px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] text-[var(--text-primary)] font-bold text-xs border border-[#3978D6]/40 focus:outline-hidden cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] text-[var(--text-primary)] font-bold text-xs border border-[var(--primary)]/40 focus:outline-hidden cursor-pointer"
               >
                 {Array.from({ length: 50 }, (_, i) => i + 1).map((b) => (
                   <option key={b} value={b}>第{b}課 · Bab {b}</option>
@@ -313,17 +313,17 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
         </div>
 
         {/* ── 4 Category Subtabs with Required Lucide Icons ── */}
-        <div className="flex flex-wrap gap-2 pt-3 border-t border-[#3978D6]/20">
+        <div className="flex flex-wrap gap-2 pt-3 border-t border-[var(--primary)]/20">
           
           <button
             onClick={() => { sound.playClick(); setActiveCategory('bunpou'); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeCategory === 'bunpou'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_15px_rgba(57,120,214,0.4)]'
-                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
             }`}
           >
-            <BookOpen className={`w-4 h-4 ${activeCategory === 'bunpou' ? 'text-white' : 'text-[#3978D6]'}`} />
+            <BookOpen className={`w-4 h-4 ${activeCategory === 'bunpou' ? 'text-white' : 'text-[var(--primary)]'}`} />
             <span>Bunpou (文法) — Tata Bahasa ({lesson?.tataBahasa?.length || 0})</span>
           </button>
 
@@ -331,11 +331,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
             onClick={() => { sound.playClick(); setActiveCategory('bunkei'); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeCategory === 'bunkei'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_15px_rgba(57,120,214,0.4)]'
-                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
             }`}
           >
-            <Braces className={`w-4 h-4 ${activeCategory === 'bunkei' ? 'text-white' : 'text-[#3978D6]'}`} />
+            <Braces className={`w-4 h-4 ${activeCategory === 'bunkei' ? 'text-white' : 'text-[var(--primary)]'}`} />
             <span>Bunkei (文型) — Pola Kalimat ({lesson?.polaKalimat?.length || 0})</span>
           </button>
 
@@ -343,8 +343,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
             onClick={() => { sound.playClick(); setActiveCategory('reibun'); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeCategory === 'reibun'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_15px_rgba(57,120,214,0.4)]'
-                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
             }`}
           >
             <MessageSquareText className={`w-4 h-4 ${activeCategory === 'reibun' ? 'text-white' : 'text-[#69C9DF]'}`} />
@@ -355,11 +355,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
             onClick={() => { sound.playClick(); setActiveCategory('kaiwa'); }}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeCategory === 'kaiwa'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_15px_rgba(57,120,214,0.4)]'
-                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+                : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
             }`}
           >
-            <MessagesSquare className={`w-4 h-4 ${activeCategory === 'kaiwa' ? 'text-white' : 'text-[#3978D6]'}`} />
+            <MessagesSquare className={`w-4 h-4 ${activeCategory === 'kaiwa' ? 'text-white' : 'text-[var(--primary)]'}`} />
             <span>Kaiwa (会話) — Percakapan ({lesson?.percakapan?.dialogs?.length || 0})</span>
           </button>
 
@@ -369,7 +369,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
       {/* ── Content View ── */}
       {isLoading ? (
         <div className="p-12 text-center text-[var(--text-muted)]">
-          <div className="w-8 h-8 border-2 border-[#3978D6] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs">Memuat materi Bab {selectedBab}...</p>
         </div>
       ) : (
@@ -382,7 +382,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-[#3978D6]" />
+                  <BookOpen className="w-5 h-5 text-[var(--primary)]" />
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">Daftar Poin Tata Bahasa (Bunpou) · Bab {selectedBab}</h3>
                 </div>
                 <button
@@ -409,11 +409,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   {lesson.tataBahasa.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 hover:border-[#3978D6]/50 transition-all space-y-3"
+                      className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 hover:border-[var(--primary)]/50 transition-all space-y-3"
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-center gap-2.5">
-                          <span className="w-7 h-7 rounded-lg bg-[#3978D6] text-white text-xs font-black flex items-center justify-center font-mono">
+                          <span className="w-7 h-7 rounded-lg bg-[var(--primary)] text-white text-xs font-black flex items-center justify-center font-mono">
                             {item.point}
                           </span>
                           <h4 className="text-base font-bold text-[var(--text-primary)]"><FuriganaText text={item.title} /></h4>
@@ -425,7 +425,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                               setBunpouForm({ ...item });
                               setIsBunpouModalOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[#3978D6] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                            className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[var(--primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                             title="Edit Tata Bahasa"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -441,7 +441,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                       </div>
 
                       {item.polaFormat && (
-                        <div className="px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] text-xs font-bold text-[#DCEBFA] inline-block border border-[#3978D6]/25 font-mono">
+                        <div className="px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] text-xs font-bold text-[#DCEBFA] inline-block border border-[var(--primary)]/25 font-mono">
                           Rumus: {item.polaFormat}
                         </div>
                       )}
@@ -452,8 +452,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
 
                       {/* Examples */}
                       {item.examples && item.examples.length > 0 && (
-                        <div className="space-y-2 pt-2 border-t border-[#3978D6]/15">
-                          <span className="text-[10px] font-bold text-[#3978D6] uppercase">Contoh Kalimat:</span>
+                        <div className="space-y-2 pt-2 border-t border-[var(--primary)]/15">
+                          <span className="text-[10px] font-bold text-[var(--primary)] uppercase">Contoh Kalimat:</span>
                           {item.examples.map((ex, exIdx) => (
                             <div key={exIdx} className="p-3 rounded-xl bg-[var(--bg-sidebar)] text-xs flex items-center justify-between gap-3">
                               <div className="space-y-0.5">
@@ -463,7 +463,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                               </div>
                               <button
                                 onClick={() => speakJapanese(ex.japanese)}
-                                className="p-1.5 rounded-lg bg-[var(--bg-elevated)] text-[#3978D6] hover:text-[var(--text-primary)] cursor-pointer"
+                                className="p-1.5 rounded-lg bg-[var(--bg-elevated)] text-[var(--primary)] hover:text-[var(--text-primary)] cursor-pointer"
                               >
                                 <Volume2 className="w-3.5 h-3.5" />
                               </button>
@@ -475,7 +475,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-3xl border border-[#3978D6]/20">
+                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-2xl border border-[var(--primary)]/20">
                   Belum ada poin tata bahasa terdaftar. Klik tombol Tambah di atas.
                 </div>
               )}
@@ -489,7 +489,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Braces className="w-5 h-5 text-[#3978D6]" />
+                  <Braces className="w-5 h-5 text-[var(--primary)]" />
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">Daftar Pola Kalimat Inti (Bunkei) · Bab {selectedBab}</h3>
                 </div>
                 <button
@@ -515,17 +515,17 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   {lesson.polaKalimat.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 space-y-3 flex flex-col justify-between"
+                      className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-3 flex flex-col justify-between"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="px-2.5 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[#3978D6] text-xs font-mono font-bold">
+                          <span className="px-2.5 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[var(--primary)] text-xs font-mono font-bold">
                             Pola #{item.id}
                           </span>
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => speakJapanese(item.japanese)}
-                              className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] text-[#3978D6] hover:text-[var(--text-primary)]"
+                              className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] text-[var(--primary)] hover:text-[var(--text-primary)]"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
@@ -535,7 +535,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                                 setBunkeiForm({ ...item });
                                 setIsBunkeiModalOpen(true);
                               }}
-                              className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[#3978D6] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              className="p-1.5 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[var(--primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -552,14 +552,14 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                         <p className="text-xs text-[#69C9DF] font-mono">{item.romaji}</p>
                       </div>
 
-                      <p className="text-xs text-[var(--text-secondary)] pt-2 border-t border-[#3978D6]/15">
+                      <p className="text-xs text-[var(--text-secondary)] pt-2 border-t border-[var(--primary)]/15">
                         {item.indonesian}
                       </p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-3xl border border-[#3978D6]/20">
+                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-2xl border border-[var(--primary)]/20">
                   Belum ada pola kalimat terdaftar.
                 </div>
               )}
@@ -600,15 +600,15 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   {lesson.contohKalimat.map((item, idx) => (
                     <div
                       key={idx}
-                      className="p-5 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/25 flex items-start justify-between gap-4"
+                      className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 flex items-start justify-between gap-4"
                     >
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold text-[#3978D6]">Reibun #{item.id}</span>
+                          <span className="text-xs font-mono font-bold text-[var(--primary)]">Reibun #{item.id}</span>
                         </div>
                         {item.question && (
                           <div className="flex items-start gap-2">
-                            <span className="text-xs font-bold text-[#3978D6] font-mono mt-0.5">Q:</span>
+                            <span className="text-xs font-bold text-[var(--primary)] font-mono mt-0.5">Q:</span>
                             <p className="text-base font-bold text-[var(--text-primary)] japanese-text"><FuriganaText text={item.question} /></p>
                           </div>
                         )}
@@ -623,7 +623,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           onClick={() => speakJapanese(`${item.question || ''} ${item.answer}`)}
-                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] text-[#3978D6] hover:text-[var(--text-primary)]"
+                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] text-[var(--primary)] hover:text-[var(--text-primary)]"
                         >
                           <Volume2 className="w-4 h-4" />
                         </button>
@@ -633,7 +633,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                             setReibunForm({ ...item });
                             setIsReibunModalOpen(true);
                           }}
-                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[#3978D6] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
@@ -648,7 +648,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-3xl border border-[#3978D6]/20">
+                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-2xl border border-[var(--primary)]/20">
                   Belum ada contoh kalimat terdaftar.
                 </div>
               )}
@@ -662,9 +662,9 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
             <div className="space-y-6">
               
               {/* Kaiwa Header Card */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-mono font-bold text-[#3978D6] uppercase">Info Judul & Situasi Dialog</span>
+                  <span className="text-[10px] font-mono font-bold text-[var(--primary)] uppercase">Info Judul & Situasi Dialog</span>
                   <h3 className="text-xl font-black text-[var(--text-primary)] font-['Manrope']">
                     {lesson?.percakapan?.title || `Percakapan Bab ${selectedBab}`}
                   </h3>
@@ -672,7 +672,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                     <p className="text-xs text-[var(--text-secondary)] italic">Situasi: {lesson.percakapan.situasi}</p>
                   )}
                   {lesson?.percakapan?.tokoh && (
-                    <p className="text-[11px] text-[#3978D6] font-bold">Tokoh: {lesson.percakapan.tokoh.join(', ')}</p>
+                    <p className="text-[11px] text-[var(--primary)] font-bold">Tokoh: {lesson.percakapan.tokoh.join(', ')}</p>
                   )}
                 </div>
 
@@ -686,9 +686,9 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                       });
                       setIsKaiwaHeaderModalOpen(true);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-[var(--text-primary)] text-xs font-bold transition-all flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--text-primary)] text-xs font-bold transition-all flex items-center gap-1.5"
                   >
-                    <Edit3 className="w-3.5 h-3.5 text-[#3978D6]" />
+                    <Edit3 className="w-3.5 h-3.5 text-[var(--primary)]" />
                     <span>Edit Info Percakapan</span>
                   </button>
 
@@ -712,16 +712,16 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   {lesson.percakapan.dialogs.map((d, idx) => (
                     <div
                       key={idx}
-                      className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 flex items-start gap-4"
+                      className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 flex items-start gap-4"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[#3978D6]/30 text-[#3978D6] font-bold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--primary)] font-bold text-xs flex items-center justify-center shrink-0">
                         {d.speaker.slice(0, 2)}
                       </div>
 
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-[var(--text-primary)]">{d.speaker}</span>
-                          {d.role && <span className="text-[10px] text-[#3978D6]">({d.role})</span>}
+                          {d.role && <span className="text-[10px] text-[var(--primary)]">({d.role})</span>}
                         </div>
                         <p className="text-base font-bold text-[var(--text-primary)] japanese-text"><FuriganaText text={d.japanese} /></p>
                         <p className="text-xs text-[#69C9DF] font-mono">{d.romaji}</p>
@@ -731,7 +731,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           onClick={() => speakJapanese(d.japanese)}
-                          className="p-1.5 rounded-lg bg-[var(--bg-card)] text-[#3978D6] hover:text-[var(--text-primary)]"
+                          className="p-1.5 rounded-lg bg-[var(--bg-card)] text-[var(--primary)] hover:text-[var(--text-primary)]"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                         </button>
@@ -741,7 +741,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                             setKaiwaDialogForm({ ...d });
                             setIsKaiwaDialogModalOpen(true);
                           }}
-                          className="p-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-[#3978D6] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          className="p-1.5 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -756,7 +756,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-3xl border border-[#3978D6]/20">
+                <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-card)] rounded-2xl border border-[var(--primary)]/20">
                   Belum ada baris percakapan terdaftar.
                 </div>
               )}
@@ -771,8 +771,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isBunpouModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setIsBunpouModalOpen(false)}>
-          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/20">
+          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/20">
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">
                 {editingBunpouIndex !== null ? 'Edit Poin Tata Bahasa' : 'Tambah Poin Tata Bahasa Baru'}
               </h3>
@@ -787,7 +787,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                     type="number"
                     value={bunpouForm.point}
                     onChange={e => setBunpouForm({ ...bunpouForm, point: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                   />
                 </div>
                 <div className="col-span-2">
@@ -798,7 +798,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                     placeholder="Contoh: Partikel を: Objek Penderita"
                     value={bunpouForm.title}
                     onChange={e => setBunpouForm({ ...bunpouForm, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                   />
                 </div>
               </div>
@@ -810,7 +810,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Kata Benda + を + Kata Kerja Transitif"
                   value={bunpouForm.polaFormat || ''}
                   onChange={e => setBunpouForm({ ...bunpouForm, polaFormat: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
@@ -822,12 +822,12 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Jelaskan kaidah penggunaan, syarat gramatikal, dan konteks penggunaannya..."
                   value={bunpouForm.explanation}
                   onChange={e => setBunpouForm({ ...bunpouForm, explanation: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                 />
               </div>
 
               {/* Examples editor */}
-              <div className="space-y-2 pt-2 border-t border-[#3978D6]/15">
+              <div className="space-y-2 pt-2 border-t border-[var(--primary)]/15">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[var(--text-primary)]">Contoh Kalimat Bunpou</span>
                   <button
@@ -836,16 +836,16 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                       ...bunpouForm,
                       examples: [...bunpouForm.examples, { japanese: '', romaji: '', indonesian: '' }]
                     })}
-                    className="px-2.5 py-1 rounded-lg bg-[var(--bg-sidebar)] text-[#3978D6] hover:text-[var(--text-primary)] font-bold text-[11px]"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--bg-sidebar)] text-[var(--primary)] hover:text-[var(--text-primary)] font-bold text-[11px]"
                   >
                     + Tambah Contoh
                   </button>
                 </div>
 
                 {bunpouForm.examples.map((ex, exI) => (
-                  <div key={exI} className="p-3 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/20 space-y-2">
+                  <div key={exI} className="p-3 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-[#3978D6] font-mono">Contoh #{exI + 1}</span>
+                      <span className="text-[10px] text-[var(--primary)] font-mono">Contoh #{exI + 1}</span>
                       {bunpouForm.examples.length > 1 && (
                         <button
                           type="button"
@@ -868,7 +868,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                         newEx[exI].japanese = e.target.value;
                         setBunpouForm({ ...bunpouForm, examples: newEx });
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[#3978D6]/20 text-[var(--text-primary)]"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--primary)]/20 text-[var(--text-primary)]"
                     />
                     <input
                       type="text"
@@ -879,7 +879,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                         newEx[exI].romaji = e.target.value;
                         setBunpouForm({ ...bunpouForm, examples: newEx });
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[#3978D6]/20 text-[var(--text-primary)] font-mono"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--primary)]/20 text-[var(--text-primary)] font-mono"
                     />
                     <input
                       type="text"
@@ -890,13 +890,13 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                         newEx[exI].indonesian = e.target.value;
                         setBunpouForm({ ...bunpouForm, examples: newEx });
                       }}
-                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[#3978D6]/20 text-[var(--text-primary)]"
+                      className="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--primary)]/20 text-[var(--text-primary)]"
                     />
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
                 <button type="button" onClick={() => setIsBunpouModalOpen(false)} className="px-4 py-2 rounded-xl bg-[var(--bg-sidebar)] text-[var(--text-secondary)]">Batal</button>
                 <button type="submit" className="px-5 py-2 rounded-xl neon-btn-primary text-[var(--text-primary)] font-bold">Simpan Poin Tata Bahasa</button>
               </div>
@@ -910,8 +910,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isBunkeiModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setIsBunkeiModalOpen(false)}>
-          <div className="relative w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/20">
+          <div className="relative w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/20">
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">
                 {editingBunkeiIndex !== null ? 'Edit Pola Kalimat' : 'Tambah Pola Kalimat Baru'}
               </h3>
@@ -925,7 +925,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   type="number"
                   value={bunkeiForm.id}
                   onChange={e => setBunkeiForm({ ...bunkeiForm, id: parseInt(e.target.value, 10) || 1 })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
@@ -937,7 +937,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: わたしは ジュースを 飲みます。"
                   value={bunkeiForm.japanese}
                   onChange={e => setBunkeiForm({ ...bunkeiForm, japanese: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] japanese-text text-base"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] japanese-text text-base"
                 />
               </div>
 
@@ -948,7 +948,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Watashi wa juusu o nomimasu."
                   value={bunkeiForm.romaji}
                   onChange={e => setBunkeiForm({ ...bunkeiForm, romaji: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
@@ -960,11 +960,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Saya minum jus."
                   value={bunkeiForm.indonesian}
                   onChange={e => setBunkeiForm({ ...bunkeiForm, indonesian: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
                 <button type="button" onClick={() => setIsBunkeiModalOpen(false)} className="px-4 py-2 rounded-xl bg-[var(--bg-sidebar)] text-[var(--text-secondary)]">Batal</button>
                 <button type="submit" className="px-5 py-2 rounded-xl neon-btn-primary text-[var(--text-primary)] font-bold">Simpan Pola Kalimat</button>
               </div>
@@ -978,8 +978,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isReibunModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setIsReibunModalOpen(false)}>
-          <div className="relative w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/20">
+          <div className="relative w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/20">
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">
                 {editingReibunIndex !== null ? 'Edit Contoh Kalimat (Reibun)' : 'Tambah Contoh Kalimat Baru'}
               </h3>
@@ -993,7 +993,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   type="number"
                   value={reibunForm.id}
                   onChange={e => setReibunForm({ ...reibunForm, id: parseInt(e.target.value, 10) || 1 })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
@@ -1004,7 +1004,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: お酒を 飲みますか。"
                   value={reibunForm.question || ''}
                   onChange={e => setReibunForm({ ...reibunForm, question: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] japanese-text"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] japanese-text"
                 />
               </div>
 
@@ -1016,7 +1016,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: ……いいえ、飲みません。"
                   value={reibunForm.answer}
                   onChange={e => setReibunForm({ ...reibunForm, answer: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] japanese-text text-base"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] japanese-text text-base"
                 />
               </div>
 
@@ -1027,7 +1027,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Osake o nomimasu ka? ... Iie, nomimasen."
                   value={reibunForm.romaji}
                   onChange={e => setReibunForm({ ...reibunForm, romaji: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
@@ -1039,11 +1039,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Apakah Anda minum sake? ... Tidak, saya tidak minum."
                   value={reibunForm.indonesian}
                   onChange={e => setReibunForm({ ...reibunForm, indonesian: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
                 <button type="button" onClick={() => setIsReibunModalOpen(false)} className="px-4 py-2 rounded-xl bg-[var(--bg-sidebar)] text-[var(--text-secondary)]">Batal</button>
                 <button type="submit" className="px-5 py-2 rounded-xl neon-btn-primary text-[var(--text-primary)] font-bold">Simpan Contoh Kalimat</button>
               </div>
@@ -1057,8 +1057,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isKaiwaHeaderModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setIsKaiwaHeaderModalOpen(false)}>
-          <div className="relative w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/20">
+          <div className="relative w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/20">
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">Edit Info Percakapan</h3>
               <button onClick={() => setIsKaiwaHeaderModalOpen(false)} className="p-1.5 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)]"><X className="w-5 h-5" /></button>
             </div>
@@ -1072,7 +1072,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: いっしょに 行きませんか"
                   value={kaiwaHeaderForm.title}
                   onChange={e => setKaiwaHeaderForm({ ...kaiwaHeaderForm, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                 />
               </div>
 
@@ -1083,7 +1083,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Miller-san mengajak Sato-san melihat sakura bersama."
                   value={kaiwaHeaderForm.situasi}
                   onChange={e => setKaiwaHeaderForm({ ...kaiwaHeaderForm, situasi: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                 />
               </div>
 
@@ -1094,11 +1094,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: 佐藤, ミラー"
                   value={kaiwaHeaderForm.tokoh}
                   onChange={e => setKaiwaHeaderForm({ ...kaiwaHeaderForm, tokoh: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
                 <button type="button" onClick={() => setIsKaiwaHeaderModalOpen(false)} className="px-4 py-2 rounded-xl bg-[var(--bg-sidebar)] text-[var(--text-secondary)]">Batal</button>
                 <button type="submit" className="px-5 py-2 rounded-xl neon-btn-primary text-[var(--text-primary)] font-bold">Simpan Info</button>
               </div>
@@ -1112,8 +1112,8 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isKaiwaDialogModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" onClick={() => setIsKaiwaDialogModalOpen(false)}>
-          <div className="relative w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[#3978D6]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/20">
+          <div className="relative w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/40 p-6 space-y-4 shadow-2xl animate-modal-pop" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/20">
               <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">
                 {editingKaiwaDialogIndex !== null ? 'Edit Baris Dialog' : 'Tambah Baris Dialog Baru'}
               </h3>
@@ -1130,7 +1130,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                     placeholder="Contoh: ミラー"
                     value={kaiwaDialogForm.speaker}
                     onChange={e => setKaiwaDialogForm({ ...kaiwaDialogForm, speaker: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                   />
                 </div>
                 <div>
@@ -1140,7 +1140,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                     placeholder="Contoh: Rekan Kerja"
                     value={kaiwaDialogForm.role || ''}
                     onChange={e => setKaiwaDialogForm({ ...kaiwaDialogForm, role: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                   />
                 </div>
               </div>
@@ -1153,7 +1153,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: すみません。桜が もう 咲きましたよ。"
                   value={kaiwaDialogForm.japanese}
                   onChange={e => setKaiwaDialogForm({ ...kaiwaDialogForm, japanese: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] japanese-text text-base"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] japanese-text text-base"
                 />
               </div>
 
@@ -1164,7 +1164,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Sumimasen. Sakura ga mou sakimashita yo."
                   value={kaiwaDialogForm.romaji}
                   onChange={e => setKaiwaDialogForm({ ...kaiwaDialogForm, romaji: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)] font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] font-mono"
                 />
               </div>
 
@@ -1176,11 +1176,11 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                   placeholder="Contoh: Permisi. Bunga sakura sudah mekar lho."
                   value={kaiwaDialogForm.indonesian}
                   onChange={e => setKaiwaDialogForm({ ...kaiwaDialogForm, indonesian: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[var(--text-primary)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#3978D6]/20">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--primary)]/20">
                 <button type="button" onClick={() => setIsKaiwaDialogModalOpen(false)} className="px-4 py-2 rounded-xl bg-[var(--bg-sidebar)] text-[var(--text-secondary)]">Batal</button>
                 <button type="submit" className="px-5 py-2 rounded-xl neon-btn-primary text-[var(--text-primary)] font-bold">Simpan Baris Dialog</button>
               </div>

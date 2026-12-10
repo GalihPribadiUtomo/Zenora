@@ -208,11 +208,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
     <div className="space-y-6">
       {isLoadingLesson ? (
         <div className="p-12 text-center text-[var(--text-muted)]">
-          <div className="w-8 h-8 border-2 border-[#3978D6] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm font-semibold">Memuat materi tata bahasa Bab {bab}...</p>
         </div>
       ) : lessonError ? (
-        <div className="p-8 text-center bg-red-500/10 rounded-3xl border border-red-500/30 space-y-3">
+        <div className="p-8 text-center bg-red-500/10 rounded-2xl border border-red-500/30 space-y-3">
           <p className="text-sm font-bold text-red-400">{lessonError}</p>
           <button
             onClick={() => {
@@ -234,11 +234,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           {lesson.tataBahasa.map((item) => (
             <div
               key={item.point}
-              className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-6 sm:p-8 space-y-4 shadow-[0_4px_20px_rgba(8,21,47,0.7)] hover:border-[#3978D6]/60 transition-all"
+              className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 sm:p-8 space-y-4 shadow-[var(--card-shadow)] hover:border-[var(--primary)]/60 transition-all"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2456A6] to-[#3978D6] border border-[#3978D6]/40 text-white text-sm font-black flex items-center justify-center font-['Manrope'] shadow-[0_0_10px_rgba(57,120,214,0.4)]">
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/40 text-white text-sm font-black flex items-center justify-center font-['Manrope'] shadow-sm">
                     {item.point}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
@@ -249,8 +249,8 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
               {/* Formula / Format Box */}
               {item.polaFormat && (
-                <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[#3978D6]/35 text-[var(--text-primary)] text-sm sm:text-base font-bold flex flex-wrap items-center gap-2.5">
-                  <span className="px-2.5 py-1 rounded-md bg-[#3978D6] text-white text-xs uppercase tracking-wider border border-[#3978D6]/40 shrink-0 font-bold shadow-[0_0_8px_rgba(57,120,214,0.5)]">
+                <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[var(--primary)]/35 text-[var(--text-primary)] text-sm sm:text-base font-bold flex flex-wrap items-center gap-2.5">
+                  <span className="px-2.5 py-1 rounded-md bg-[var(--primary)] text-white text-xs uppercase tracking-wider border border-[var(--primary)]/40 shrink-0 font-bold shadow-sm">
                     Pola
                   </span>
                   <span className="japanese-text leading-relaxed text-[var(--text-primary)]"><FuriganaText text={item.polaFormat} /></span>
@@ -264,15 +264,15 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
               {/* Examples */}
               {item.examples && item.examples.length > 0 && (
-                <div className="space-y-3 pt-3 border-t border-[#3978D6]/15">
-                  <h4 className="text-xs font-black text-[#2456A6] uppercase tracking-wider">
+                <div className="space-y-3 pt-3 border-t border-[var(--primary)]/15">
+                  <h4 className="text-xs font-black text-[var(--primary-deep)] uppercase tracking-wider">
                     Contoh Kalimat Penggunaan:
                   </h4>
                   <div className="space-y-3">
                     {item.examples.map((ex, idx) => (
                       <div
                         key={idx}
-                        className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/20 flex items-start justify-between gap-3 group hover:border-[#3978D6]/50 transition-all"
+                        className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 flex items-start justify-between gap-3 group hover:border-[var(--primary)]/50 transition-all"
                       >
                         <div className="space-y-1.5 flex-1">
                           <p className="text-lg sm:text-xl font-bold text-[var(--text-primary)] japanese-text leading-relaxed">
@@ -287,7 +287,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                         </div>
                         <button
                           onClick={() => speakJapanese(ex.japanese)}
-                          className="p-2.5 rounded-xl bg-[var(--bg-elevated)] hover:bg-[#3978D6] text-[var(--text-primary)] hover:text-[var(--text-primary)] border border-[#3978D6]/25 transition-all shrink-0 cursor-pointer"
+                          className="p-2.5 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--primary)] text-[var(--text-primary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25 transition-all shrink-0 cursor-pointer"
                           title="Dengarkan audio"
                         >
                           <Volume2 className="w-4 h-4" />
@@ -302,9 +302,9 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
           {/* Referensi & Budaya Card */}
           {lesson.referensiInfo && (
-            <div className="rounded-3xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/35 p-6 sm:p-8 space-y-4 shadow-[0_4px_20px_rgba(8,21,47,0.7)]">
-              <div className="flex items-center gap-2.5 text-[#2456A6]">
-                <Info className="w-5 h-5 text-[#3978D6]" />
+            <div className="rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/35 p-6 sm:p-8 space-y-4 shadow-[var(--card-shadow)]">
+              <div className="flex items-center gap-2.5 text-[var(--primary-deep)]">
+                <Info className="w-5 h-5 text-[var(--primary)]" />
                 <h3 className="text-xl font-black text-[var(--text-primary)] font-['Manrope']">
                   {lesson.referensiInfo.title}
                 </h3>
@@ -325,7 +325,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           )}
         </div>
       ) : (
-        <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-3xl border border-[#3978D6]/20">
+        <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/20">
           Belum ada data tata bahasa khusus untuk bab ini.
         </div>
       )}
@@ -340,7 +340,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
       {/* Bunkei / Pola Kalimat */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Braces className="w-5 h-5 text-[#3978D6]" />
+          <Braces className="w-5 h-5 text-[var(--primary)]" />
           <h3 className="text-lg font-black text-[var(--text-primary)] uppercase tracking-wider font-['Manrope']">
             文型 · Pola Kalimat Inti (Bunkei)
           </h3>
@@ -350,16 +350,16 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           {lesson?.polaKalimat.map((pola) => (
             <div
               key={pola.id}
-              className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/20 p-5 space-y-2 hover:border-[#3978D6]/40 transition-all flex flex-col justify-between shadow-[0_4px_16px_rgba(8,21,47,0.4)]"
+              className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 p-5 space-y-2 hover:border-[var(--primary)]/40 transition-all flex flex-col justify-between shadow-[var(--card-shadow)]"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#3978D6] px-2.5 py-1 rounded-md bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 font-mono">
+                  <span className="text-xs font-bold text-[var(--primary)] px-2.5 py-1 rounded-md bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 font-mono">
                     Pola #{pola.id}
                   </span>
                   <button
                     onClick={() => speakJapanese(pola.japanese)}
-                    className="p-2 rounded-xl bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/20 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors cursor-pointer"
                     title="Dengarkan audio"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -372,7 +372,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                   {pola.romaji}
                 </p>
               </div>
-              <p className="text-sm font-medium text-[var(--text-secondary)] pt-2.5 border-t border-[#3978D6]/15">
+              <p className="text-sm font-medium text-[var(--text-secondary)] pt-2.5 border-t border-[var(--primary)]/15">
                 {pola.indonesian}
               </p>
             </div>
@@ -393,13 +393,13 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           {lesson?.contohKalimat.map((ex) => (
             <div
               key={ex.id}
-              className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/20 p-5 sm:p-6 space-y-3 hover:border-[#3978D6]/40 transition-all shadow-[0_4px_16px_rgba(8,21,47,0.4)]"
+              className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 p-5 sm:p-6 space-y-3 hover:border-[var(--primary)]/40 transition-all shadow-[var(--card-shadow)]"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-2 flex-1">
                   {ex.question && (
                     <div className="flex items-start gap-2.5">
-                      <span className="text-sm font-black text-[#3978D6] font-mono mt-1 shrink-0">Q:</span>
+                      <span className="text-sm font-black text-[var(--primary)] font-mono mt-1 shrink-0">Q:</span>
                       <p className="text-lg sm:text-xl font-bold text-[var(--text-primary)] japanese-text leading-relaxed">
                         <FuriganaText text={ex.question} />
                       </p>
@@ -421,7 +421,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
                 <button
                   onClick={() => speakJapanese(`${ex.question || ''} ${ex.answer}`)}
-                  className="p-2.5 rounded-xl bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/20 transition-colors shrink-0 cursor-pointer"
+                  className="p-2.5 rounded-xl bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors shrink-0 cursor-pointer"
                   title="Dengarkan dialog"
                 >
                   <Volume2 className="w-4 h-4" />
@@ -440,10 +440,10 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
   const renderKaiwaSection = () => (
     <div className="space-y-6">
       {lesson?.percakapan ? (
-        <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 p-6 sm:p-8 space-y-6 shadow-[0_4px_24px_rgba(8,21,47,0.5)]">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#3978D6]/15">
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 sm:p-8 space-y-6 shadow-[0_4px_24px_rgba(8,21,47,0.5)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--primary)]/15">
             <div>
-              <span className="text-xs font-mono font-bold text-[#3978D6] uppercase tracking-wider block mb-1">
+              <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider block mb-1">
                 Percakapan Otentik Minna no Nihongo
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope'] leading-relaxed">
@@ -459,7 +459,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {/* Roleplay Mute Selector */}
               {Array.from(new Set(lesson.percakapan.dialogs.map(d => d.speaker))).length > 1 && (
-                <div className="flex items-center gap-1.5 bg-[var(--bg-sidebar)] px-3 py-1.5 rounded-2xl border border-[#3978D6]/25">
+                <div className="flex items-center gap-1.5 bg-[var(--bg-sidebar)] px-3 py-1.5 rounded-2xl border border-[var(--primary)]/25">
                   <VolumeX className="w-3.5 h-3.5 text-[var(--soft-sky)]" />
                   <select
                     value={mutedSpeaker || ''}
@@ -485,9 +485,9 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                     .join('。 ');
                   if (fullText) speakJapanese(fullText);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[#3978D6]/40 text-[var(--text-primary)] text-xs font-bold hover:brightness-110 shadow-xs transition-all shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs font-bold hover:brightness-110 shadow-xs transition-all shrink-0 cursor-pointer"
               >
-                <Volume2 className="w-4 h-4 text-[#3978D6]" />
+                <Volume2 className="w-4 h-4 text-[var(--primary)]" />
                 <span>{mutedSpeaker ? 'Putar Mode Roleplay' : 'Putar Seluruh Dialog'}</span>
               </button>
             </div>
@@ -502,12 +502,12 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 key={idx}
                 className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-start gap-4 ${
                   isMuted
-                    ? 'bg-[#3978D6]/10 border-[#3978D6]/50 shadow-[0_0_20px_rgba(57,120,214,0.15)]'
-                    : 'bg-[var(--bg-sidebar)]/70 border-[#3978D6]/20 hover:border-[#3978D6]/45'
+                    ? 'bg-[var(--primary)]/10 border-[var(--primary)]/50 shadow-sm'
+                    : 'bg-[var(--bg-sidebar)]/70 border-[var(--primary)]/20 hover:border-[var(--primary)]/45'
                 }`}
               >
                 {/* Speaker Avatar Badge */}
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/35 text-[#3978D6] font-black text-sm flex items-center justify-center shrink-0 shadow-sm font-['Manrope']">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/35 text-[var(--primary)] font-black text-sm flex items-center justify-center shrink-0 shadow-sm font-['Manrope']">
                   {dialog.speaker.slice(0, 2)}
                 </div>
 
@@ -517,12 +517,12 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                       <FuriganaText text={dialog.speaker} />
                     </span>
                     {dialog.role && (
-                      <span className="text-xs font-medium text-[#3978D6]">
+                      <span className="text-xs font-medium text-[var(--primary)]">
                         ({dialog.role})
                       </span>
                     )}
                     {isMuted && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#3978D6]/25 text-[var(--text-primary)] text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-[var(--primary)]/25 text-[var(--text-primary)] text-[10px] font-bold">
                         Giliran Anda Bicara
                       </span>
                     )}
@@ -541,7 +541,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 <div className="flex sm:flex-col items-end gap-2 shrink-0">
                   <button
                     onClick={() => speakJapanese(dialog.japanese)}
-                    className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/20 transition-colors shrink-0 cursor-pointer"
+                    className="p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors shrink-0 cursor-pointer"
                     title="Dengarkan kalimat ini"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -554,7 +554,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           </div>
         </div>
       ) : (
-        <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-3xl border border-[#3978D6]/20">
+        <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/20">
           Percakapan untuk bab ini sedang disiapkan.
         </div>
       )}
@@ -576,7 +576,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari kata di Bab ini (Kanji, Romaji, Arti)..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:border-[#3978D6] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:border-[var(--primary)] transition-all"
           />
         </div>
 
@@ -626,12 +626,12 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--bg-surface)] border border-[#3978D6]/25">
+          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25">
           <button
             onClick={() => setViewMode('card')}
             className={`p-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               viewMode === 'card'
-                ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/40'
+                ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/40'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             title="Tampilan Kartu"
@@ -642,7 +642,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             onClick={() => setViewMode('table')}
             className={`p-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               viewMode === 'table'
-                ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/40'
+                ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/40'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             title="Tampilan Tabel"
@@ -653,7 +653,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             onClick={() => setViewMode('flashcard')}
             className={`p-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               viewMode === 'flashcard'
-                ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/40'
+                ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/40'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             title="Mode Flashcard"
@@ -670,8 +670,8 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           onClick={() => setSelectedCategory('Semua')}
           className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             selectedCategory === 'Semua'
-              ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-              : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+              : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/20'
           }`}
         >
           Semua ({chapterWords.length})
@@ -684,8 +684,8 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-                  : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[#3978D6]/20'
+                  ? 'bg-gradient-to-r from-[var(--bg-elevated)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+                  : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/20'
               }`}
             >
               <span>{cat}</span>
@@ -706,7 +706,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
               <div
                 key={word.id}
                 onClick={() => setSelectedKotobaModal(word)}
-                className={`rounded-3xl border p-5 flex flex-col justify-between cursor-pointer transition-all hover:scale-[1.01] shadow-[var(--card-shadow)] ${
+                className={`rounded-2xl border p-5 flex flex-col justify-between cursor-pointer transition-all hover:scale-[1.01] shadow-[var(--card-shadow)] ${
                   isLearned
                     ? 'border-[var(--success-border)] bg-[var(--success-bg)]'
                     : 'border-[var(--border)] bg-[var(--bg-card)] hover:border-[var(--primary)]'
@@ -715,7 +715,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 <div>
                   <div className="flex items-center justify-between text-xs text-[var(--text-muted)] mb-2">
                     <span className="font-mono font-bold">#{word.no}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[#3978D6] border border-[#3978D6]/25 font-bold text-[10px]">
+                    <span className="px-2 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[var(--primary)] border border-[var(--primary)]/25 font-bold text-[10px]">
                       {word.kategori}
                     </span>
                   </div>
@@ -724,7 +724,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                     <h3 className="text-3xl font-black text-[var(--text-primary)] japanese-text leading-relaxed">
                       <FuriganaText text={word.kanji} reading={word.kana} />
                     </h3>
-                    <p className="text-sm font-bold text-[#3978D6] mt-1">
+                    <p className="text-sm font-bold text-[var(--primary)] mt-1">
                       {word.kana} · <span className="font-mono text-xs">{word.romaji}</span>
                     </p>
                   </div>
@@ -734,14 +734,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#3978D6]/15 flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-[var(--primary)]/15 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         speakJapanese(word.kanji);
                       }}
-                      className="p-1.5 rounded-xl bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/20 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-xl bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors cursor-pointer"
                       title="Dengarkan audio"
                     >
                       <Volume2 className="w-4 h-4" />
@@ -807,10 +807,10 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
       )}
 
       {viewMode === 'table' && (
-        <div className="rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/25 overflow-hidden shadow-[0_4px_24px_rgba(8,21,47,0.5)]">
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 overflow-hidden shadow-[0_4px_24px_rgba(8,21,47,0.5)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--bg-sidebar)] text-[#3978D6] text-xs font-black uppercase tracking-wider border-b border-[#3978D6]/20">
+              <thead className="bg-[var(--bg-sidebar)] text-[var(--primary)] text-xs font-black uppercase tracking-wider border-b border-[var(--primary)]/20">
                 <tr>
                   <th className="p-4">No</th>
                   <th className="p-4">Kanji</th>
@@ -820,27 +820,27 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                   <th className="p-4 text-center">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#3978D6]/15">
+              <tbody className="divide-y divide-[var(--primary)]/15">
                 {filteredWords.map((word) => (
                   <tr
                     key={word.id}
                     onClick={() => setSelectedKotobaModal(word)}
                     className="hover:bg-white/5 cursor-pointer transition-colors"
                   >
-                    <td className="p-4 font-mono font-bold text-[#3978D6]">#{word.no}</td>
+                    <td className="p-4 font-mono font-bold text-[var(--primary)]">#{word.no}</td>
                     <td className="p-4 font-bold text-[var(--text-primary)] text-xl japanese-text leading-relaxed">
                       <FuriganaText text={word.kanji} reading={word.kana} />
                     </td>
-                    <td className="p-4 text-[#3978D6] text-sm font-semibold">{word.kana} <span className="font-mono text-xs text-[var(--text-secondary)]">({word.romaji})</span></td>
+                    <td className="p-4 text-[var(--primary)] text-sm font-semibold">{word.kana} <span className="font-mono text-xs text-[var(--text-secondary)]">({word.romaji})</span></td>
                     <td className="p-4 text-base font-medium text-[var(--text-primary)]">{word.arti}</td>
-                    <td className="p-4 text-xs font-semibold text-[#3978D6]">{word.kategori}</td>
+                    <td className="p-4 text-xs font-semibold text-[var(--primary)]">{word.kategori}</td>
                     <td className="p-4 text-center">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           speakJapanese(word.kanji);
                         }}
-                        className="p-1.5 rounded-lg bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[#3978D6] border border-[#3978D6]/20 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 cursor-pointer"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -857,7 +857,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
         <div className="max-w-xl mx-auto space-y-6">
           <div
             onClick={() => setIsFlipped(!isFlipped)}
-            className="min-h-[280px] rounded-3xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[#3978D6]/30 shadow-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:border-[#3978D6]"
+            className="min-h-[280px] rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/30 shadow-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all hover:border-[var(--primary)]"
           >
             {!isFlipped ? (
               <div className="space-y-4">
@@ -867,7 +867,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 <h2 className="text-5xl font-black text-[var(--text-primary)] japanese-text leading-relaxed">
                   <FuriganaText text={currentFlashcard.kanji} reading={currentFlashcard.kana} />
                 </h2>
-                <p className="text-xl font-bold text-[#3978D6]">
+                <p className="text-xl font-bold text-[var(--primary)]">
                   {currentFlashcard.kana}
                 </p>
                 <p className="text-sm font-semibold text-[var(--text-secondary)]">
@@ -882,7 +882,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 <h3 className="text-3xl font-extrabold text-[var(--text-primary)] leading-snug">
                   {currentFlashcard.arti}
                 </h3>
-                <span className="px-3.5 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-bold inline-block">
+                <span className="px-3.5 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-bold inline-block">
                   {currentFlashcard.kategori}
                 </span>
               </div>
@@ -893,7 +893,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           <div className="flex items-center justify-between">
             <button
               onClick={handlePrevFlashcard}
-              className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[#3978D6]/25 text-[var(--text-primary)] text-xs font-bold hover:bg-[var(--bg-elevated)] cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 text-[var(--text-primary)] text-xs font-bold hover:bg-[var(--bg-elevated)] cursor-pointer"
             >
               ← Sebelumnya
             </button>
@@ -902,7 +902,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             </span>
             <button
               onClick={handleNextFlashcard}
-              className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[#3978D6]/25 text-[var(--text-primary)] text-xs font-bold hover:bg-[var(--bg-elevated)] cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 text-[var(--text-primary)] text-xs font-bold hover:bg-[var(--bg-elevated)] cursor-pointer"
             >
               Selanjutnya →
             </button>
@@ -926,7 +926,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
             Daftar huruf Kanji yang dipelajari dan sering muncul pada kosakata Bab {bab}. Klik kartu untuk membuka panduan coretan & kanvas menulis.
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[#3978D6]/30 text-[#3978D6] text-xs font-bold font-mono">
+        <span className="px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-bold font-mono">
           {chapterKanji.length} Kanji
         </span>
       </div>
@@ -940,29 +940,29 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 sound.playClick();
                 if (onSelectKanji) onSelectKanji(kanji);
               }}
-              className="p-4 rounded-3xl bg-[var(--bg-surface)] border border-[#3978D6]/20 hover:border-[#3978D6] cursor-pointer transition-all hover:scale-[1.02] flex flex-col justify-between text-center group shadow-[0_4px_16px_rgba(8,21,47,0.4)]"
+              className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 hover:border-[var(--primary)] cursor-pointer transition-all hover:scale-[1.02] flex flex-col justify-between text-center group shadow-[var(--card-shadow)]"
             >
               <div>
                 <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] mb-1 font-mono">
                   <span>#{kanji.id}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] text-[#3978D6] border border-[#3978D6]/20">
+                  <span className="px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] text-[var(--primary)] border border-[var(--primary)]/20">
                     {kanji.strokeCount}画
                   </span>
                 </div>
                 <div className="py-2">
-                  <span className="kanji-font text-5xl font-black text-[var(--text-primary)] group-hover:text-[#3978D6] transition-colors inline-block select-none">
+                  <span className="kanji-font text-5xl font-black text-[var(--text-primary)] group-hover:text-[var(--primary)] transition-colors inline-block select-none">
                     {kanji.kanji}
                   </span>
                 </div>
                 <p className="text-xs font-black text-[var(--text-primary)] font-['Manrope']">
                   {kanji.reading}
                 </p>
-                <p className="text-[11px] font-bold text-[#3978D6] truncate mt-0.5">
+                <p className="text-[11px] font-bold text-[var(--primary)] truncate mt-0.5">
                   {kanji.meaning}
                 </p>
               </div>
 
-              <div className="mt-3 pt-2 border-t border-[#3978D6]/15 flex items-center justify-center gap-1 text-[10px] text-[#3978D6] font-bold">
+              <div className="mt-3 pt-2 border-t border-[var(--primary)]/15 flex items-center justify-center gap-1 text-[10px] text-[var(--primary)] font-bold">
                 <span>Lihat Detail</span>
                 <ExternalLink className="w-3 h-3" />
               </div>
@@ -970,7 +970,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           ))}
         </div>
       ) : (
-        <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-3xl border border-[#3978D6]/20">
+        <div className="p-8 text-center text-[var(--text-muted)] bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/20">
           Tidak ada kanji pengenalan baru khusus pada bab ini, atau seluruh kanji telah dipelajari pada bab pengantar sebelumnya.
         </div>
       )}
@@ -984,9 +984,9 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-sm font-bold border border-[#3978D6]/30 shadow-xs hover:border-[#3978D6]/60 transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-sm font-bold border border-[var(--primary)]/30 shadow-xs hover:border-[var(--primary)]/60 transition-all cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-[#3978D6]" />
+          <ArrowLeft className="w-4 h-4 text-[var(--primary)]" />
           <span>Daftar Bab</span>
         </button>
 
@@ -997,7 +997,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 sound.playClick();
                 onSelectChapter(bab - 1);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold border border-[#3978D6]/20 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold border border-[var(--primary)]/20 shadow-xs transition-colors cursor-pointer"
             >
               ← Bab {bab - 1}
             </button>
@@ -1021,7 +1021,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 sound.playClick();
                 onSelectChapter(bab + 1);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold border border-[#3978D6]/20 shadow-xs transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold border border-[var(--primary)]/20 shadow-xs transition-colors cursor-pointer"
             >
               <span>Bab {bab + 1} →</span>
             </button>
@@ -1030,15 +1030,15 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
       </div>
 
       {/* ── Chapter Hero Banner ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-[#3978D6]/25 shadow-[0_20px_60px_-15px_rgba(8,21,47,0.9),0_0_40px_rgba(57, 120, 214,0.15)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] p-6 sm:p-8 text-[var(--text-primary)]">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--primary)]/25 shadow-[var(--card-shadow)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] p-6 sm:p-8 text-[var(--text-primary)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-elevated)]/80 border border-[#3978D6]/35 text-[var(--text-primary)] text-xs font-black uppercase tracking-wider font-mono">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-elevated)]/80 border border-[var(--primary)]/35 text-[var(--text-primary)] text-xs font-black uppercase tracking-wider font-mono">
                 Minna no Nihongo {bab <= 25 ? 'Shokyu I' : 'Shokyu II'} · Bab {bab}
               </span>
               {lesson?.subTitle && (
-                <span className="text-xs font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 rounded-full border border-[#3978D6]/30">
+                <span className="text-xs font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-2.5 py-1 rounded-full border border-[var(--primary)]/30">
                   {lesson.subTitle}
                 </span>
               )}
@@ -1055,15 +1055,15 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
           {/* Quick Metrics */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-center min-w-[80px]">
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-center min-w-[80px]">
               <span className="text-[11px] font-bold text-[var(--text-muted)] block uppercase">Kosakata</span>
-              <span className="text-lg font-black text-[#2456A6] font-['Manrope']">{chapterWords.length}</span>
+              <span className="text-lg font-black text-[var(--primary-deep)] font-['Manrope']">{chapterWords.length}</span>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-center min-w-[80px]">
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-center min-w-[80px]">
               <span className="text-[11px] font-bold text-[var(--text-muted)] block uppercase">Kanji</span>
               <span className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">{chapterKanji.length}</span>
             </div>
-            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[#3978D6]/25 text-center min-w-[80px]">
+            <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-center min-w-[80px]">
               <span className="text-[11px] font-bold text-[var(--text-muted)] block uppercase">Hafal</span>
               <span className="text-lg font-black text-[#45C6A5] font-['Manrope']">{learnedCount}</span>
             </div>
@@ -1082,8 +1082,8 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'all'
-              ? 'bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
           <Layers className={`w-4 h-4 ${sectionTab === 'all' ? 'text-[var(--text-primary)]' : 'text-[var(--secondary-accent)]'}`} />
@@ -1098,11 +1098,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'bunpou'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <BookOpen className={`w-4 h-4 ${sectionTab === 'bunpou' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <BookOpen className={`w-4 h-4 ${sectionTab === 'bunpou' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>文法 Tata Bahasa ({lesson?.tataBahasa?.length || 0})</span>
         </button>
 
@@ -1114,11 +1114,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'bunkei'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <Braces className={`w-4 h-4 ${sectionTab === 'bunkei' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <Braces className={`w-4 h-4 ${sectionTab === 'bunkei' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>文型・例文 Pola & Contoh</span>
         </button>
 
@@ -1130,11 +1130,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'kaiwa'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <MessagesSquare className={`w-4 h-4 ${sectionTab === 'kaiwa' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <MessagesSquare className={`w-4 h-4 ${sectionTab === 'kaiwa' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>会話 Percakapan</span>
         </button>
 
@@ -1146,11 +1146,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'kotoba'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <Layers className={`w-4 h-4 ${sectionTab === 'kotoba' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <Layers className={`w-4 h-4 ${sectionTab === 'kotoba' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>言葉 Kosakata ({chapterWords.length})</span>
         </button>
 
@@ -1162,11 +1162,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'kanji'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <Sparkles className={`w-4 h-4 ${sectionTab === 'kanji' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <Sparkles className={`w-4 h-4 ${sectionTab === 'kanji' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>漢字 Kanji Bab Ini ({chapterKanji.length})</span>
         </button>
 
@@ -1179,11 +1179,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'video'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <Video className={`w-4 h-4 ${sectionTab === 'video' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <Video className={`w-4 h-4 ${sectionTab === 'video' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>Video Pembelajaran</span>
         </button>
 
@@ -1196,11 +1196,11 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             sectionTab === 'latihan'
-              ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/40 shadow-[0_0_20px_rgba(57,120,214,0.45)]'
-              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/20'
+              ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+              : 'bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
           }`}
         >
-          <Award className={`w-4 h-4 ${sectionTab === 'latihan' ? 'text-[var(--text-primary)]' : 'text-[#3978D6]'}`} />
+          <Award className={`w-4 h-4 ${sectionTab === 'latihan' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
           <span>練習 Latihan Bab (18 Mode)</span>
         </button>
       </div>
@@ -1213,14 +1213,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           
           {/* Section 1: Tata Bahasa (Bunpou) */}
           <section id="section-bunpou" className="space-y-4 scroll-mt-24">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/30">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/30">
               <div className="flex items-center gap-2.5">
-                <BookOpen className="w-6 h-6 text-[#3978D6]" />
+                <BookOpen className="w-6 h-6 text-[var(--primary)]" />
                 <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
                   文法 · Tata Bahasa Minna no Nihongo Bab {bab}
                 </h2>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[#3978D6]/30">
+              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[var(--primary)]/30">
                 {lesson?.tataBahasa?.length || 0} Poin Materi
               </span>
             </div>
@@ -1229,14 +1229,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
           {/* Section 2: Pola Kalimat & Contoh Kalimat (Bunkei & Reibun) */}
           <section id="section-bunkei" className="space-y-4 scroll-mt-24">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/30">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/30">
               <div className="flex items-center gap-2.5">
-                <Braces className="w-6 h-6 text-[#3978D6]" />
+                <Braces className="w-6 h-6 text-[var(--primary)]" />
                 <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
                   文型・例文 · Pola Kalimat & Contoh Kalimat Bab {bab}
                 </h2>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[#3978D6]/30">
+              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[var(--primary)]/30">
                 {lesson?.polaKalimat?.length || 0} Pola · {lesson?.contohKalimat?.length || 0} Contoh
               </span>
             </div>
@@ -1245,14 +1245,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
           {/* Section 3: Percakapan (Kaiwa) */}
           <section id="section-kaiwa" className="space-y-4 scroll-mt-24">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/30">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/30">
               <div className="flex items-center gap-2.5">
-                <MessagesSquare className="w-6 h-6 text-[#3978D6]" />
+                <MessagesSquare className="w-6 h-6 text-[var(--primary)]" />
                 <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
                   会話 · Percakapan Otentik Bab {bab}
                 </h2>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[#3978D6]/30">
+              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[var(--primary)]/30">
                 {lesson?.percakapan?.dialogs?.length || 0} Dialog
               </span>
             </div>
@@ -1261,14 +1261,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
           {/* Section 4: Kosakata (Kotoba) */}
           <section id="section-kotoba" className="space-y-4 scroll-mt-24">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/30">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/30">
               <div className="flex items-center gap-2.5">
-                <Layers className="w-6 h-6 text-[#3978D6]" />
+                <Layers className="w-6 h-6 text-[var(--primary)]" />
                 <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
                   言葉 · Kosakata Minna no Nihongo Bab {bab}
                 </h2>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[#3978D6]/30">
+              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[var(--primary)]/30">
                 {chapterWords.length} Kosakata
               </span>
             </div>
@@ -1277,14 +1277,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
 
           {/* Section 5: Kanji Bab Ini */}
           <section id="section-kanji" className="space-y-4 scroll-mt-24">
-            <div className="flex items-center justify-between pb-3 border-b border-[#3978D6]/30">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--primary)]/30">
               <div className="flex items-center gap-2.5">
-                <Sparkles className="w-6 h-6 text-[#3978D6]" />
+                <Sparkles className="w-6 h-6 text-[var(--primary)]" />
                 <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
                   漢字 · Kanji Terkait Bab {bab}
                 </h2>
               </div>
-              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[#3978D6]/30">
+              <span className="text-xs font-mono font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] px-3 py-1 rounded-full border border-[var(--primary)]/30">
                 {chapterKanji.length} Huruf Kanji
               </span>
             </div>
@@ -1297,8 +1297,8 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           </section>
 
           {/* Section 6: Latihan CTA Banner */}
-          <div className="p-8 rounded-3xl bg-gradient-to-r from-[#3978D6]/20 via-[var(--bg-elevated)] to-[#69C9DF]/20 border border-[#3978D6]/40 text-center space-y-4 shadow-[0_0_30px_rgba(57,120,214,0.25)]">
-            <Award className="w-12 h-12 text-[#2456A6] mx-auto animate-bounce" />
+          <div className="p-8 rounded-2xl bg-gradient-to-r from-[var(--primary)]/20 via-[var(--bg-elevated)] to-[#69C9DF]/20 border border-[var(--primary)]/40 text-center space-y-4 shadow-sm">
+            <Award className="w-12 h-12 text-[var(--primary-deep)] mx-auto animate-bounce" />
             <h3 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope']">
               Uji Penguasaan Bab {bab} Sekarang!
             </h3>
@@ -1311,7 +1311,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 setSectionTab('latihan');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="px-6 py-3 rounded-2xl neon-btn-primary text-white font-bold text-base shadow-[0_4px_20px_rgba(57,120,214,0.4)] transition-all active:scale-95 cursor-pointer"
+              className="px-6 py-3 rounded-2xl neon-btn-primary text-white font-bold text-base shadow-[var(--card-shadow)] transition-all active:scale-95 cursor-pointer"
             >
               Buka Latihan Bab {bab} (18 Mode) →
             </button>

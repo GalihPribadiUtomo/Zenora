@@ -110,14 +110,12 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
   return (
     <div className="space-y-8 text-left pb-16">
       {/* 1. Header & Learning Stats Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/35 p-6 sm:p-8 shadow-[0_15px_45px_rgba(8,21,47,0.95)]">
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 rounded-full bg-gradient-to-br from-[var(--bg-elevated)]/25 via-[#3978D6]/20 to-transparent blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-20 w-72 h-72 rounded-full bg-[#3978D6]/10 blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/35 p-6 sm:p-8 shadow-[0_15px_45px_rgba(8,21,47,0.95)]">
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-sidebar)]/90 border border-[#3978D6]/40 text-xs font-bold text-[var(--soft-sky)] shadow-[0_0_12px_rgba(57,120,214,0.25)]">
-              <Sparkles className="w-3.5 h-3.5 text-[#2456A6]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-sidebar)]/90 border border-[var(--primary)]/40 text-xs font-bold text-[var(--soft-sky)] shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary-deep)]" />
               <span>Japanese Writing System · Modul Lengkap</span>
             </div>
 
@@ -136,9 +134,9 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
           </div>
 
           {/* Quick Mastery Status Widget */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 bg-[var(--bg-sidebar)]/90 p-4 sm:p-5 rounded-2xl border border-[#3978D6]/35 shadow-md">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 bg-[var(--bg-sidebar)]/90 p-4 sm:p-5 rounded-2xl border border-[var(--primary)]/35 shadow-md">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2456A6] to-[#3978D6] border border-[#3978D6]/40 flex items-center justify-center text-white font-black text-lg shadow-[0_0_15px_rgba(57,120,214,0.4)] font-mono">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/40 flex items-center justify-center text-white font-black text-lg shadow-sm font-mono">
                 {progressPct}%
               </div>
               <div>
@@ -153,7 +151,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
               </div>
             </div>
 
-            <div className="h-px sm:h-12 w-full sm:w-px bg-[#3978D6]/25" />
+            <div className="h-px sm:h-12 w-full sm:w-px bg-[var(--primary)]/25" />
 
             <div className="flex items-center gap-2">
               <button
@@ -161,7 +159,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                   sound.playClick();
                   setIsPracticeModalOpen(true);
                 }}
-                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] hover:brightness-110 text-white border border-[#3978D6]/50 font-bold text-xs shadow-[0_0_15px_rgba(57,120,214,0.35)] transition-all active:scale-95"
+                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-white border border-[var(--primary)]/50 font-bold text-xs shadow-sm transition-all active:scale-95"
               >
                 <Pencil className="w-3.5 h-3.5 text-[var(--text-primary)]" />
                 <span>Mode Latihan</span>
@@ -171,10 +169,10 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
         </div>
 
         {/* Progress Bar Line */}
-        <div className="relative mt-6 pt-4 border-t border-[#3978D6]/20">
-          <div className="w-full bg-[var(--bg-sidebar)] border border-[#3978D6]/30 h-2.5 rounded-full overflow-hidden">
+        <div className="relative mt-6 pt-4 border-t border-[var(--primary)]/20">
+          <div className="w-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 h-2.5 rounded-full overflow-hidden">
             <div 
-              className="h-full bg-gradient-to-r from-[#3978D6] to-[#69C9DF] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(57,120,214,0.6)]"
+              className="h-full bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] rounded-full transition-all duration-500 shadow-sm"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -184,7 +182,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
       {/* 2. Top Navigation Tabs: Hiragana vs Katakana & View Switcher */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         {/* Main Kana Switcher Tabs */}
-        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/35 shadow-md">
+        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/35 shadow-md">
           <button
             onClick={() => {
               sound.playClick();
@@ -192,14 +190,14 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
             }}
             className={`flex items-center gap-2.5 px-6 py-2.5 rounded-xl text-sm font-black transition-all ${
               activeType === 'hiragana'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/50 shadow-md'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/50 shadow-md'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/70'
             }`}
           >
             <span className="text-base font-japanese">ひらがな</span>
             <span>Hiragana</span>
             <span className={`text-xs px-2 py-0.5 rounded-full font-mono ${
-              activeType === 'hiragana' ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[#3978D6]/40' : 'bg-white/10 text-[var(--text-secondary)]'
+              activeType === 'hiragana' ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/40' : 'bg-white/10 text-[var(--text-secondary)]'
             }`}>
               {HIRAGANA_DATA.length}
             </span>
@@ -212,14 +210,14 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
             }}
             className={`flex items-center gap-2.5 px-6 py-2.5 rounded-xl text-sm font-black transition-all ${
               activeType === 'katakana'
-                ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/50 shadow-md'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/50 shadow-md'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/70'
             }`}
           >
             <span className="text-base font-japanese">カタカナ</span>
             <span>Katakana</span>
             <span className={`text-xs px-2 py-0.5 rounded-full font-mono ${
-              activeType === 'katakana' ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[#3978D6]/40' : 'bg-white/10 text-[var(--text-secondary)]'
+              activeType === 'katakana' ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/40' : 'bg-white/10 text-[var(--text-secondary)]'
             }`}>
               {KATAKANA_DATA.length}
             </span>
@@ -227,12 +225,12 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
         </div>
 
         {/* View Switcher: Tabel Karakter vs Panduan Kaidah */}
-        <div className="inline-flex p-1.5 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/35 shadow-md">
+        <div className="inline-flex p-1.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/35 shadow-md">
           <button
             onClick={() => setActiveViewSection('table')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
               activeViewSection === 'table'
-                ? 'bg-gradient-to-r from-[#3978D6]/35 to-[#2456A6]/35 text-white shadow-sm font-black border border-[#3978D6]/60'
+                ? 'bg-gradient-to-r from-[var(--primary)]/35 to-[var(--primary-deep)]/35 text-white shadow-sm font-black border border-[var(--primary)]/60'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/50'
             }`}
           >
@@ -243,7 +241,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
             onClick={() => setActiveViewSection('guides')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
               activeViewSection === 'guides'
-                ? 'bg-gradient-to-r from-[#3978D6]/35 to-[#2456A6]/35 text-white shadow-sm font-black border border-[#3978D6]/60'
+                ? 'bg-gradient-to-r from-[var(--primary)]/35 to-[var(--primary-deep)]/35 text-white shadow-sm font-black border border-[var(--primary)]/60'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/50'
             }`}
           >
@@ -254,7 +252,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
             onClick={() => setActiveViewSection('drill')}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
               activeViewSection === 'drill'
-                ? 'bg-gradient-to-r from-[#3978D6]/35 to-[#2456A6]/35 text-white shadow-sm font-black border border-[#3978D6]/60'
+                ? 'bg-gradient-to-r from-[var(--primary)]/35 to-[var(--primary-deep)]/35 text-white shadow-sm font-black border border-[var(--primary)]/60'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/50'
             }`}
           >
@@ -291,13 +289,13 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                 }}
                 className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                   activeGroup === tab.id
-                    ? 'bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-white border border-[#3978D6]/50 shadow-sm'
-                    : 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/30'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/50 shadow-sm'
+                    : 'bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/30'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black ${
-                  activeGroup === tab.id ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[#3978D6]/40' : 'bg-white/10 text-[var(--text-secondary)]'
+                  activeGroup === tab.id ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/40' : 'bg-white/10 text-[var(--text-secondary)]'
                 }`}>
                   {tab.count}
                 </span>
@@ -306,7 +304,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
           </div>
 
           {/* Search & Status Controls */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[var(--bg-sidebar)] p-3.5 rounded-2xl border border-[#3978D6]/35 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[var(--bg-sidebar)] p-3.5 rounded-2xl border border-[var(--primary)]/35 shadow-sm">
             {/* Live Search Input */}
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
@@ -315,7 +313,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                 placeholder="Cari karakter, romaji (mis. 'ka', 'shi'), atau arti kata..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[#3978D6]/35 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[#3978D6]/50 focus:border-[#3978D6]"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/35 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/50 focus:border-[var(--primary)]"
               />
               {searchQuery && (
                 <button
@@ -330,7 +328,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
             {/* Mastery Status Filter */}
             <div className="flex items-center gap-1.5 self-end sm:self-auto">
               <span className="text-xs font-bold text-[var(--text-secondary)] flex items-center gap-1 mr-1">
-                <Filter className="w-3.5 h-3.5 text-[#2456A6]" />
+                <Filter className="w-3.5 h-3.5 text-[var(--primary-deep)]" />
                 <span>Filter:</span>
               </span>
               {(['semua', 'belum', 'hafal'] as const).map((status) => (
@@ -339,8 +337,8 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                   onClick={() => setFilterStatus(status)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
                     filterStatus === status
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[#3978D6]/40 shadow-xs'
-                      : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[#3978D6]/25'
+                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/40 shadow-xs'
+                      : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
                   }`}
                 >
                   {status === 'semua' ? 'Semua' : status === 'belum' ? 'Belum Dihafal' : 'Sudah Dikuasai'}
@@ -363,7 +361,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                   return (
                     <div 
                       key={row.key} 
-                      className="p-3.5 sm:p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-[#3978D6]/60 transition-colors"
+                      className="p-3.5 sm:p-4 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-3 hover:border-[var(--primary)]/60 transition-colors"
                     >
                       <div className="w-44 shrink-0">
                         <div className="text-xs font-black text-[var(--text-primary)]">{row.label}</div>
@@ -379,7 +377,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                             return (
                               <div 
                                 key={`empty-${colIdx}`} 
-                                className="h-20 sm:h-24 rounded-2xl bg-[var(--bg-sidebar)]/50 border border-dashed border-[#3978D6]/25 flex items-center justify-center text-xs text-[var(--text-muted)] font-mono"
+                                className="h-20 sm:h-24 rounded-2xl bg-[var(--bg-sidebar)]/50 border border-dashed border-[var(--primary)]/25 flex items-center justify-center text-xs text-[var(--text-muted)] font-mono"
                               >
                                 —
                               </div>
@@ -389,7 +387,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                           const item = currentDataset.find(k => k.romaji.toLowerCase() === romaji.toLowerCase() && k.group === 'gojuon');
                           if (!item) {
                             return (
-                              <div key={romaji} className="h-20 sm:h-24 rounded-2xl bg-[var(--bg-sidebar)]/50 border border-dashed border-[#3978D6]/25 flex items-center justify-center text-xs text-[var(--text-muted)] font-mono">
+                              <div key={romaji} className="h-20 sm:h-24 rounded-2xl bg-[var(--bg-sidebar)]/50 border border-dashed border-[var(--primary)]/25 flex items-center justify-center text-xs text-[var(--text-muted)] font-mono">
                                 {romaji}
                               </div>
                             );
@@ -424,9 +422,9 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
               </div>
 
               {filteredData.length === 0 ? (
-                <div className="py-16 text-center bg-[var(--bg-surface)] rounded-3xl border border-[#3978D6]/25 p-8 shadow-xs">
-                  <div className="w-16 h-16 rounded-2xl bg-[var(--bg-sidebar)] border border-[#3978D6]/25 flex items-center justify-center mx-auto text-[#3978D6] mb-3">
-                    <Search className="w-8 h-8 text-[#3978D6]" />
+                <div className="py-16 text-center bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/25 p-8 shadow-xs">
+                  <div className="w-16 h-16 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 flex items-center justify-center mx-auto text-[var(--primary)] mb-3">
+                    <Search className="w-8 h-8 text-[var(--primary)]" />
                   </div>
                   <h3 className="text-base font-black text-[var(--text-primary)] mb-1">Karakter Tidak Ditemukan</h3>
                   <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
@@ -438,7 +436,7 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
                       setFilterStatus('semua');
                       setActiveGroup('all');
                     }}
-                    className="mt-4 px-4 py-2 rounded-xl bg-gradient-to-r from-[#2456A6] to-[#3978D6] text-[var(--text-primary)] border border-[#3978D6]/40 text-xs font-bold shadow-xs hover:brightness-110 transition-colors"
+                    className="mt-4 px-4 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/40 text-xs font-bold shadow-xs hover:brightness-110 transition-colors"
                   >
                     Reset Filter
                   </button>
@@ -504,10 +502,10 @@ const KanaGridCard: React.FC<KanaGridCardProps> = ({
   return (
     <div
       onClick={onSelect}
-      className={`group relative rounded-2xl p-3 sm:p-4 text-center cursor-pointer transition-all duration-200 border flex flex-col justify-between shadow-[0_4px_16px_rgba(8,21,47,0.5)] ${
+      className={`group relative rounded-2xl p-3 sm:p-4 text-center cursor-pointer transition-all duration-200 border flex flex-col justify-between shadow-[var(--card-shadow)] ${
         isLearned
           ? 'bg-gradient-to-b from-[#0E3528] to-[var(--bg-surface)] border-emerald-500/40 hover:border-emerald-400/70 hover:shadow-lg'
-          : 'bg-[var(--bg-sidebar)] border-[#3978D6]/30 hover:border-[#3978D6]/70 hover:bg-[var(--bg-elevated)] hover:shadow-[0_6px_24px_rgba(57,120,214,0.25)] hover:-translate-y-0.5'
+          : 'bg-[var(--bg-sidebar)] border-[var(--primary)]/30 hover:border-[var(--primary)]/70 hover:bg-[var(--bg-elevated)] hover:shadow-[0_6px_24px_rgba(57,120,214,0.25)] hover:-translate-y-0.5'
       }`}
     >
       {/* Top action row */}
@@ -519,7 +517,7 @@ const KanaGridCard: React.FC<KanaGridCardProps> = ({
             e.stopPropagation();
             speakJapanese(item.char);
           }}
-          className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[#2456A6] hover:bg-[var(--bg-sidebar)] transition-colors"
+          className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--primary-deep)] hover:bg-[var(--bg-sidebar)] transition-colors"
           title={`Dengarkan pelafalan ${item.char}`}
           aria-label={`Pronounce ${item.char}`}
         >
@@ -565,7 +563,7 @@ const KanaGridCard: React.FC<KanaGridCardProps> = ({
 
       {/* Subtle indicator bar */}
       <div className={`mt-2 h-1 w-full rounded-full transition-colors ${
-        isLearned ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-transparent group-hover:bg-[#3978D6]/50'
+        isLearned ? 'bg-emerald-400 shadow-sm' : 'bg-transparent group-hover:bg-[var(--primary)]/50'
       }`} />
     </div>
   );

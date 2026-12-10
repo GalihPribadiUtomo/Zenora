@@ -59,12 +59,12 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
   const areaD = `${pathD} L ${chartWidth} ${chartHeight + 10} L 0 ${chartHeight + 10} Z`;
 
   return (
-    <div id="learning-stats-section" className="rounded-3xl p-5 bg-[var(--bg-surface)] border border-[var(--border)] shadow-[0_10px_30px_rgba(8,21,47,0.7)] text-left space-y-4">
+    <div id="learning-stats-section" className="rounded-2xl p-5 bg-[var(--bg-surface)] border border-[var(--border)] shadow-[var(--card-shadow)] text-left space-y-4">
       
       {/* Widget Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BarChart2 className="w-4 h-4 text-[#3978D6]" />
+          <BarChart2 className="w-4 h-4 text-[var(--primary)]" />
           <h4 className="font-black text-sm text-[var(--text-primary)] font-['Manrope']">
             Statistik Belajar
           </h4>
@@ -82,7 +82,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
         {/* Active Point Tooltip */}
         {activeDayIndex !== null && (
           <div 
-            className="absolute -top-3 transform -translate-x-1/2 px-2 py-0.5 rounded-md bg-[#2456A6] text-white text-[10px] font-bold shadow-[0_0_10px_rgba(36,86,166,0.6)] pointer-events-none transition-all duration-200"
+            className="absolute -top-3 transform -translate-x-1/2 px-2 py-0.5 rounded-md bg-[var(--primary-deep)] text-white text-[10px] font-bold shadow-sm pointer-events-none transition-all duration-200"
             style={{ left: `${(activeDayIndex / (days.length - 1)) * 100}%` }}
           >
             {defaultValues[activeDayIndex]} Skor
@@ -109,7 +109,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
               stroke="#3978D6"
               strokeWidth="2.5"
               strokeLinecap="round"
-              className="drop-shadow-[0_0_8px_rgba(57,120,214,0.8)]"
+              className="drop-shadow-sm"
             />
 
             {/* Data points */}
@@ -119,7 +119,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
                   cx={p.x}
                   cy={p.y}
                   r={activeDayIndex === idx ? 5 : 3}
-                  className={`${activeDayIndex === idx ? 'fill-white stroke-[#69C9DF] stroke-2' : 'fill-[#2456A6]'}`}
+                  className={`${activeDayIndex === idx ? 'fill-white stroke-[#69C9DF] stroke-2' : 'fill-[var(--primary-deep)]'}`}
                 />
               </g>
             ))}
