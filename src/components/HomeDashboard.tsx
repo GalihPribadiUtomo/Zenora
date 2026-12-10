@@ -159,24 +159,33 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <img
-              src="/assets/homepage/zenora-materials.jpg"
-              alt="Minna no Nihongo"
-              className="w-full sm:w-28 h-24 rounded-xl object-cover border border-[var(--border)] shrink-0"
-            />
-            <div className="flex-1 min-w-0 space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+            {/* Left Column: Thumbnail + Word Count */}
+            <div className="w-full sm:w-36 shrink-0 space-y-2">
+              <img
+                src="/assets/homepage/zenora-materials.jpg"
+                alt="Minna no Nihongo"
+                className="w-full h-24 rounded-xl object-cover border border-[var(--border)]"
+              />
+              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-[var(--text-secondary)] font-medium">
+                <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>{totalKotoba.toLocaleString('id-ID')} kata</span>
+              </div>
+            </div>
+
+            {/* Right Column: Title, Progress Bar + Lanjutkan CTA, SRS */}
+            <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
               <div>
                 <div className="text-sm font-bold text-[var(--text-primary)] truncate">
                   Minna no Nihongo
                 </div>
-                <div className="text-xs text-[var(--text-secondary)]">
+                <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                   Bab 1 – Pelajaran Dasar
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5">
-                <div className="flex-1 h-1.5 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
+                <div className="flex-1 h-2 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
                     style={{ width: `${kotobaPct}%` }}
@@ -191,44 +200,42 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     sound.playClick();
                     onSelectChapter(1);
                   }}
-                  className="px-4 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
                 >
                   <span>Lanjutkan</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
-            </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--divider)] text-xs text-[var(--text-secondary)]">
-            <span className="inline-flex items-center gap-1.5">
-              <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>{totalKotoba.toLocaleString('id-ID')} kata</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setSrsOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-              title="Ulas Kartu SRS Jatuh Tempo"
-            >
-              <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-              <span>SRS ({dueSrsCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setMistakesOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-              title="Buka Catatan Kesalahan"
-            >
-              <BookX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-              <span>Catatan Salah ({savedMistakesCount})</span>
-            </button>
+              <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setSrsOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer font-medium"
+                  title="Ulas Kartu SRS Jatuh Tempo"
+                >
+                  <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                  <span>SRS ({dueSrsCount})</span>
+                </button>
+                {savedMistakesCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setMistakesOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer font-medium"
+                    title="Buka Catatan Kesalahan"
+                  >
+                    <BookX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                    <span>Salah ({savedMistakesCount})</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
