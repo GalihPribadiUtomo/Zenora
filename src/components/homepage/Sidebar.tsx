@@ -88,8 +88,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className="flex items-center gap-3 px-2 py-2 cursor-pointer group"
         >
-          <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2456A6] via-[#3978D6] to-[#69C9DF] p-0.5 shadow-[0_0_20px_rgba(36,86,166,0.35)] group-hover:scale-105 transition-transform flex items-center justify-center">
-            <span className="text-[var(--text-primary)] font-black text-xl">
+          <div className="relative w-10 h-10 rounded-xl bg-[var(--primary)] shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center">
+            <span className="text-white font-black text-xl font-['Manrope']">
               Z
             </span>
           </div>
@@ -99,12 +99,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="text-xl font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
                 ZENORA
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--border)]">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--border)]">
                 日本語
               </span>
             </div>
-            <span className="text-[10px] text-[var(--text-muted)] font-medium tracking-tight">
-              {darkMode ? 'Midnight Ocean Edition' : 'Luxury Arctic Blue'}
+            <span className="text-[11px] text-[var(--text-muted)] font-medium tracking-tight">
+              Japanese Learning
             </span>
           </div>
         </div>

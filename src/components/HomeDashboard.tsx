@@ -61,6 +61,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   const dueSrsCount = stats ? getDueSrsItems(stats).length : 0;
   const savedMistakesCount = getSavedMistakes().length;
+  const gamification = stats ? computeGamificationSummary(stats) : null;
 
   const handleScrollToStats = () => {
     const el = document.getElementById('learning-stats-section');
@@ -83,6 +84,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         totalKotoba={totalKotoba}
         totalKanji={totalKanji}
         streakDays={streakDays}
+        totalXp={gamification?.totalXp ?? 0}
+        level={gamification?.level ?? 1}
         darkMode={darkMode}
       />
 
@@ -210,9 +213,54 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       </section>
 
+      {/* Ringkasan Belajar Minggu Ini (4 Stat Cards — Data Riil) */}
+      {stats && gamification && (() => {
+        const quizzes = stats.quizHistory || [];
+        const avgAcc = quizzes.length > 0
+          ? Math.round(quizzes.reduce((s, q) => s + (q.total ? (q.score / q.total) * 100 : 0), 0) / quizzes.length)
+          : 0;
+        const completedCount = learnedKotobaIds.length + learnedKanjiIds.length + (stats.learnedKanaChars?.length || 0);
+        const cards = [
+          { label: 'Materi Selesai', value: `${completedCount}`, sub: 'Kana, Kotoba & Kanji' },
+          { label: 'Akurasi Latihan', value: `${avgAcc}%`, sub: `${quizzes.length} sesi kuis` },
+          { label: 'Aktivitas Minggu Ini', value: `${gamification.weeklyActivityTotal}`, sub: `Target ${gamification.weeklyTarget} poin` },
+          { label: 'Level & Peringkat', value: `Lv.${gamification.level}`, sub: gamification.rankTitle },
+        ];
+        return (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm sm:text-base font-black text-[var(--text-primary)] font-['Manrope']">
+                Ringkasan Belajar Minggu Ini
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('analitik')}
+                className="text-xs font-bold text-[var(--primary)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Lihat Analitik</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {cards.map((c) => (
+                <div
+                  key={c.label}
+                  className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-1"
+                >
+                  <div className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
+                    {c.value}
+                  </div>
+                  <div className="text-xs font-bold text-[var(--text-primary)]">{c.label}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">{c.sub}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+
       {/* Modals for SRS & Mistake Notebook */}
-      {stats && (() => {
-        const gamification = computeGamificationSummary(stats);
+      {stats && gamification && (() => {
         return (
           <section className="p-5 sm:p-6 rounded-3xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

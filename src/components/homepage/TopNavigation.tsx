@@ -106,16 +106,16 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               sound.playClick();
               onOpenSearch();
             }}
-            className="group cursor-pointer flex items-center justify-between px-2.5 sm:px-4 py-2 rounded-xl sm:rounded-2xl bg-[var(--bg-base)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--primary)]/50 transition-all duration-200"
+            className="group cursor-pointer flex items-center justify-between px-3.5 sm:px-4 py-2 rounded-full bg-[var(--bg-base)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] hover:border-[var(--primary)]/60 transition-all duration-200"
           >
             <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] min-w-0">
               <Search className="w-4 h-4 text-[var(--primary)] shrink-0 group-hover:scale-105 transition-transform" />
-              <span className="hidden sm:inline truncate">Cari materi, kosakata, atau latihan...</span>
+              <span className="hidden sm:inline truncate">Cari materi, kosakata, atau kanji...</span>
               <span className="sm:hidden truncate">Cari...</span>
             </div>
 
             <div className="flex items-center gap-1.5">
-              <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg bg-[var(--bg-card)] text-[var(--text-secondary)] text-[11px] font-mono border border-[var(--border)]">
+              <kbd className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-card)] text-[var(--text-secondary)] text-[11px] font-mono border border-[var(--border)]">
                 Ctrl + K
               </kbd>
             </div>

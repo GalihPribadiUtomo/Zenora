@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { 
   Play, 
   BarChart2, 
-  Flame, 
   Sparkles, 
   ArrowRight,
   TrendingUp
@@ -17,6 +16,8 @@ interface HeroSectionProps {
   totalKotoba: number;
   totalKanji: number;
   streakDays: number;
+  totalXp?: number;
+  level?: number;
   darkMode?: boolean;
 }
 
@@ -28,6 +29,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   totalKotoba,
   totalKanji,
   streakDays,
+  totalXp = 0,
+  level = 1,
   darkMode = true
 }) => {
   // Calculate real learning progress & actual percentage
@@ -35,9 +38,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const totalItems = (totalKotoba || 2910) + (totalKanji || 424);
   const calculatedPct = totalItems > 0 ? Math.round((totalLearned / totalItems) * 100) : 0;
 
-  // Real percentage (fallback to 72% only when brand-new account has 0)
-  const displayPct = calculatedPct > 0 ? calculatedPct : 72;
-  const displayStreak = (streakDays && streakDays > 0) ? streakDays : 1;
+  // Always show real calculated percentage (never fabricate progress)
+  const displayPct = calculatedPct;
+  const displayStreak = (streakDays && streakDays > 0) ? streakDays : 0;
 
   // Smooth loading animation for circular progress (respects prefers-reduced-motion)
   const [animatedPct, setAnimatedPct] = useState(() => {
@@ -380,82 +383,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   WebkitBackdropFilter: 'blur(6px)'
                 }}
               >
-                {/* Left Side: Fire Icon + Days + Label */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <div 
-                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center border shrink-0 ${
-                      darkMode
-                        ? 'border-[#E9BD72]/60 shadow-[0_0_16px_rgba(233,189,114,0.4)]'
-                        : 'border-[#E9BD72]/70 shadow-[0_4px_12px_rgba(233,189,114,0.22)]'
-                    }`}
-                    style={{
-                      background: darkMode
-                        ? 'radial-gradient(circle, rgba(233, 189, 114, 0.28) 0%, rgba(16, 36, 71, 0.45) 100%)'
-                        : 'radial-gradient(circle, rgba(233, 189, 114, 0.26) 0%, rgba(255, 255, 255, 0.9) 100%)'
-                    }}
-                  >
-                    <Flame className="w-5 h-5 fill-[#E9BD72] text-[#E9BD72]" />
+                {/* 3 Mini Metric Columns: Streak, Total XP, Level */}
+                <div className="grid grid-cols-3 gap-2 w-full text-center">
+                  <div className="px-2 py-1.5 rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border)]">
+                    <div className="text-sm sm:text-base font-black text-[var(--text-primary)] font-['Manrope']">
+                      {displayStreak}
+                    </div>
+                    <div className="text-[10px] font-bold text-[var(--text-muted)]">Hari Streak</div>
                   </div>
-
-                  <div>
-                    <span className={`block text-base sm:text-lg font-black font-['Manrope'] leading-tight whitespace-nowrap ${
-                      darkMode ? 'text-[#F2F6FC]' : 'text-[#172B46]'
-                    }`}>
-                      {displayStreak} Hari
-                    </span>
-                    <span className={`text-[9px] sm:text-[10px] font-bold tracking-wider uppercase whitespace-nowrap ${
-                      darkMode ? 'text-[#DCEBFA]/80' : 'text-[#526982]'
-                    }`}>
-                      STREAK BELAJAR
-                    </span>
+                  <div className="px-2 py-1.5 rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border)]">
+                    <div className="text-sm sm:text-base font-black text-[var(--text-primary)] font-['Manrope']">
+                      {totalXp.toLocaleString('id-ID')}
+                    </div>
+                    <div className="text-[10px] font-bold text-[var(--text-muted)]">Total XP</div>
                   </div>
-                </div>
-
-                {/* Vertical Subtle Divider */}
-                <div
-                  className={`h-9 w-[1px] bg-gradient-to-b from-transparent to-transparent mx-2 shrink-0 ${
-                    darkMode ? 'via-[#83B7EE]/35' : 'via-[#D8E5F3]'
-                  }`}
-                />
-
-                {/* Right Side: Minimalist Wave Sparkline */}
-                <div className="w-24 sm:w-28 h-9 flex items-center pr-1">
-                  <svg viewBox="0 0 110 32" className="w-full h-full overflow-visible">
-                    <defs>
-                      <linearGradient id="sparklineWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor={darkMode ? '#2456A6' : '#83B7EE'} />
-                        <stop offset="60%" stopColor={darkMode ? '#3978D6' : '#4389D4'} />
-                        <stop offset="100%" stopColor={darkMode ? '#69C9DF' : '#2866B5'} />
-                      </linearGradient>
-                      <linearGradient id="sparklineAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor={darkMode ? '#69C9DF' : '#4389D4'} stopOpacity="0.28" />
-                        <stop offset="100%" stopColor={darkMode ? '#08152F' : '#F1F6FC'} stopOpacity="0" />
-                      </linearGradient>
-                      <filter id="sparklineGlow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow
-                          dx="0"
-                          dy="0"
-                          stdDeviation={darkMode ? '2.5' : '1.5'}
-                          floodColor={darkMode ? '#69C9DF' : '#2866B5'}
-                          floodOpacity={darkMode ? '0.85' : '0.35'}
-                        />
-                      </filter>
-                    </defs>
-                    <path
-                      d="M2 24 C 20 25, 30 18, 48 18 C 65 18, 75 25, 92 18 C 98 15, 104 10, 108 8 L 108 30 L 2 30 Z"
-                      fill="url(#sparklineAreaGrad)"
-                    />
-                    <path
-                      d="M2 24 C 20 25, 30 18, 48 18 C 65 18, 75 25, 92 18 C 98 15, 104 10, 108 8"
-                      fill="none"
-                      stroke="url(#sparklineWaveGrad)"
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                      filter="url(#sparklineGlow)"
-                    />
-                    <circle cx="108" cy="8" r="3.5" fill={darkMode ? '#DCEBFA' : '#2866B5'} filter="url(#sparklineGlow)" />
-                    <circle cx="108" cy="8" r="6" fill={darkMode ? '#69C9DF' : '#4389D4'} opacity="0.35" className="animate-ping" />
-                  </svg>
+                  <div className="px-2 py-1.5 rounded-xl bg-[var(--bg-base)]/60 border border-[var(--border)]">
+                    <div className="text-sm sm:text-base font-black text-[var(--primary)] font-['Manrope']">
+                      Lv.{level}
+                    </div>
+                    <div className="text-[10px] font-bold text-[var(--text-muted)]">Level</div>
+                  </div>
                 </div>
               </div>
 

@@ -38,9 +38,9 @@ test('adminAuth.ts enforces backend-only RBAC with no hardcoded secrets', () => 
   assert.doesNotMatch(src, /ADMIN_PASSCODE|ADMIN_SECRET|zenora2025|admin123/i);
 });
 
-test('index.css defines Midnight Ocean Dark and Luxury Arctic Blue Light tokens', () => {
+test('index.css defines Midnight Sapphire Dark and Arctic Sapphire Light tokens', () => {
   const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
-  for (const token of ['#07111F', '#0B1B30', '#10243D', '#F4F8FF', '#F3F7FC', '#E3ECF8', '#172A43', '#205FB8']) {
+  for (const token of ['#080F20', '#101B32', '#162541', '#4D91FF', '#F1F5FF', '#F4F7FF', '#EDF2FF', '#155EEF', '#101F4B', '#DCE5F8']) {
     assert.ok(css.includes(token), `Missing expected theme token ${token}`);
   }
 });

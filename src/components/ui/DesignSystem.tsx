@@ -19,9 +19,37 @@ export const ZCard: React.FC<ZCardProps> = ({
       : 'bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)]';
 
   return (
-    <div className={`rounded-3xl ${base} ${className}`} {...rest}>
+    <div className={`rounded-2xl ${base} ${className}`} {...rest}>
       {children}
     </div>
+  );
+};
+
+interface ZButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md';
+}
+
+export const ZButton: React.FC<ZButtonProps> = ({
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  children,
+  ...rest
+}) => {
+  const sizes = size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-xs sm:text-sm';
+  const variants: Record<NonNullable<ZButtonProps['variant']>, string> = {
+    primary: 'bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-sm',
+    secondary: 'bg-[var(--bg-surface)] hover:bg-[var(--surface-secondary)] text-[var(--text-primary)] border border-[var(--border)]',
+    ghost: 'bg-transparent hover:bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+  };
+  return (
+    <button
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-colors cursor-pointer disabled:opacity-50 ${sizes} ${variants[variant]} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
   );
 };
 

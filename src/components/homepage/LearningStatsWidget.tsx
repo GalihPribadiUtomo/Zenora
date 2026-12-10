@@ -23,8 +23,20 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
   // 7 days labels
   const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   
-  // Weekly data points (if quizHistory exists, calculate, else realistic active distribution)
-  const defaultValues = [35, 50, 42, 68, 85, 74, 90];
+  // Compute real quiz accuracy distribution or 0-baseline when no quizzes taken yet
+  const recentQuizzes = (quizHistory || []).slice(-7);
+  const defaultValues = days.map((_, idx) => {
+    const q = recentQuizzes[idx];
+    if (!q || !q.total) return 0;
+    return Math.round((q.score / q.total) * 100);
+  });
+  const avgAccuracy =
+    recentQuizzes.length > 0
+      ? Math.round(
+          recentQuizzes.reduce((sum, q) => sum + (q.total ? (q.score / q.total) * 100 : 0), 0) /
+            recentQuizzes.length
+        )
+      : 0;
   const chartHeight = 70;
   const chartWidth = 260;
 
@@ -58,9 +70,9 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
           </h4>
         </div>
 
-        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#45C6A5]/15 text-[#45C6A5] border border-[#45C6A5]/30 flex items-center gap-1">
+        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[var(--success-bg)] text-[var(--success)] border border-[var(--success-border)] flex items-center gap-1">
           <TrendingUp className="w-3 h-3" />
-          +24%
+          {avgAccuracy}% Akurasi
         </span>
       </div>
 
