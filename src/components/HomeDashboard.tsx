@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { Brain, Target, BookX, ArrowRight, CheckCircle2, Cloud, X } from 'lucide-react';
+import { Brain, BookX, ArrowRight, Cloud, X } from 'lucide-react';
 import { HeroSection } from './homepage/HeroSection';
-import { QuickAccess } from './homepage/QuickAccess';
 import { RecommendationsSection } from './homepage/RecommendationsSection';
 import { LearningStatsWidget } from './homepage/LearningStatsWidget';
-import { MotivationalChibiCard } from './homepage/MotivationalChibiCard';
 import { MidnightFooter } from './homepage/MidnightFooter';
 import { SrsReviewModal } from './SrsReviewModal';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
@@ -53,11 +51,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   const totalKanji = KANJI_DATA.length; // 424
   const totalKotoba = KOTOBA_DATA.length; // 2910
-
-  const today = new Date().toISOString().split('T')[0];
-  const todayCount = stats?.dailyActivityMap?.[today] || 0;
-  const dailyGoal = stats?.dailyGoalTarget || 15;
-  const dailyPct = Math.min(100, Math.round((todayCount / dailyGoal) * 100));
 
   const dueSrsCount = stats ? getDueSrsItems(stats).length : 0;
   const savedMistakesCount = getSavedMistakes().length;
@@ -165,17 +158,43 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onSelectChapter(1);
-            }}
-            className="w-full py-2.5 px-4 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <span>Lanjutkan Bab 1</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onSelectChapter(1);
+              }}
+              className="flex-1 py-2.5 px-4 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <span>Lanjutkan Bab 1</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setSrsOpen(true);
+              }}
+              className="py-2.5 px-3 rounded-xl bg-[var(--surface-secondary)] hover:bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Ulas Kartu SRS Jatuh Tempo"
+            >
+              <Brain className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <span>SRS ({dueSrsCount})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setMistakesOpen(true);
+              }}
+              className="py-2.5 px-3 rounded-xl bg-[var(--surface-secondary)] hover:bg-[var(--accent-violet-soft)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Buka Catatan Kesalahan"
+            >
+              <BookX className="w-3.5 h-3.5 text-[var(--accent-violet)]" />
+              <span>{savedMistakesCount}</span>
+            </button>
+          </div>
         </div>
 
         {/* Right 7 cols: Aktivitas Terbaru (Data Riil) */}
@@ -221,186 +240,6 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       </section>
 
-      {/* SECTION 2.2: QUICK ACCESS (Build Your Skills) */}
-      <QuickAccess
-        onNavigate={onNavigate}
-        onScrollToStats={handleScrollToStats}
-      />
-
-      {/* SECTION 2.5: SMART STUDY HUB (DAILY GOAL, SRS REVIEW, MISTAKE NOTEBOOK) */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* 1. Target Harian */}
-        <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-lg flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                <Target className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-xs font-black text-[var(--text-primary)]">Target Belajar Harian</div>
-                <div className="text-[11px] text-[var(--text-secondary)]">{todayCount} / {dailyGoal} aktivitas hari ini</div>
-              </div>
-            </div>
-            {dailyPct >= 100 && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--success-bg)] border border-[var(--success-border)] text-[var(--success)] text-[10px] font-bold">
-                <CheckCircle2 className="w-3 h-3" /> Tercapai
-              </span>
-            )}
-          </div>
-          <div className="w-full h-2.5 rounded-full bg-[var(--bg-sidebar)] border border-[var(--border)] overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-[#45C6A5] to-[var(--primary)] rounded-full transition-all duration-500"
-              style={{ width: `${dailyPct}%` }}
-            />
-          </div>
-        </div>
-
-        {/* 2. Waktunya Review SRS */}
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--border)] shadow-lg flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[var(--soft-sky)]">
-              <Brain className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-[var(--text-primary)]">Review Spasi (SRS)</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">
-                <strong className="text-[var(--soft-sky)]">{dueSrsCount} kartu</strong> siap diulas
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              sound.playClick();
-              setSrsOpen(true);
-            }}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
-          >
-            <span>Mulai</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* 3. Buku Catatan Kesalahan */}
-        <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-[var(--accent-violet-soft)] border border-[var(--border)] text-[var(--accent-violet)]">
-              <BookX className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-[var(--text-primary)]">Catatan Kesalahan</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">
-                <strong className="text-[var(--accent-violet)]">{savedMistakesCount} soal</strong> perlu diulang
-              </div>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              sound.playClick();
-              setMistakesOpen(true);
-            }}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--accent-violet-soft)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold transition-all cursor-pointer"
-          >
-            <span>Buka</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </section>
-
-      {/* Ringkasan Belajar Minggu Ini (4 Stat Cards — Data Riil) */}
-      {stats && gamification && (() => {
-        const quizzes = stats.quizHistory || [];
-        const avgAcc = quizzes.length > 0
-          ? Math.round(quizzes.reduce((s, q) => s + (q.total ? (q.score / q.total) * 100 : 0), 0) / quizzes.length)
-          : 0;
-        const completedCount = learnedKotobaIds.length + learnedKanjiIds.length + (stats.learnedKanaChars?.length || 0);
-        const cards = [
-          { label: 'Materi Selesai', value: `${completedCount}`, sub: 'Kana, Kotoba & Kanji' },
-          { label: 'Akurasi Latihan', value: `${avgAcc}%`, sub: `${quizzes.length} sesi kuis` },
-          { label: 'Aktivitas Minggu Ini', value: `${gamification.weeklyActivityTotal}`, sub: `Target ${gamification.weeklyTarget} poin` },
-          { label: 'Level & Peringkat', value: `Lv.${gamification.level}`, sub: gamification.rankTitle },
-        ];
-        return (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm sm:text-base font-black text-[var(--text-primary)] font-['Manrope']">
-                Ringkasan Belajar Minggu Ini
-              </h2>
-              <button
-                type="button"
-                onClick={() => onNavigate('analitik')}
-                className="text-xs font-bold text-[var(--primary)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <span>Lihat Analitik</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {cards.map((c) => (
-                <div
-                  key={c.label}
-                  className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-1"
-                >
-                  <div className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
-                    {c.value}
-                  </div>
-                  <div className="text-xs font-bold text-[var(--text-primary)]">{c.label}</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">{c.sub}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-        );
-      })()}
-
-      {/* Modals for SRS & Mistake Notebook */}
-      {stats && gamification && (() => {
-        return (
-          <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
-                  Level {gamification.level} · {gamification.rankTitle}
-                </div>
-                <div className="text-base font-black text-[var(--text-primary)]">
-                  {gamification.totalXp} XP <span className="text-xs font-semibold text-[var(--text-secondary)]">({gamification.xpIntoLevel}/{gamification.xpForNextLevel} XP ke level berikutnya)</span>
-                </div>
-              </div>
-              <div className="text-xs font-bold text-[var(--text-secondary)]">
-                Aktivitas Mingguan: <strong className="text-[var(--primary)]">{gamification.weeklyActivityTotal}</strong> / {gamification.weeklyTarget} poin
-              </div>
-            </div>
-
-            <div className="h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[var(--primary-deep)] to-[#4B91F1] transition-all duration-500"
-                style={{ width: `${gamification.levelProgressPct}%` }}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {gamification.dailyMissions.map((m) => (
-                <div
-                  key={m.id}
-                  className={`p-3.5 rounded-2xl border text-xs flex items-start gap-2.5 ${
-                    m.completed
-                      ? 'bg-emerald-500/10 border-emerald-500/35 text-[var(--text-primary)]'
-                      : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${m.completed ? 'text-emerald-500' : 'text-[var(--text-muted)]'}`} />
-                  <div className="space-y-0.5">
-                    <div className="font-bold text-[var(--text-primary)]">{m.title}</div>
-                    <div className="text-[11px]">
-                      Progres: {m.current}/{m.target} · <strong className="text-[var(--primary)]">+{m.xpReward} XP</strong>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        );
-      })()}
-
       {/* Modals for SRS & Mistake Notebook */}
       {stats && (
         <SrsReviewModal
@@ -416,11 +255,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         onPracticeComplete={(cnt) => onRecordActivity && onRecordActivity(cnt)}
       />
 
-      {/* SECTION 3: RECOMMENDATIONS GRID & STATS / CHIBI SIDEBAR */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        
-        {/* Left 4 Recommendation Cards */}
-        <div className="xl:col-span-8 2xl:col-span-9">
+      {/* SECTION 3: RECOMMENDATIONS & LEARNING STATS */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-8">
           <RecommendationsSection
             onNavigate={onNavigate}
             totalKanji={totalKanji}
@@ -428,21 +265,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           />
         </div>
 
-        {/* Right Column: Statistics Widget & Motivational Anime Chibi Card */}
-        <div className="xl:col-span-4 2xl:col-span-3 space-y-6">
-          
-          {/* Learning Stats Wave Chart */}
+        <div className="xl:col-span-4">
           <LearningStatsWidget
             quizHistory={stats?.quizHistory || []}
             learnedKotobaCount={learnedKotobaIds.length}
             learnedKanjiCount={learnedKanjiIds.length}
           />
-
-          {/* Motivational Anime Chibi Card */}
-          <MotivationalChibiCard />
-
         </div>
-
       </section>
 
       {/* SECTION 4: MINIMALIST FOOTER */}
