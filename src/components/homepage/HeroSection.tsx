@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Play, 
   BarChart2, 
-  Sparkles, 
   ArrowRight
 } from 'lucide-react';
 import { sound } from '../../utils/audio';
@@ -105,51 +103,31 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="relative z-10 p-6 sm:p-8 min-h-[260px] flex flex-col justify-center">
           <div className="space-y-4 text-left max-w-xl">
             
-            {/* Time-based Greeting Badge */}
-            <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold tracking-wide transition-colors ${
-                darkMode
-                  ? 'bg-[var(--bg-surface)]/90 border-[var(--border)] text-[var(--text-primary)]'
-                  : 'bg-white/90 border-[var(--border)] text-[var(--text-primary)] shadow-xs'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
-              <span>
+            {/* Time-based Greeting Headline */}
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-black font-['Manrope'] tracking-tight leading-[1.2] text-[var(--text-primary)]">
                 {(() => {
                   const h = new Date().getHours();
-                  if (h < 11) return 'Selamat pagi! Siap belajar hari ini?';
-                  if (h < 15) return 'Selamat siang! Tetap semangat belajar.';
-                  if (h < 19) return 'Selamat sore! Waktunya mengulas materi.';
-                  return 'Selamat malam! Konsisten setiap hari.';
+                  if (h < 11) return 'Selamat pagi!';
+                  if (h < 15) return 'Selamat siang!';
+                  if (h < 19) return 'Selamat sore!';
+                  return 'Selamat malam!';
                 })()}
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <div className="space-y-1">
-              <h1 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-black font-['Manrope'] tracking-tight leading-[1.2] text-[var(--text-primary)]">
-                Kuasai Bahasa Jepang
               </h1>
-              <h2 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-black font-['Manrope'] tracking-tight leading-[1.2] text-[var(--primary)]">
-                Lebih Mudah & Terstruktur
-              </h2>
+              <p className="text-sm sm:text-base leading-relaxed max-w-md font-normal text-[var(--text-secondary)]">
+                Terus semangat belajar bahasa Jepang untuk mencapai tujuanmu!
+              </p>
             </div>
 
-            {/* Description Paragraph */}
-            <p className="text-sm sm:text-base leading-relaxed max-w-xl font-normal text-[var(--text-secondary)]">
-              Terus semangat belajar bahasa Jepang dengan materi Minna no Nihongo Bab 1–50, 424 Kanji, Furigana global, dan latihan terarah.
-            </p>
-
-            {/* Action Buttons */}
+            {/* Action Pill Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 onClick={() => {
                   sound.playClick();
                   onStartLearning();
                 }}
-                className="px-6 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm active:scale-95 cursor-pointer transition-all"
+                className="px-5 py-2.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm active:scale-95 cursor-pointer transition-all"
               >
-                <Play className="w-4 h-4 fill-white text-white" />
                 <span>Lanjut Belajar</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -159,10 +137,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   sound.playClick();
                   onViewProgress();
                 }}
-                className="px-5 py-3 rounded-xl font-bold text-sm sm:text-base border bg-[var(--bg-surface)]/95 hover:bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
+                className="px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm border bg-[var(--bg-surface)]/95 hover:bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
               >
                 <BarChart2 className="w-4 h-4 text-[var(--primary)]" />
-                <span>Lihat Progress</span>
+                <span>Lihat Rencana</span>
               </button>
             </div>
 
@@ -198,10 +176,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
                   <div className="min-w-0">
                     <h3 className="text-sm sm:text-base font-black font-['Manrope'] tracking-tight text-[var(--text-primary)]">
-                      Progress Belajar
+                      Tujuan Harian
                     </h3>
                     <p className="text-[11px] text-[var(--text-muted)]">
-                      Ringkasan capaian akun
+                      Target belajar hari ini
                     </p>
                   </div>
                 </div>
@@ -214,7 +192,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   }}
                   className="text-xs font-bold text-[var(--primary)] hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
                 >
-                  <span>Detail</span>
+                  <span>Lihat Detail</span>
                   <ArrowRight className="w-3 h-3" />
                 </button>
               </div>
