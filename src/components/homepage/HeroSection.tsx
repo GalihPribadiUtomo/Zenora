@@ -75,42 +75,36 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const tipY = 85 + radius * Math.sin(angleRad);
 
   return (
-    <section
-      className={`relative w-full rounded-2xl overflow-hidden border transition-all duration-300 ${
-        darkMode
-          ? 'border-[#263D60] shadow-[var(--card-shadow)] bg-[var(--bg-base)]'
-          : 'border-[#D8E5F3] shadow-[0_20px_50px_-12px_rgba(40,102,181,0.16),0_4px_18px_rgba(23,43,70,0.06)] bg-[#E8F1FB]'
-      }`}
-    >
-      
-      {/* Background Hero Image with Atmospheric Overlays */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
-        style={{ backgroundImage: `url('/assets/homepage/zenora-hero-japan.jpg')` }}
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      {/* Left 8 Columns: Japanese Scenery Hero Card */}
+      <div
+        className={`lg:col-span-8 relative rounded-2xl overflow-hidden border transition-all duration-300 shadow-[var(--card-shadow)] ${
+          darkMode
+            ? 'border-[var(--border)] bg-[var(--bg-card)]'
+            : 'border-[var(--border)] bg-[#E8F1FB]'
+        }`}
       >
-        {darkMode ? (
-          <>
-            {/* Dark Mode: Midnight Ocean translucent overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-base)]/70 via-42% to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)]/70 via-transparent to-[var(--bg-base)]/20" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_28%_50%,rgba(36,86,166,0.20),transparent_55%)]" />
-          </>
-        ) : (
-          <>
-            {/* Light Mode: Balanced soft blue-tinted translucent gradient so Mt. Fuji & sakura remain vivid while Deep Blue text stays crisp */}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#EAF1F9]/88 via-[#E7EFF9]/52 via-42% to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#F1F5FB]/45 via-transparent to-[#F8FAFE]/20" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_24%_50%,rgba(241,245,251,0.55),transparent_52%)]" />
-          </>
-        )}
-      </div>
+        {/* Background Hero Image with Atmospheric Overlays */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-700 hover:scale-105"
+          style={{ backgroundImage: `url('/assets/homepage/zenora-hero-japan.jpg')` }}
+        >
+          {darkMode ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-base)]/95 via-[var(--bg-base)]/75 via-55% to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)]/60 via-transparent to-transparent" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#F3F7FF]/95 via-[#EAF0FC]/78 via-55% to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#F3F7FF]/40 via-transparent to-transparent" />
+            </>
+          )}
+        </div>
 
-      {/* Hero Foreground Content */}
-      <div className="relative z-10 p-6 sm:p-10 lg:p-12 min-h-[460px] flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          
-          {/* Left Column: Headlines & Call to Actions */}
-          <div className="lg:col-span-7 space-y-6 text-left">
+        {/* Hero Foreground Content */}
+        <div className="relative z-10 p-6 sm:p-8 min-h-[260px] flex flex-col justify-center">
+          <div className="space-y-4 text-left max-w-xl">
             
             {/* Time-based Greeting Badge */}
             <div
@@ -178,34 +172,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
           </div>
+        </div>
+      </div>
 
-          {/* Right Column: Clean Editorial Progress Belajar Card */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div 
-              className="w-full max-w-[400px] rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300 bg-[var(--bg-surface)]/95 border border-[var(--border)] shadow-[var(--card-shadow)] group"
-            >
-              {/* Subtle Japanese Seigaiha wave watermark only in Dark Mode; Light Mode stays clean & minimalist */}
-              {darkMode && (
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-[0.07]"
-                  style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'%3E%3Cpath d='M0 30a30 30 0 0 1 60 0M10 30a20 20 0 0 1 40 0M20 30a10 10 0 0 1 20 0M-30 30a30 30 0 0 1 60 0M30 30a30 30 0 0 1 60 0' fill='none' stroke='%2383B7EE' stroke-width='1.2'/%3E%3C/svg%3E")`,
-                    backgroundSize: '60px 30px'
-                  }}
-                />
-              )}
-
-              {/* Top & bottom specular glass edge highlights */}
-              <div
-                className={`absolute top-0 left-8 right-8 h-[1.5px] bg-gradient-to-r from-transparent to-transparent pointer-events-none ${
-                  darkMode ? 'via-[#DCEBFA]/80' : 'via-white'
-                }`}
-              />
-              <div
-                className={`absolute bottom-0 left-10 right-10 h-[1.5px] bg-gradient-to-r from-transparent to-transparent pointer-events-none ${
-                  darkMode ? 'via-[#69C9DF]/70' : 'via-[#4389D4]/45'
-                }`}
-              />
+      {/* Right 4 Columns: Standalone Progress & Tujuan Harian Card */}
+      <div className="lg:col-span-4 rounded-2xl p-5 sm:p-6 relative overflow-hidden bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between">
 
               {/* CARD HEADER */}
               <div className="relative z-10 flex items-center justify-between gap-2 mb-4 sm:mb-5">
@@ -378,13 +349,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
                 </div>
               </div>
-
-            </div>
-          </div>
-
-        </div>
       </div>
-
     </section>
   );
 };
