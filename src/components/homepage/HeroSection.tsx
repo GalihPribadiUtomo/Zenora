@@ -112,62 +112,56 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {/* Left Column: Headlines & Call to Actions */}
           <div className="lg:col-span-7 space-y-6 text-left">
             
-            {/* Sparkle Welcome Badge */}
+            {/* Time-based Greeting Badge */}
             <div
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full backdrop-blur-md border text-xs font-bold tracking-wide transition-colors ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold tracking-wide transition-colors ${
                 darkMode
-                  ? 'bg-[#111F38]/85 border-[#263D60] text-[#F2F6FC] shadow-sm'
-                  : 'bg-[#FFFFFF]/85 border-[#D8E5F3] text-[#172B46] shadow-[0_4px_14px_rgba(40,102,181,0.10)]'
+                  ? 'bg-[var(--bg-surface)]/90 border-[var(--border)] text-[var(--text-primary)]'
+                  : 'bg-white/90 border-[var(--border)] text-[var(--text-primary)] shadow-xs'
               }`}
             >
-              <Sparkles className={`w-3.5 h-3.5 animate-pulse ${darkMode ? 'text-[#69C9DF]' : 'text-[#2866B5]'}`} />
-              <span>Selamat datang kembali!</span>
+              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <span>
+                {(() => {
+                  const h = new Date().getHours();
+                  if (h < 11) return 'Selamat pagi! Siap belajar hari ini?';
+                  if (h < 15) return 'Selamat siang! Tetap semangat belajar.';
+                  if (h < 19) return 'Selamat sore! Waktunya mengulas materi.';
+                  return 'Selamat malam! Konsisten setiap hari.';
+                })()}
+              </span>
             </div>
 
             {/* Main Headline */}
             <div className="space-y-1">
               <h1
                 className={`text-3xl sm:text-4xl lg:text-5xl font-black font-['Manrope'] tracking-tight leading-[1.15] ${
-                  darkMode ? 'text-[#F2F6FC]' : 'text-[#214F91]'
+                  darkMode ? 'text-[var(--text-primary)]' : 'text-[var(--text-primary)]'
                 }`}
               >
                 Kuasai Bahasa Jepang
               </h1>
-              <h2
-                className={`text-3xl sm:text-4xl lg:text-5xl font-black font-['Manrope'] tracking-tight leading-[1.15] text-transparent bg-clip-text ${
-                  darkMode
-                    ? 'bg-gradient-to-r from-[#83B7EE] via-[var(--primary)] to-[#69C9DF] drop-shadow-[0_4px_25px_rgba(36,86,166,0.4)]'
-                    : 'bg-gradient-to-r from-[#2866B5] to-[#4389D4]'
-                }`}
-              >
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black font-['Manrope'] tracking-tight leading-[1.15] text-[var(--primary)]">
                 Lebih Mudah & Terstruktur
               </h2>
             </div>
 
             {/* Description Paragraph */}
-            <p
-              className={`text-sm sm:text-base leading-relaxed max-w-xl font-normal ${
-                darkMode ? 'text-[#A9BBD3]' : 'text-[#526982]'
-              }`}
-            >
-              Belajar dengan metode modern, materi terlengkap, dan latihan interaktif yang dirancang khusus untuk perjalanan belajar bahasa Jepangmu.
+            <p className="text-sm sm:text-base leading-relaxed max-w-xl font-normal text-[var(--text-secondary)]">
+              Terus semangat belajar bahasa Jepang dengan materi Minna no Nihongo Bab 1–50, 424 Kanji, Furigana global, dan latihan terarah.
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 onClick={() => {
                   sound.playClick();
                   onStartLearning();
                 }}
-                className={`px-6 py-3.5 rounded-2xl text-white font-black text-sm sm:text-base flex items-center gap-2.5 active:scale-95 cursor-pointer transition-all ${
-                  darkMode
-                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] shadow-[var(--card-shadow)] hover:shadow-[0_6px_25px_rgba(57,120,214,0.6)] hover:brightness-110'
-                    : 'bg-gradient-to-r from-[#2866B5] to-[#4389D4] shadow-[0_8px_22px_rgba(40,102,181,0.28)] hover:shadow-[0_10px_26px_rgba(40,102,181,0.38)] hover:brightness-105'
-                }`}
+                className="px-6 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold text-sm sm:text-base flex items-center gap-2 shadow-sm active:scale-95 cursor-pointer transition-all"
               >
                 <Play className="w-4 h-4 fill-white text-white" />
-                <span>Mulai Belajar</span>
+                <span>Lanjut Belajar</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -176,13 +170,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   sound.playClick();
                   onViewProgress();
                 }}
-                className={`px-5 py-3.5 rounded-2xl font-bold text-sm sm:text-base border backdrop-blur-md transition-all flex items-center gap-2 active:scale-95 cursor-pointer ${
-                  darkMode
-                    ? 'bg-[#111F38]/85 hover:bg-[#172945] text-[#F2F6FC] border-[#263D60] hover:border-[var(--primary)]/60 shadow-lg'
-                    : 'bg-[#FFFFFF]/88 hover:bg-[#FFFFFF] text-[#172B46] border-[#D8E5F3] hover:border-[#2866B5]/50 shadow-[0_6px_18px_rgba(23,43,70,0.08)]'
-                }`}
+                className="px-5 py-3 rounded-xl font-bold text-sm sm:text-base border bg-[var(--bg-surface)]/95 hover:bg-[var(--surface-secondary)] text-[var(--text-primary)] border-[var(--border)] transition-all flex items-center gap-2 active:scale-95 cursor-pointer"
               >
-                <BarChart2 className={`w-4 h-4 ${darkMode ? 'text-[var(--primary)]' : 'text-[#2866B5]'}`} />
+                <BarChart2 className="w-4 h-4 text-[var(--primary)]" />
                 <span>Lihat Progress</span>
               </button>
             </div>
