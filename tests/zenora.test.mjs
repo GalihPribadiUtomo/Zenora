@@ -38,9 +38,9 @@ test('adminAuth.ts enforces backend-only RBAC with no hardcoded secrets', () => 
   assert.doesNotMatch(src, /ADMIN_PASSCODE|ADMIN_SECRET|zenora2025|admin123/i);
 });
 
-test('index.css defines Midnight Sapphire Dark and Arctic Sapphire Light tokens', () => {
+test('index.css defines Obsidian Indigo Dark and Arctic Sapphire Light tokens', () => {
   const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
-  for (const token of ['#080F20', '#101B32', '#162541', '#4D91FF', '#F1F5FF', '#F4F7FF', '#EDF2FF', '#155EEF', '#101F4B', '#DCE5F8']) {
+  for (const token of ['#10131D', '#151A28', '#1C2335', '#668CFF', '#8B83F6', '#F1F3FC', '#343E58', '#F4F7FF', '#EDF2FF', '#155EEF', '#101F4B', '#DCE5F8']) {
     assert.ok(css.includes(token), `Missing expected theme token ${token}`);
   }
 });
@@ -141,4 +141,21 @@ test('vercel.json enforces security headers and vite.config.ts splits large data
   const viteCfg = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
   assert.match(viteCfg, /data-kotoba/);
   assert.match(viteCfg, /data-kanji/);
+});
+
+test('Global Furigana system is centralized and integrated across core & new sections', () => {
+  const svc = fs.readFileSync(path.join(root, 'src/utils/furiganaService.ts'), 'utf8');
+  assert.match(svc, /export function getStoredFuriganaPreference\(/);
+  assert.match(svc, /export function applyFuriganaPreference\(/);
+
+  for (const rel of [
+    'src/components/SkillCentersSection.tsx',
+    'src/components/AiPlannerSection.tsx',
+    'src/components/SearchModal.tsx',
+    'src/components/GrammarCenterSection.tsx',
+    'src/components/SswSection.tsx',
+  ]) {
+    const content = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.match(content, /FuriganaText/, `Missing FuriganaText integration in ${rel}`);
+  }
 });

@@ -13,6 +13,11 @@ import {
 import { sound } from '../../utils/audio';
 import { NotificationCenterDropdown } from '../NotificationCenterDropdown';
 import { getUnreadCount } from '../../utils/notificationService';
+import {
+  getStoredFuriganaPreference,
+  applyFuriganaPreference,
+  FURIGANA_CHANGED_EVENT
+} from '../../utils/furiganaService';
 
 interface TopNavigationProps {
   onOpenSearch: () => void;
@@ -43,13 +48,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onNavigateToAdmin,
   onNavigate
 }) => {
-  const [showFurigana, setShowFurigana] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('zenora_show_furigana') !== 'false';
-    } catch {
-      return true;
-    }
-  });
+  const [showFurigana, setShowFurigana] = useState<boolean>(() => getStoredFuriganaPreference());
 
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(() => getUnreadCount(user?.id));
@@ -64,15 +63,20 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
     return () => window.removeEventListener('zenora-notifications-changed', updateCount);
   }, [user?.id]);
 
+  // Keep Furigana state synchronized globally across TopNavigation and Profile Settings
   useEffect(() => {
-    if (showFurigana) {
-      document.documentElement.classList.remove('hide-furigana');
-    } else {
-      document.documentElement.classList.add('hide-furigana');
-    }
-    try {
-      localStorage.setItem('zenora_show_furigana', String(showFurigana));
-    } catch { /* ignore */ }
+    applyFuriganaPreference(showFurigana);
+  }, [showFurigana]);
+
+  useEffect(() => {
+    const onFuriganaChanged = (e: Event) => {
+      const next = (e as CustomEvent<boolean>).detail;
+      if (typeof next === 'boolean' && next !== showFurigana) {
+        setShowFurigana(next);
+      }
+    };
+    window.addEventListener(FURIGANA_CHANGED_EVENT, onFuriganaChanged);
+    return () => window.removeEventListener(FURIGANA_CHANGED_EVENT, onFuriganaChanged);
   }, [showFurigana]);
 
   return (

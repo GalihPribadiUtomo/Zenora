@@ -28,6 +28,7 @@ import {
   BankSkill,
 } from '../data/questionBankData';
 import { speakJapanese, sound } from '../utils/audio';
+import { FuriganaText } from './FuriganaText';
 
 type SkillTab = 'listening' | 'speaking' | 'reading' | 'writing' | 'bank';
 
@@ -368,7 +369,9 @@ export const SkillCentersSection: React.FC = () => {
                   </button>
                   {showScript && (
                     <div className="mt-2 rounded-xl bg-[var(--bg-elevated)] p-3 text-xs space-y-1 border border-[var(--border-subtle)]">
-                      <div className="font-bold text-[var(--text-primary)] text-sm">{ex.speakerText}</div>
+                      <div className="font-bold text-[var(--text-primary)] text-sm">
+                        <FuriganaText text={ex.speakerText} />
+                      </div>
                       <div className="font-mono text-[var(--primary)]">{ex.romaji}</div>
                       <div className="text-[var(--text-secondary)]">{ex.indonesian}</div>
                     </div>
@@ -429,7 +432,9 @@ export const SkillCentersSection: React.FC = () => {
               </div>
 
               <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 space-y-1">
-                <div className="text-lg font-bold text-[var(--text-primary)]">{sp.japanese}</div>
+                <div className="text-lg font-bold text-[var(--text-primary)]">
+                  <FuriganaText text={sp.japanese} />
+                </div>
                 <div className="text-xs font-mono text-[var(--primary)]">{sp.romaji}</div>
                 <div className="text-xs text-[var(--text-secondary)]">{sp.indonesian}</div>
               </div>
@@ -488,7 +493,9 @@ export const SkillCentersSection: React.FC = () => {
                 </div>
 
                 <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-4 space-y-2">
-                  <p className="text-base leading-relaxed font-medium text-[var(--text-primary)]">{rd.japanese}</p>
+                  <p className="text-base leading-relaxed font-medium text-[var(--text-primary)]">
+                    <FuriganaText text={rd.japanese} />
+                  </p>
                   {showFurigana && (
                     <p className="text-xs leading-relaxed text-[var(--primary)]">{rd.furiganaReading}</p>
                   )}
@@ -500,7 +507,9 @@ export const SkillCentersSection: React.FC = () => {
                       key={v.word}
                       className="px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]"
                     >
-                      <strong className="text-[var(--text-primary)]">{v.word}</strong> ({v.reading}): {v.meaning}
+                      <strong className="text-[var(--text-primary)]">
+                        <FuriganaText text={v.word} />
+                      </strong> ({v.reading}): {v.meaning}
                     </span>
                   ))}
                 </div>
@@ -735,7 +744,9 @@ export const SkillCentersSection: React.FC = () => {
                     )}
                   </div>
 
-                  <p className="text-sm font-bold text-[var(--text-primary)]">{q.question}</p>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    <FuriganaText text={q.question} />
+                  </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {q.options.map((opt, idx) => {
@@ -754,7 +765,7 @@ export const SkillCentersSection: React.FC = () => {
                               : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--primary)]'
                           }`}
                         >
-                          {opt}
+                          <FuriganaText text={opt} />
                         </button>
                       );
                     })}
@@ -762,7 +773,7 @@ export const SkillCentersSection: React.FC = () => {
 
                   {chosen !== undefined && (
                     <div className="rounded-xl bg-[var(--accent-soft)] p-3 text-xs text-[var(--text-primary)]">
-                      <strong>Pembahasan:</strong> {q.explanation}
+                      <strong>Pembahasan:</strong> <FuriganaText text={q.explanation} />
                     </div>
                   )}
                 </div>

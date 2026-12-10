@@ -16,6 +16,7 @@ import { getSrsDeck, getSrsRetentionStats } from '../utils/srsService';
 import { buildAdaptiveRecommendations, LEARNING_PATHS } from '../utils/adaptiveEngine';
 import { askAiTutor, CONVERSATION_SCENARIOS, TutorResponse } from '../services/aiTutorService';
 import { speakJapanese, sound } from '../utils/audio';
+import { FuriganaText } from './FuriganaText';
 
 interface AiPlannerSectionProps {
   stats: UserStats;
@@ -183,8 +184,12 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
                       key={idx}
                       className="rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3.5 space-y-1"
                     >
-                      <div className="text-xs font-black text-[var(--primary)]">{item.label}</div>
-                      <div className="text-xs text-[var(--text-secondary)]">{item.detail}</div>
+                      <div className="text-xs font-black text-[var(--primary)]">
+                        <FuriganaText text={item.label} />
+                      </div>
+                      <div className="text-xs text-[var(--text-secondary)]">
+                        <FuriganaText text={item.detail} />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -230,7 +235,9 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
                   <Volume2 className="w-3.5 h-3.5" /> Dengarkan
                 </button>
               </div>
-              <div className="text-lg font-bold text-[var(--text-primary)]">{turn.partnerJp}</div>
+              <div className="text-lg font-bold text-[var(--text-primary)]">
+                <FuriganaText text={turn.partnerJp} />
+              </div>
               <div className="text-xs font-mono text-[var(--primary)]">{turn.partnerRomaji}</div>
               <div className="text-xs text-[var(--text-secondary)]">{turn.partnerId}</div>
             </div>
@@ -254,7 +261,9 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
                         : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:border-[var(--primary)]'
                     }`}
                   >
-                    <div className="text-sm font-bold text-[var(--text-primary)]">{ch.jp}</div>
+                    <div className="text-sm font-bold text-[var(--text-primary)]">
+                      <FuriganaText text={ch.jp} />
+                    </div>
                     <div className="text-xs font-mono text-[var(--primary)]">{ch.romaji}</div>
                     <div className="text-xs text-[var(--text-secondary)]">{ch.id}</div>
                     {selected && (

@@ -48,6 +48,11 @@ import {
 } from '../utils/notificationService';
 import { ThemePreference } from '../utils/themeService';
 import { downloadMilestoneCertificate } from '../utils/certificateGenerator';
+import {
+  getStoredFuriganaPreference,
+  applyFuriganaPreference,
+  FURIGANA_CHANGED_EVENT
+} from '../utils/furiganaService';
 
 interface ProfileSectionProps {
   stats: UserStats;
@@ -105,6 +110,16 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
   const [remindersEnabled, setRemindersEnabled] = useState<boolean>(() => {
     return localStorage.getItem('zenora_reminders') !== 'false';
   });
+  const [furiganaEnabled, setFuriganaEnabled] = useState<boolean>(() => getStoredFuriganaPreference());
+
+  React.useEffect(() => {
+    const syncFurigana = (e: Event) => {
+      const next = (e as CustomEvent<boolean>).detail;
+      if (typeof next === 'boolean') setFuriganaEnabled(next);
+    };
+    window.addEventListener(FURIGANA_CHANGED_EVENT, syncFurigana);
+    return () => window.removeEventListener(FURIGANA_CHANGED_EVENT, syncFurigana);
+  }, []);
 
   // Notification Preferences State
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(() => getNotificationPreferences());
@@ -1104,6 +1119,30 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+              {/* 0. Furigana Global */}
+              <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] flex items-center justify-between md:col-span-2">
+                <div>
+                  <p className="text-xs font-bold text-[var(--text-primary)]">Furigana Global (Bantuan Baca Kanji)</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">Tampilkan anotasi hiragana di atas Kanji di seluruh aplikasi (tersinkron dengan bilah atas)</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    const next = !furiganaEnabled;
+                    setFuriganaEnabled(next);
+                    applyFuriganaPreference(next);
+                  }}
+                  className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
+                    furiganaEnabled ? 'bg-[var(--primary)]' : 'bg-[var(--bg-elevated)]'
+                  }`}
+                >
+                  <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${
+                    furiganaEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`} />
+                </button>
+              </div>
+
               {/* 1. Pengingat Belajar */}
               <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] flex items-center justify-between">
                 <div>

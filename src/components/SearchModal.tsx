@@ -16,6 +16,7 @@ import { ALL_KANA_DATA } from '../data/kanaData';
 import { applyCustomKotoba } from '../utils/kotobaStorage';
 import { KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
+import { FuriganaText } from './FuriganaText';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -465,7 +466,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-baseline gap-2">
                           <span className="kanji-font text-lg sm:text-xl font-black text-[var(--text-primary)]">
-                            {w.kanji}
+                            <FuriganaText text={w.kanji || w.kana} />
                           </span>
                           <span className="text-xs font-bold text-[#3978D6]">
                             {w.kana}
