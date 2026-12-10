@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Brain, Target, BookX, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Brain, Target, BookX, ArrowRight, CheckCircle2, Cloud, X } from 'lucide-react';
 import { HeroSection } from './homepage/HeroSection';
 import { QuickAccess } from './homepage/QuickAccess';
 import { RecommendationsSection } from './homepage/RecommendationsSection';
@@ -27,6 +27,8 @@ export interface HomeDashboardProps {
   learnedKotobaIds: string[];
   stats?: UserStats;
   darkMode?: boolean;
+  isGuest?: boolean;
+  onOpenAuth?: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
@@ -40,10 +42,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   learnedKanjiIds = [],
   learnedKotobaIds = [],
   stats,
-  darkMode = true
+  darkMode = true,
+  isGuest = false,
+  onOpenAuth
 }) => {
   const [srsOpen, setSrsOpen] = useState(false);
   const [mistakesOpen, setMistakesOpen] = useState(false);
+  const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
 
   const totalKanji = KANJI_DATA.length; // 424
   const totalKotoba = KOTOBA_DATA.length; // 2910
@@ -79,6 +84,45 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         streakDays={streakDays}
         darkMode={darkMode}
       />
+
+      {/* GUEST SYNC PROMPT BANNER */}
+      {isGuest && !guestBannerDismissed && onOpenAuth && (
+        <div className="p-4 sm:p-5 rounded-3xl bg-[var(--accent-soft)] border border-[var(--primary)]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--card-shadow)]">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[var(--primary)] text-white flex items-center justify-center shrink-0">
+              <Cloud className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-black text-[var(--text-primary)]">
+                Mode Tamu Aktif — Progres Tersimpan Lokal
+              </p>
+              <p className="text-[11px] sm:text-xs text-[var(--text-secondary)]">
+                Masuk dengan akun Google atau Email kapan saja agar progres belajar dan riwayat latihan Anda tersinkronisasi di semua perangkat.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenAuth();
+              }}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#205FB8] to-[#4B91F1] text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer shadow-sm"
+            >
+              Masuk / Tautkan Akun
+            </button>
+            <button
+              type="button"
+              onClick={() => setGuestBannerDismissed(true)}
+              className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              aria-label="Tutup pengingat"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* SECTION 2: QUICK ACCESS (5 Horizontal Shortcut Cards) */}
       <QuickAccess

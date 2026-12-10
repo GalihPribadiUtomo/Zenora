@@ -1,20 +1,21 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { Sidebar } from './components/homepage/Sidebar';
 import { TopNavigation } from './components/homepage/TopNavigation';
 import { HomeDashboard } from './components/HomeDashboard';
-import { KotobaSection } from './components/KotobaSection';
-import { KanjiSection } from './components/KanjiSection';
-import { PracticeSection } from './components/PracticeSection';
-import { AnalyticsSection } from './components/AnalyticsSection';
-import { ProfileSection } from './components/ProfileSection';
 import { KanjiModal } from './components/KanjiModal';
 import { SearchModal } from './components/SearchModal';
 import { AuthModal } from './components/AuthModal';
 import { InviteGateScreen } from './components/InviteGateScreen';
-import { KanaSection } from './components/KanaSection';
-import { SswSection } from './components/SswSection';
-import { AdminSection } from './components/admin/AdminSection';
 import { AdminAuthModal } from './components/admin/AdminAuthModal';
+
+const KotobaSection = lazy(() => import('./components/KotobaSection').then((m) => ({ default: m.KotobaSection })));
+const KanjiSection = lazy(() => import('./components/KanjiSection').then((m) => ({ default: m.KanjiSection })));
+const PracticeSection = lazy(() => import('./components/PracticeSection').then((m) => ({ default: m.PracticeSection })));
+const AnalyticsSection = lazy(() => import('./components/AnalyticsSection').then((m) => ({ default: m.AnalyticsSection })));
+const ProfileSection = lazy(() => import('./components/ProfileSection').then((m) => ({ default: m.ProfileSection })));
+const KanaSection = lazy(() => import('./components/KanaSection').then((m) => ({ default: m.KanaSection })));
+const SswSection = lazy(() => import('./components/SswSection').then((m) => ({ default: m.SswSection })));
+const AdminSection = lazy(() => import('./components/admin/AdminSection').then((m) => ({ default: m.AdminSection })));
 import { isAdminAuthenticated, setAdminAuthenticated, verifyAdminRoleWithBackend } from './utils/adminAuth';
 import { KanjiItem, QuizMode, QuizSubject } from './types';
 import { getInitialStats, saveStats, incrementDailyActivity } from './utils/storage';
@@ -584,6 +585,8 @@ export function App() {
               streakDays={stats.streakDays}
               stats={stats}
               darkMode={darkMode}
+              isGuest={isGuest}
+              onOpenAuth={() => setAuthOpen(true)}
               onSelectKanji={handleSelectKanji}
               onRecordActivity={handleRecordActivityCount}
               onSelectChapter={(bab) => {
@@ -593,6 +596,15 @@ export function App() {
             />
           )}
 
+          <Suspense
+            fallback={
+              <div className="min-h-[50vh] flex items-center justify-center">
+                <div className="px-5 py-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] shadow-[var(--card-shadow)]">
+                  Memuat modul pembelajaran...
+                </div>
+              </div>
+            }
+          >
           {activeTab === 'kana' && (
             <KanaSection
               learnedKanaChars={stats.learnedKanaChars || []}
@@ -691,23 +703,23 @@ export function App() {
               />
             ) : (
               <div className="min-h-[70vh] flex flex-col items-center justify-center text-center p-6 animate-fade-in">
-                <div className="w-16 h-16 rounded-2xl bg-red-500/20 border border-red-500/35 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(239,68,68,0.25)]">
-                  <Lock className="w-8 h-8 text-red-400" />
+                <div className="w-16 h-16 rounded-2xl bg-[var(--destructive-bg)] border border-[var(--destructive-border)] flex items-center justify-center mb-4">
+                  <Lock className="w-8 h-8 text-[var(--destructive)]" />
                 </div>
-                <h2 className="text-2xl font-black text-white font-['Manrope'] mb-2">Akses Dibatasi</h2>
-                <p className="text-sm text-[#A9BBD3] max-w-md mb-6 leading-relaxed">
-                  Anda saat ini berada dalam <span className="text-[#69C9DF] font-bold">Mode Siswa</span>. Untuk membuka konsol manajemen kurikulum, kosakata, dan CBT, silakan verifikasi hak akses administrator.
+                <h2 className="text-2xl font-black text-[var(--text-primary)] font-['Manrope'] mb-2">Akses Dibatasi</h2>
+                <p className="text-sm text-[var(--text-secondary)] max-w-md mb-6 leading-relaxed">
+                  Anda saat ini berada dalam <span className="text-[var(--primary)] font-bold">Mode Siswa</span>. Untuk membuka konsol manajemen kurikulum, kosakata, dan CBT, silakan verifikasi hak akses administrator.
                 </p>
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setActiveTab('beranda')}
-                    className="px-5 py-2.5 rounded-xl bg-[#08152F] border border-[#3978D6]/30 text-white text-xs font-bold hover:bg-[#172945] transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-bold hover:border-[var(--primary)] transition-all cursor-pointer"
                   >
                     Kembali ke Beranda
                   </button>
                   <button
                     onClick={handleOpenAdminAuth}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3978D6] to-[#69C9DF] text-white text-xs font-bold shadow-lg hover:brightness-110 transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#205FB8] to-[#4B91F1] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
                   >
                     Verifikasi Akses Admin
                   </button>
@@ -715,6 +727,7 @@ export function App() {
               </div>
             )
           )}
+          </Suspense>
           </div>
 
         </main>

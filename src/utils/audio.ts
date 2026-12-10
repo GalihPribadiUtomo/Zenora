@@ -1,6 +1,41 @@
-// Web Speech API for Japanese Pronunciation
+// Web Speech API for Japanese Pronunciation with ranked voice selection
+const PREFERRED_JA_VOICE_PATTERNS = [
+  /nanami/i,
+  /keita/i,
+  /google\s*日本語/i,
+  /kyoko/i,
+  /otoya/i,
+  /haruka/i,
+  /ayumi/i,
+  /ichiro/i,
+  /microsoft/i,
+];
+
+let cachedVoices: SpeechSynthesisVoice[] = [];
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  cachedVoices = window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+    cachedVoices = window.speechSynthesis.getVoices();
+  });
+}
+
+export const selectBestJapaneseVoice = (): SpeechSynthesisVoice | null => {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  const pool = voices.length > 0 ? voices : cachedVoices;
+  const jaVoices = pool.filter((v) => v.lang.toLowerCase().startsWith('ja') || v.lang.includes('JP'));
+  if (jaVoices.length === 0) return null;
+
+  for (const pattern of PREFERRED_JA_VOICE_PATTERNS) {
+    const match = jaVoices.find((v) => pattern.test(v.name));
+    if (match) return match;
+  }
+  return jaVoices[0];
+};
+
 export const speakJapanese = (text: string) => {
-  if (!('speechSynthesis' in window)) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     console.warn('Speech synthesis not supported');
     return;
   }
@@ -15,10 +50,9 @@ export const speakJapanese = (text: string) => {
   const utterance = new SpeechSynthesisUtterance(cleanText);
   utterance.lang = 'ja-JP';
   utterance.rate = 0.9; // Slightly slower for language learners
+  utterance.pitch = 1.0;
 
-  // Attempt to select ja-JP voice if available
-  const voices = window.speechSynthesis.getVoices();
-  const jaVoice = voices.find(v => v.lang.startsWith('ja') || v.lang.includes('JP'));
+  const jaVoice = selectBestJapaneseVoice();
   if (jaVoice) {
     utterance.voice = jaVoice;
   }
