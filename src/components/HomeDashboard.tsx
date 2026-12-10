@@ -319,13 +319,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   sound.playClick();
                   item.action();
                 }}
-                className="p-3.5 rounded-xl bg-[var(--surface-secondary)]/70 hover:bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group"
+                className="p-3.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)]/70 border border-[var(--border)] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group shadow-2xs"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center text-base font-bold shrink-0 kanji-font ${item.tone}`}
+                    className={`w-11 h-11 rounded-full flex items-center justify-center text-lg font-bold shrink-0 kanji-font ${item.tone}`}
                   >
-                    {item.type === 'char' ? item.char : <item.icon className="w-4 h-4" />}
+                    {item.type === 'char' ? item.char : <item.icon className="w-5 h-5" />}
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold text-[var(--text-primary)] truncate">

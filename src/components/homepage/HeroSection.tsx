@@ -94,9 +94,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="w-full h-full object-cover object-[75%_center] sm:object-right"
           />
           {darkMode ? (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#101418]/88 via-[#101418]/52 via-42% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#101418]/88 via-[#101418]/48 via-38% to-transparent" />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F4F6F8]/92 via-[#F4F6F8]/58 via-40% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#EBF2FA]/94 via-[#EBF2FA]/56 via-36% to-transparent" />
           )}
         </div>
 

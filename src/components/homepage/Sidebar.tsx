@@ -11,7 +11,6 @@ import {
   ChevronDown,
   ShieldCheck,
   Lock,
-  ChevronRight,
   ChevronLeft,
   ChevronsLeft,
   ChevronsRight,
@@ -359,23 +358,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bottom Section: Tema Tampilan, Profil, Pengaturan, Collapse */}
       <div className="space-y-1 pt-3 border-t border-[var(--divider)]">
-        {!isAdminMode && !isGuest && !collapsed && (
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onOpenAdminAuth?.();
-            }}
-            className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer mb-1"
-          >
-            <span className="flex items-center gap-2">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Portal Staf & Admin</span>
-            </span>
-            <ChevronRight className="w-3 h-3 opacity-60" />
-          </button>
-        )}
-
         {/* Tema Tampilan Row */}
         <button
           type="button"
@@ -418,21 +400,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!collapsed && <span>Profil</span>}
         </button>
 
-        {/* Pengaturan */}
-        <button
-          type="button"
-          onClick={() => {
-            sound.playClick();
-            onNavigateTab('profil');
-          }}
-          title="Pengaturan"
-          className={`w-full flex items-center ${
-            collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-          } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
-        >
-          <Settings className="w-4 h-4 shrink-0" />
-          {!collapsed && <span>Pengaturan</span>}
-        </button>
+        {/* Pengaturan (+ discrete Admin lock trigger) */}
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onNavigateTab('profil');
+            }}
+            title="Pengaturan"
+            className={`flex-1 flex items-center ${
+              collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+            } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Pengaturan</span>}
+          </button>
+          {!isAdminMode && !isGuest && !collapsed && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenAdminAuth?.();
+              }}
+              title="Portal Staf & Admin"
+              aria-label="Portal Staf & Admin"
+              className="p-2 rounded-xl text-[var(--text-secondary)]/60 hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
 
         {/* Collapse / Expand Toggle at Bottom */}
         <button

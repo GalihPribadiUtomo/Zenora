@@ -86,7 +86,12 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
     });
 
     const linePath = coords
-      .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+      .map((pt, i, arr) => {
+        if (i === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+        const prev = arr[i - 1];
+        const midX = ((prev.x + pt.x) / 2).toFixed(1);
+        return `C ${midX} ${prev.y.toFixed(1)}, ${midX} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+      })
       .join(' ');
 
     const gridLines = [100, 75, 50, 25, 0].map((pct) => ({
@@ -211,12 +216,15 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
       </div>
 
       {/* Inline Legend Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--divider)]">
+      <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7 pt-2 border-t border-[var(--divider)]">
         {legends.map((item) => (
-          <div key={item.label} className="flex items-center gap-1.5 text-xs">
+          <div
+            key={item.label}
+            title={`${item.label}: ${item.value}`}
+            className="flex items-center gap-1.5 text-xs"
+          >
             <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
             <span className="text-[var(--text-secondary)] font-medium">{item.label}</span>
-            <span className="font-bold text-[var(--text-primary)]">{item.value}</span>
           </div>
         ))}
       </div>

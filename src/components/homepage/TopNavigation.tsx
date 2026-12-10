@@ -100,7 +100,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               sound.playClick();
               onOpenSearch();
             }}
-            className="w-full group cursor-pointer flex items-center justify-between px-4 py-2 rounded-full bg-[var(--bg-base)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="w-full group cursor-pointer flex items-center justify-between px-4 py-2 rounded-full bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           >
             <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] min-w-0">
               <Search className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
