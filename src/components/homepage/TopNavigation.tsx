@@ -145,7 +145,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             }}
             className={`px-3 sm:px-3.5 py-2 rounded-full border text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer ${
               showFurigana
-                ? 'bg-[var(--text-primary)] border-[var(--text-primary)] text-[var(--bg-surface)]'
+                ? 'bg-[var(--primary)] border-[var(--primary)] text-white'
                 : 'bg-[var(--bg-surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             title={showFurigana ? 'Sembunyikan Furigana (Mode Tantangan Kanji)' : 'Tampilkan Furigana'}

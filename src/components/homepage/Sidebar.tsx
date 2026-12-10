@@ -94,12 +94,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xl font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-black tracking-wide text-[var(--text-primary)] font-['Manrope']">
                 ZENORA
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--border)]">
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--border)] leading-none">
                 日本語
               </span>
             </div>
