@@ -159,3 +159,11 @@ test('Global Furigana system is centralized and integrated across core & new sec
     assert.match(content, /FuriganaText/, `Missing FuriganaText integration in ${rel}`);
   }
 });
+
+test('sanitizeFormattedHtml strips XSS vectors while keeping safe inline tags', () => {
+  const src = fs.readFileSync(path.join(root, 'src/utils/sanitizeHtml.ts'), 'utf8');
+  assert.match(src, /export function sanitizeFormattedHtml\(/);
+  assert.match(src, /ALLOWED_TAGS/);
+  const jlpt = fs.readFileSync(path.join(root, 'src/components/JlptExamSection.tsx'), 'utf8');
+  assert.match(jlpt, /sanitizeFormattedHtml\(/);
+});

@@ -22,8 +22,7 @@ import { getSavedMistakes } from '../utils/exerciseGenerator';
 import { computeGamificationSummary } from '../utils/gamificationEngine';
 import { sound } from '../utils/audio';
 import { KanjiItem, UserStats } from '../types';
-import { KANJI_DATA } from '../data/kanjiData';
-import { KOTOBA_DATA } from '../data/kotobaData';
+import { TOTAL_KANJI_COUNT, TOTAL_KOTOBA_COUNT } from '../constants/curriculumStats';
 
 export interface HomeDashboardProps {
   onNavigate: (tab: 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan' | 'analitik') => void;
@@ -62,8 +61,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const [mistakesOpen, setMistakesOpen] = useState(false);
   const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
 
-  const totalKanji = KANJI_DATA.length; // 424
-  const totalKotoba = KOTOBA_DATA.length; // 2910
+  const totalKanji = TOTAL_KANJI_COUNT; // 424
+  const totalKotoba = TOTAL_KOTOBA_COUNT; // 2910
 
   const dueSrsCount = stats ? getDueSrsItems(stats).length : 0;
   const savedMistakesCount = getSavedMistakes().length;

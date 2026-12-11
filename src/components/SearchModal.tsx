@@ -176,7 +176,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       >
         
         {/* Top Gradient Header Accent */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--primary-deep)] to-[#69C9DF]"></div>
+        <div className="h-1.5 w-full bg-gradient-to-r from-[var(--primary)] via-[var(--secondary)] to-[var(--accent)]"></div>
 
         {/* Search Bar Input Row */}
         <div className="flex items-center gap-3 px-5 sm:px-6 py-4 border-b border-[var(--border)] bg-[var(--bg-surface)]/90">

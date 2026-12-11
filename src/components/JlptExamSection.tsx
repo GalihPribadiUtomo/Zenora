@@ -28,6 +28,7 @@ import confetti from 'canvas-confetti';
 import { ExamPackage, ExamSection, ExamQuestion, ExamType } from '../types';
 import { JLPT_EXAM_PACKAGES } from '../data/jlptExamData';
 import { FuriganaText } from './FuriganaText';
+import { sanitizeFormattedHtml } from '../utils/sanitizeHtml';
 import { speakJapanese, sound } from '../utils/audio';
 
 interface JlptExamSectionProps {
@@ -769,7 +770,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                 </span>
                 <h3 
                   className="text-xl sm:text-2xl font-bold japanese-text leading-relaxed flex-1"
-                  dangerouslySetInnerHTML={{ __html: currentQuestion.questionText }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeFormattedHtml(currentQuestion.questionText) }}
                 />
               </div>
 
@@ -1284,7 +1285,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                       <div className="space-y-1">
                         <p 
                           className="text-lg font-bold text-[var(--text-primary)] japanese-text leading-relaxed"
-                          dangerouslySetInnerHTML={{ __html: q.questionText }}
+                          dangerouslySetInnerHTML={{ __html: sanitizeFormattedHtml(q.questionText) }}
                         />
                         {q.indonesianTranslation && (
                           <p className="text-xs text-[var(--text-secondary)]">

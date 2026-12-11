@@ -2,11 +2,12 @@ import React, { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { Sidebar } from './components/homepage/Sidebar';
 import { TopNavigation } from './components/homepage/TopNavigation';
 import { HomeDashboard } from './components/HomeDashboard';
-import { KanjiModal } from './components/KanjiModal';
-import { SearchModal } from './components/SearchModal';
-import { AuthModal } from './components/AuthModal';
 import { InviteGateScreen } from './components/InviteGateScreen';
 import { AdminAuthModal } from './components/admin/AdminAuthModal';
+
+const KanjiModal = lazy(() => import('./components/KanjiModal').then((m) => ({ default: m.KanjiModal })));
+const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
+const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
 
 const KotobaSection = lazy(() => import('./components/KotobaSection').then((m) => ({ default: m.KotobaSection })));
 const KanjiSection = lazy(() => import('./components/KanjiSection').then((m) => ({ default: m.KanjiSection })));
@@ -742,7 +743,7 @@ export function App() {
                   </button>
                   <button
                     onClick={handleOpenAdminAuth}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#205FB8] to-[#4B91F1] text-white text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold shadow-sm transition-all cursor-pointer"
                   >
                     Verifikasi Akses Admin
                   </button>
@@ -757,44 +758,56 @@ export function App() {
 
       </div>
 
-      {/* Kanji Detail & Stroke Canvas Modal */}
-      <KanjiModal
-        kanji={activeKanji}
-        onClose={() => setActiveKanji(null)}
-        isLearned={activeKanji ? stats.learnedKanjiIds.includes(activeKanji.id) : false}
-        onToggleLearned={handleToggleLearnedKanji}
-        kanjiList={activeKanjiList || undefined}
-        onSelectKanji={(k) => setActiveKanji(k)}
-      />
+      {/* Kanji Detail & Stroke Canvas Modal (Lazy) */}
+      {activeKanji && (
+        <Suspense fallback={null}>
+          <KanjiModal
+            kanji={activeKanji}
+            onClose={() => setActiveKanji(null)}
+            isLearned={stats.learnedKanjiIds.includes(activeKanji.id)}
+            onToggleLearned={handleToggleLearnedKanji}
+            kanjiList={activeKanjiList || undefined}
+            onSelectKanji={(k) => setActiveKanji(k)}
+          />
+        </Suspense>
+      )}
 
-      {/* Quick Search Modal */}
-      <SearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onSelectKanji={handleSelectKanji}
-        onSelectBab={(bab) => {
-          setSelectedBab(bab);
-          setActiveTab('kotoba');
-        }}
-        onNavigate={(tab) => {
-          setActiveTab(tab);
-        }}
-      />
+      {/* Quick Search Modal (Lazy) */}
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSelectKanji={handleSelectKanji}
+            onSelectBab={(bab) => {
+              setSelectedBab(bab);
+              setActiveTab('kotoba');
+            }}
+            onNavigate={(tab) => {
+              setActiveTab(tab);
+            }}
+          />
+        </Suspense>
+      )}
 
-      {/* Supabase Authentication & Cloud Database Modal */}
-      <AuthModal
-        isOpen={authOpen}
-        initialError={authCallbackError}
-        onClose={() => {
-          setAuthOpen(false);
-          setAuthCallbackError('');
-        }}
-        onAuthSuccess={() => {
-          setAuthCallbackError('');
-          if (user) handleCloudSync(user);
-        }}
-        onGuestLogin={handleGuestLogin}
-      />
+      {/* Supabase Authentication & Cloud Database Modal (Lazy) */}
+      {authOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            isOpen={authOpen}
+            initialError={authCallbackError}
+            onClose={() => {
+              setAuthOpen(false);
+              setAuthCallbackError('');
+            }}
+            onAuthSuccess={() => {
+              setAuthCallbackError('');
+              if (user) handleCloudSync(user);
+            }}
+            onGuestLogin={handleGuestLogin}
+          />
+        </Suspense>
+      )}
 
       {/* Admin Security Access Verification Modal */}
       <AdminAuthModal
