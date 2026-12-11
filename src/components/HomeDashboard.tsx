@@ -142,8 +142,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
-                <Play className="w-3 h-3 fill-current ml-0.5" />
+              <div className="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
               </div>
               <h2 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
                 Lanjutkan Belajar
@@ -152,89 +152,92 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('kotoba')}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Lihat Semua</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-            {/* Left Column: Thumbnail + Word Count */}
-            <div className="w-full sm:w-36 shrink-0 space-y-2">
-              <img
-                src="/assets/homepage/zenora-materials.jpg"
-                alt="Minna no Nihongo"
-                className="w-full h-24 rounded-xl object-cover border border-[var(--border)]"
-              />
-              <div className="flex items-center justify-center sm:justify-start gap-1.5 text-xs text-[var(--text-secondary)] font-medium">
-                <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>{totalKotoba.toLocaleString('id-ID')} kata</span>
-              </div>
-            </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <img
+              src="/assets/homepage/zenora-materials.jpg"
+              alt="Minna no Nihongo"
+              className="w-full sm:w-36 h-28 rounded-xl object-cover border border-[var(--border)] shrink-0"
+            />
 
-            {/* Right Column: Title, Progress Bar + Lanjutkan CTA, SRS */}
             <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
               <div>
-                <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                <h3 className="text-base font-black text-[var(--text-primary)] font-['Manrope'] leading-snug">
                   Minna no Nihongo
-                </div>
-                <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   Bab 1 – Pelajaran Dasar
-                </div>
+                </p>
               </div>
 
-              <div className="flex items-center gap-2.5">
-                <div className="flex-1 h-2 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
+              {/* Integrated Progress Block */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-semibold text-[var(--text-secondary)]">Progres Kosakata</span>
+                  <span className="font-bold text-[var(--text-primary)]">{kotobaPct}%</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-[var(--surface-secondary)] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
-                    style={{ width: `${kotobaPct}%` }}
+                    style={{ width: `${kotobaPct === 0 ? 0 : Math.max(3, kotobaPct)}%` }}
                   />
                 </div>
-                <span className="text-xs font-bold text-[var(--text-secondary)] shrink-0">
-                  {kotobaPct}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    onSelectChapter(1);
-                  }}
-                  className="px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
-                >
-                  <span>Lanjutkan</span>
-                  <ArrowRight className="w-3 h-3" />
-                </button>
               </div>
 
-              <div className="flex items-center gap-4 text-xs text-[var(--text-secondary)]">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onSelectChapter(1);
+                }}
+                className="w-full sm:w-auto self-start px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <span>Lanjutkan</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Compact Metadata Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--divider)] text-xs text-[var(--text-secondary)]">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>{totalKotoba.toLocaleString('id-ID')} kata</span>
+            </span>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setSrsOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-primary)] font-semibold transition-colors cursor-pointer"
+                title="Ulas Kartu SRS Jatuh Tempo"
+              >
+                <Clock className="w-3 h-3 text-[var(--accent)]" />
+                <span>SRS ({dueSrsCount})</span>
+              </button>
+              {savedMistakesCount > 0 && (
                 <button
                   type="button"
                   onClick={() => {
                     sound.playClick();
-                    setSrsOpen(true);
+                    setMistakesOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer font-medium"
-                  title="Ulas Kartu SRS Jatuh Tempo"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-primary)] font-semibold transition-colors cursor-pointer"
+                  title="Buka Catatan Kesalahan"
                 >
-                  <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                  <span>SRS ({dueSrsCount})</span>
+                  <BookX className="w-3 h-3 text-[var(--warning)]" />
+                  <span>Salah ({savedMistakesCount})</span>
                 </button>
-                {savedMistakesCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      setMistakesOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors cursor-pointer font-medium"
-                    title="Buka Catatan Kesalahan"
-                  >
-                    <BookX className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                    <span>Salah ({savedMistakesCount})</span>
-                  </button>
-                )}
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -266,8 +269,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       {/* ROW 3: REKOMENDASI UNTUK KAMU (7 cols) + AKTIVITAS TERBARU (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left 7 cols: Rekomendasi untuk Kamu (Maksimal 3 Kartu Horizontal) */}
-        <div className="lg:col-span-7 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+        {/* Left 7 cols: Rekomendasi untuk Kamu (Full Readable Titles, No Awkward Truncation) */}
+        <div className="lg:col-span-7 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-[var(--warning)] fill-current" />
@@ -278,7 +281,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('kotoba')}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Lihat Semua</span>
               <ArrowRight className="w-3 h-3" />
@@ -291,7 +294,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type: 'char' as const,
                 char: 'あ',
                 title: 'Latihan Hiragana',
-                sub: 'Pemula',
+                sub: 'Pemula · Dasar',
                 tone: darkMode
                   ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                   : 'bg-[#E2E8EE] text-[var(--text-primary)]',
@@ -301,7 +304,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type: 'char' as const,
                 char: '漢',
                 title: 'Kanji Dasar',
-                sub: 'N5',
+                sub: 'JLPT N5 · 110 Kanji',
                 tone: darkMode
                   ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                   : 'bg-[#E2E8EE] text-[var(--text-primary)]',
@@ -311,7 +314,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type: 'icon' as const,
                 icon: BookOpen,
                 title: 'Tata Bahasa',
-                sub: 'Dasar',
+                sub: 'Pola Kalimat Dasar',
                 tone: 'bg-[var(--accent-soft)] text-[var(--accent)]',
                 action: () => onNavigate('kotoba'),
               },
@@ -323,34 +326,35 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   sound.playClick();
                   item.action();
                 }}
-                className="p-3.5 rounded-2xl bg-[var(--surface-secondary)]/85 hover:bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer group"
+                className="p-4 rounded-2xl bg-[var(--surface-secondary)]/75 hover:bg-[var(--surface-secondary)] border border-[var(--border)] hover:border-[var(--accent)]/50 flex flex-col justify-between gap-3 text-left transition-all hover:-translate-y-0.5 cursor-pointer group"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center justify-between w-full">
                   <div
-                    className={`w-11 h-11 rounded-full flex items-center justify-center text-lg font-bold shrink-0 kanji-font ${item.tone}`}
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center text-base font-bold shrink-0 kanji-font ${item.tone}`}
                   >
                     {item.type === 'char' ? item.char : <item.icon className="w-5 h-5" />}
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[var(--text-primary)] truncate">
-                      {item.title}
-                    </div>
-                    <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                      {item.sub}
-                    </div>
+                  <ArrowRight className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 transition-all" />
+                </div>
+
+                <div>
+                  <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-snug">
+                    {item.title}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                    {item.sub}
                   </div>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] shrink-0" />
               </button>
             ))}
           </div>
         </div>
 
-        {/* Right 5 cols: Aktivitas Terbaru (Timeline Vertikal Data Riil) */}
-        <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-3">
+        {/* Right 5 cols: Aktivitas Terbaru (Top-Aligned Structured Timeline) */}
+        <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[var(--text-primary)]" />
+              <History className="w-4 h-4 text-[var(--accent)]" />
               <h2 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
                 Aktivitas Terbaru
               </h2>
@@ -358,7 +362,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('analitik')}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Lihat Semua</span>
               <ArrowRight className="w-3 h-3" />
@@ -366,17 +370,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
 
           {(stats?.quizHistory || []).length === 0 ? (
-            <div className="flex-1 flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[var(--surface-secondary)]/70 border border-[var(--border)]">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+            <div className="flex-1 flex items-center justify-between gap-3 px-4 py-4 rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border)]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
                   <Trophy className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                  <div className="text-xs font-bold text-[var(--text-primary)]">
                     Belum ada aktivitas latihan
                   </div>
-                  <div className="text-[11px] text-[var(--text-secondary)] truncate">
-                    Mulai kuis pertama untuk mencatat progres Anda
+                  <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                    Mulai kuis pertama untuk mencatat progresmu
                   </div>
                 </div>
               </div>
@@ -386,42 +390,48 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   sound.playClick();
                   onNavigate('latihan');
                 }}
-                className="px-3 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-[11px] font-bold shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold shrink-0 cursor-pointer"
               >
                 Mulai
               </button>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {(stats?.quizHistory || []).slice(-3).reverse().map((q, idx) => (
-                <div
-                  key={`${q.date}-${idx}`}
-                  className="flex items-center justify-between gap-2.5 text-xs"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2
-                      className={`w-4 h-4 shrink-0 ${
-                        idx === 0 ? 'text-[var(--accent)]' : 'text-[var(--success)]'
-                      }`}
-                    />
-                    <div
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                        idx === 0
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                          : 'bg-[var(--success-bg)] text-[var(--success)]'
-                      }`}
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
+            <div className="divide-y divide-[var(--divider)]">
+              {(stats?.quizHistory || []).slice(-3).reverse().map((q, idx) => {
+                const pct = Math.round((q.score / (q.total || 1)) * 100);
+                return (
+                  <div
+                    key={`${q.date}-${idx}`}
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                          pct >= 75
+                            ? 'bg-[var(--success-bg)] text-[var(--success)]'
+                            : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        }`}
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-[var(--text-primary)] capitalize truncate">
+                          Latihan {q.subject}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          Skor {q.score}/{q.total} · {pct}%
+                        </p>
+                      </div>
                     </div>
-                    <span className="font-semibold text-[var(--text-primary)] truncate capitalize">
-                      Latihan {q.subject} ({q.score}/{q.total})
+                    <span className="text-[11px] font-medium text-[var(--text-secondary)] shrink-0">
+                      {new Date(q.date).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                      })}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[var(--text-secondary)] shrink-0">
-                    {new Date(q.date).toLocaleDateString('id-ID')}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -7,7 +7,8 @@ interface QuizHistoryItem {
   timestamp?: number;
   score: number;
   total?: number;
-  category?: string;
+  subject?: string;
+  mode?: string;
 }
 
 interface LearningStatsWidgetProps {
@@ -35,9 +36,10 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
   learnedGrammarCount = 0,
   totalKotoba = 2910,
   totalKanji = 424,
-  totalGrammar = 120,
+  totalGrammar = 10,
 }) => {
   const [range, setRange] = useState<TimeRange>('30D');
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const filteredHistory = useMemo(() => {
     const days = TIME_RANGES.find((r) => r.id === range)?.days ?? 30;
@@ -62,49 +64,65 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
     return Math.round(sum / filteredHistory.length);
   }, [filteredHistory]);
 
-  const chartPoints = useMemo(() => {
-    const count = 7;
-    const recent = filteredHistory.slice(-count);
-    const values = Array.from({ length: count }, (_, idx) => {
-      const item = recent[idx];
-      if (!item) return 0;
+  // Build real points only from actual recorded quiz sessions (never pad missing slots with 0%)
+  const realPoints = useMemo(() => {
+    const recent = filteredHistory.slice(-8);
+    return recent.map((item, idx) => {
       const pct = item.total && item.total > 0 ? Math.round((item.score / item.total) * 100) : item.score;
-      return Math.min(100, Math.max(0, pct));
+      const clamped = Math.min(100, Math.max(0, pct));
+      const dateStr = item.date
+        ? new Date(item.date).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
+        : `Sesi ${idx + 1}`;
+      return {
+        label: dateStr,
+        subject: item.subject || 'Latihan',
+        accuracy: clamped,
+      };
     });
-    const width = 420;
-    const height = 124;
+  }, [filteredHistory]);
+
+  const svgChart = useMemo(() => {
+    const width = 460;
+    const height = 136;
     const padLeft = 36;
-    const padRight = 14;
-    const padTop = 24;
-    const padBottom = 10;
+    const padRight = 18;
+    const padTop = 20;
+    const padBottom = 22;
     const usableW = width - padLeft - padRight;
     const usableH = height - padTop - padBottom;
 
-    const coords = values.map((val, i) => {
-      const x = padLeft + (i / (count - 1)) * usableW;
-      const y = padTop + usableH - (val / 100) * usableH;
-      return { x, y, val };
+    const count = realPoints.length;
+    const coords = realPoints.map((pt, i) => {
+      const x = count === 1 ? padLeft + usableW / 2 : padLeft + (i / (count - 1)) * usableW;
+      const y = padTop + usableH - (pt.accuracy / 100) * usableH;
+      return { ...pt, x, y };
     });
 
-    const linePath = coords
-      .map((pt, i, arr) => {
-        if (i === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-        const prev = arr[i - 1];
-        const midX = ((prev.x + pt.x) / 2).toFixed(1);
-        return `C ${midX} ${prev.y.toFixed(1)}, ${midX} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-      })
-      .join(' ');
+    const linePath =
+      coords.length >= 2
+        ? coords
+            .map((pt, i, arr) => {
+              if (i === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+              const prev = arr[i - 1];
+              const midX = ((prev.x + pt.x) / 2).toFixed(1);
+              return `C ${midX} ${prev.y.toFixed(1)}, ${midX} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+            })
+            .join(' ')
+        : '';
 
     const baselineY = (padTop + usableH).toFixed(1);
-    const areaPath = `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baselineY} L ${coords[0].x.toFixed(1)} ${baselineY} Z`;
+    const areaPath =
+      coords.length >= 2
+        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baselineY} L ${coords[0].x.toFixed(1)} ${baselineY} Z`
+        : '';
 
     const gridLines = [100, 75, 50, 25, 0].map((pct) => ({
       pct,
       y: padTop + usableH - (pct / 100) * usableH,
     }));
 
-    return { coords, linePath, areaPath, gridLines, width, height, padLeft, padRight };
-  }, [filteredHistory]);
+    return { coords, linePath, areaPath, gridLines, width, height, padLeft, padRight, padTop, usableH };
+  }, [realPoints]);
 
   const kotobaPct = totalKotoba > 0 ? Math.min(100, Math.round((learnedKotobaCount / totalKotoba) * 100)) : 0;
   const kanjiPct = totalKanji > 0 ? Math.min(100, Math.round((learnedKanjiCount / totalKanji) * 100)) : 0;
@@ -114,33 +132,41 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
     { label: 'Kosakata', value: `${kotobaPct}%`, dotClass: 'bg-[var(--accent)]' },
     { label: 'Kanji', value: `${kanjiPct}%`, dotClass: 'bg-[var(--primary)]' },
     { label: 'Grammar', value: `${grammarPct}%`, dotClass: 'bg-[var(--success)]' },
-    { label: 'Akurasi', value: `${avgAccuracy}%`, dotClass: 'bg-[#7FA8C9]' },
+    { label: 'Akurasi', value: `${avgAccuracy}%`, dotClass: 'bg-[var(--secondary)]' },
   ];
 
-  const lastPt = chartPoints.coords[chartPoints.coords.length - 1];
+  const activePoint = hoverIdx !== null ? svgChart.coords[hoverIdx] : svgChart.coords[svgChart.coords.length - 1];
 
   return (
-    <div className="h-full bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-2">
+    <div className="h-full bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-3">
+      {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-[var(--text-primary)]" />
-          <h3 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
-            Progress Belajar
-          </h3>
+          <div className="w-7 h-7 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+            <BarChart3 className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
+              Progress Belajar
+            </h3>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 p-0.5 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)]">
           {TIME_RANGES.map((item) => {
             const active = range === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setRange(item.id)}
-                className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                onClick={() => {
+                  setRange(item.id);
+                  setHoverIdx(null);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-2xs'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)]'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {item.label}
@@ -150,94 +176,137 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
         </div>
       </div>
 
-      {/* Smooth Minimalist SVG Line Chart */}
-      <div className="relative">
-        <svg
-          viewBox={`0 0 ${chartPoints.width} ${chartPoints.height}`}
-          className="w-full h-32 overflow-visible"
-          role="img"
-          aria-label="Grafik perkembangan belajar"
-        >
-          <defs>
-            <linearGradient id="zenoraProgressArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
+      {/* Chart or Empty State */}
+      {realPoints.length === 0 ? (
+        <div className="flex-1 min-h-[136px] flex flex-col items-center justify-center text-center px-4 py-5 rounded-xl bg-[var(--surface-secondary)]/60 border border-[var(--border)]">
+          <p className="text-xs font-bold text-[var(--text-primary)]">
+            Belum ada riwayat kuis pada periode {range}
+          </p>
+          <p className="text-[11px] text-[var(--text-secondary)] mt-1 max-w-xs">
+            Selesaikan latihan Kosakata, Kanji, atau Grammar untuk melihat tren perkembangan akurasimu.
+          </p>
+        </div>
+      ) : (
+        <div className="relative">
+          <svg
+            viewBox={`0 0 ${svgChart.width} ${svgChart.height}`}
+            className="w-full h-36 overflow-visible"
+            role="img"
+            aria-label="Grafik perkembangan belajar"
+            onMouseLeave={() => setHoverIdx(null)}
+          >
+            <defs>
+              <linearGradient id="zenoraDashboardStatsFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
 
-          {chartPoints.gridLines.map((g) => (
-            <g key={g.pct}>
-              <line
-                x1={chartPoints.padLeft}
-                x2={chartPoints.width - chartPoints.padRight}
-                y1={g.y}
-                y2={g.y}
-                stroke="var(--divider)"
-                strokeWidth="1"
+            {svgChart.gridLines.map((g) => (
+              <g key={g.pct}>
+                <line
+                  x1={svgChart.padLeft}
+                  x2={svgChart.width - svgChart.padRight}
+                  y1={g.y}
+                  y2={g.y}
+                  stroke="var(--divider)"
+                  strokeWidth="1"
+                />
+                <text
+                  x={svgChart.padLeft - 8}
+                  y={g.y + 3}
+                  textAnchor="end"
+                  fontSize="10"
+                  fill="var(--text-secondary)"
+                >
+                  {g.pct}%
+                </text>
+              </g>
+            ))}
+
+            {svgChart.areaPath && <path d={svgChart.areaPath} fill="url(#zenoraDashboardStatsFill)" />}
+            {svgChart.linePath && (
+              <path
+                d={svgChart.linePath}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
-              <text
-                x={chartPoints.padLeft - 8}
-                y={g.y + 3}
-                textAnchor="end"
-                fontSize="10"
-                fill="var(--text-secondary)"
+            )}
+
+            {svgChart.coords.map((pt, idx) => (
+              <g key={`${pt.label}-${idx}`} onMouseEnter={() => setHoverIdx(idx)} className="cursor-pointer">
+                <rect
+                  x={pt.x - 18}
+                  y={svgChart.padTop}
+                  width="36"
+                  height={svgChart.usableH}
+                  fill="transparent"
+                />
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={hoverIdx === idx || idx === svgChart.coords.length - 1 ? 4.5 : 3.2}
+                  fill="var(--accent)"
+                  stroke="var(--bg-card)"
+                  strokeWidth="2"
+                />
+                <text
+                  x={pt.x}
+                  y={svgChart.height - 4}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fill="var(--text-secondary)"
+                >
+                  {pt.label}
+                </text>
+              </g>
+            ))}
+
+            {activePoint && (
+              <g
+                transform={`translate(${Math.min(
+                  svgChart.width - 78,
+                  Math.max(svgChart.padLeft, activePoint.x - 24)
+                )}, ${Math.max(0, activePoint.y - 24)})`}
               >
-                {g.pct}%
-              </text>
-            </g>
-          ))}
+                <rect width="48" height="18" rx="6" fill="var(--primary)" />
+                <text
+                  x="24"
+                  y="12"
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill="var(--primary-foreground)"
+                >
+                  {activePoint.accuracy}%
+                </text>
+              </g>
+            )}
+          </svg>
 
-          <path d={chartPoints.areaPath} fill="url(#zenoraProgressArea)" />
-
-          <path
-            d={chartPoints.linePath}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {chartPoints.coords.map((pt, idx) => (
-            <circle
-              key={idx}
-              cx={pt.x}
-              cy={pt.y}
-              r={idx === chartPoints.coords.length - 1 ? 4 : 3.2}
-              fill="var(--accent)"
-              stroke="var(--bg-card)"
-              strokeWidth="1.8"
-            />
-          ))}
-
-          {lastPt && (
-            <g transform={`translate(${Math.min(chartPoints.width - 40, lastPt.x - 18)}, ${Math.max(0, lastPt.y - 24)})`}>
-              <rect width="36" height="18" rx="6" fill="var(--primary)" />
-              <text
-                x="18"
-                y="12"
-                textAnchor="middle"
-                fontSize="10"
-                fontWeight="700"
-                fill="var(--primary-foreground)"
-              >
-                {avgAccuracy}%
-              </text>
-            </g>
+          {realPoints.length === 1 && (
+            <p className="text-[11px] text-[var(--text-secondary)] text-center -mt-1">
+              1 sesi tercatat ({realPoints[0].subject}: {realPoints[0].accuracy}%) — tambah sesi lagi untuk melihat garis tren.
+            </p>
           )}
-        </svg>
-      </div>
+        </div>
+      )}
 
-      {/* Clean Centered Legend Row */}
-      <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7 pt-1">
+      {/* Legend with Real Percentages */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[var(--divider)]">
         {legends.map((item) => (
           <div
             key={item.label}
-            title={`${item.label}: ${item.value}`}
-            className="flex items-center gap-1.5 text-xs"
+            className="flex items-center justify-between sm:justify-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--surface-secondary)]/60 text-xs"
           >
-            <span className={`w-2.5 h-2.5 rounded-full ${item.dotClass}`} />
-            <span className="text-[var(--text-secondary)] font-medium">{item.label}</span>
+            <span className="flex items-center gap-1.5 text-[var(--text-secondary)] font-medium">
+              <span className={`w-2 h-2 rounded-full ${item.dotClass}`} />
+              {item.label}
+            </span>
+            <span className="font-bold text-[var(--text-primary)]">{item.value}</span>
           </div>
         ))}
       </div>
