@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, Suspense, lazy } from 'react';
 import { 
   X, 
   Volume2, 
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { KanjiItem, KanjiSentenceExample } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
-import { KanjiStrokeViewer } from './KanjiStrokeViewer';
+const KanjiStrokeViewer = lazy(() => import('./KanjiStrokeViewer').then((m) => ({ default: m.KanjiStrokeViewer })));
 import { getKanjiSentences } from '../data/kanjiSentencesData';
 import { SentenceCard } from './SentenceCard';
 import { FuriganaText } from './FuriganaText';
@@ -537,7 +537,9 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
             {/* TAB 1: VISUAL STROKE ORDER VIEWER */}
             {activeTab === 'goresan' && (
               <div className="p-6">
-                <KanjiStrokeViewer kanji={kanji.kanji} strokeCount={kanji.strokeCount} />
+                <Suspense fallback={<div className="p-6 text-center text-xs text-[var(--text-secondary)]">Memuat animasi urutan goresan...</div>}>
+                  <KanjiStrokeViewer kanji={kanji.kanji} strokeCount={kanji.strokeCount} />
+                </Suspense>
 
                 {/* Stroke step descriptions below */}
                 {kanji.strokeOrderGuide && kanji.strokeOrderGuide.length > 0 && (

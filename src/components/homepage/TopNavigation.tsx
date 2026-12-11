@@ -21,6 +21,7 @@ interface TopNavigationProps {
   onOpenAuth: () => void;
   onNavigateToProfile?: () => void;
   user: any;
+  displayName?: string;
   soundEnabled: boolean;
   setSoundEnabled: (val: boolean) => void;
   isSyncing?: boolean;
@@ -36,6 +37,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onOpenAuth,
   onNavigateToProfile,
   user,
+  displayName,
   soundEnabled,
   setSoundEnabled,
   onOpenMobileMenu,
@@ -210,7 +212,11 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
             title={user ? `${user.email?.split('@')[0] || 'Profil'} — Buka Profil` : 'Masuk / Daftar Akun'}
           >
             <div className="w-8 h-8 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-xs">
-              {user?.email ? user.email.charAt(0).toUpperCase() : 'S'}
+              {displayName
+                ? displayName.charAt(0).toUpperCase()
+                : user?.email
+                ? user.email.charAt(0).toUpperCase()
+                : 'S'}
             </div>
           </button>
         </div>

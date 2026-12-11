@@ -254,7 +254,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 <ShieldCheck className="w-4 h-4 text-[var(--primary)]" />
                 ZENORA Executive CMS · Console Administrator
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#27B99A]/15 border border-[#27B99A]/30 text-[#27B99A] text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--success)]/15 border border-[var(--success)]/30 text-[var(--success)] text-xs font-bold">
                 Live Production
               </span>
             </div>
@@ -301,7 +301,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 onClick={() => { sound.playClick(); setActiveAdminTab(tab.id as any); }}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#2866B5] to-[#4389D4] text-white shadow-md'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--accent)] text-white shadow-md'
                     : 'bg-[var(--bg-elevated)] hover:bg-[var(--primary)]/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
                 }`}
               >
@@ -316,8 +316,8 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-[var(--bg-card)] border border-[#27B99A]/40 text-[#27B99A] text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2 animate-slide-up">
-          <CheckCircle2 className="w-5 h-5 text-[#27B99A]" />
+        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--success)]/40 text-[var(--success)] text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2 animate-slide-up">
+          <CheckCircle2 className="w-5 h-5 text-[var(--success)]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -358,7 +358,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
 
             <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--primary)]/25 space-y-2 card-interactive">
               <span className="text-[11px] font-mono font-bold text-[var(--text-muted)] uppercase">Total Kanji Interaktif</span>
-              <span className="text-3xl font-black text-[#69C9DF] font-['Manrope'] block">
+              <span className="text-3xl font-black text-[var(--accent)] font-['Manrope'] block">
                 {KANJI_DATA.length}
               </span>
               <p className="text-xs text-[var(--text-secondary)]">Kanji N5 & N4 dengan coretan</p>
@@ -421,10 +421,10 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
 
             <div 
               onClick={() => { sound.playClick(); setActiveAdminTab('cbt'); }}
-              className="p-6 rounded-2xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[#69C9DF]/30 cursor-pointer card-interactive flex flex-col justify-between"
+              className="p-6 rounded-2xl bg-gradient-to-br from-[#111F38] to-[#172945] border border-[var(--accent)]/30 cursor-pointer card-interactive flex flex-col justify-between"
             >
               <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 flex items-center justify-center text-[#69C9DF]">
+                <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--accent)]/30 flex items-center justify-center text-[var(--accent)]">
                   <FileCheck className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-black text-[var(--text-primary)] font-['Manrope']">Kelola Bank Soal CBT</h3>
@@ -432,7 +432,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   Kelola paket latihan soal JLPT N5, JLPT N4, JFT-Basic A2, dan Ujian Keahlian Tokutei Ginou.
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#69C9DF] pt-4 block">Buka Bank Soal →</span>
+              <span className="text-xs font-bold text-[var(--accent)] pt-4 block">Buka Bank Soal →</span>
             </div>
 
             <div 
@@ -542,7 +542,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                       </td>
                       <td className="p-4 text-[var(--text-primary)] font-medium max-w-xs">{item.arti}</td>
                       <td className="p-4">
-                        <span className="px-2.5 py-1 rounded-md bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 text-[10px] font-bold text-[#69C9DF]">
+                        <span className="px-2.5 py-1 rounded-md bg-[var(--bg-sidebar)] border border-[var(--primary)]/25 text-[10px] font-bold text-[var(--accent)]">
                           {item.kategori}
                         </span>
                       </td>
@@ -686,7 +686,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
           <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[#83B7EE]">
+                <div className="p-3 rounded-2xl bg-[var(--primary-deep)]/20 border border-[var(--primary)]/40 text-[var(--secondary)]">
                   <Megaphone className="w-6 h-6" />
                 </div>
                 <div>
@@ -696,7 +696,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[var(--primary)]/20 border border-[var(--primary)]/40 text-[#83B7EE] text-xs font-bold font-mono">
+              <span className="px-3 py-1 rounded-full bg-[var(--primary)]/20 border border-[var(--primary)]/40 text-[var(--secondary)] text-xs font-bold font-mono">
                 {announcements.length} Pengumuman Aktif
               </span>
             </div>
@@ -771,7 +771,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             {/* Existing Announcements List */}
             <div className="space-y-3 pt-2">
               <h4 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#83B7EE]" />
+                <Bell className="w-4 h-4 text-[var(--secondary)]" />
                 Daftar Riwayat Pengumuman
               </h4>
 

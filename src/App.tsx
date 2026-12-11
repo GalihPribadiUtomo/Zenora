@@ -36,6 +36,11 @@ import {
   applyThemeToDocument,
   syncThemeToSupabase
 } from './utils/themeService';
+import {
+  getStoredDisplayName,
+  PROFILE_CHANGED_EVENT,
+  saveLastVisitedBab
+} from './utils/profileService';
 import { X, Lock } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 
@@ -93,6 +98,13 @@ export function App() {
 
   // Selected Bab in Kotoba section
   const [selectedBab, setSelectedBab] = useState<number | null>(null);
+  const [profileDisplayName, setProfileDisplayName] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const localName = localStorage.getItem('zenora_profile_name');
+      if (localName && localName.trim()) return localName.trim();
+    }
+    return 'Pelajar';
+  });
   const [practiceBab, setPracticeBab] = useState<number | null>(null);
   const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic'>('18-modes');
   const [practiceExamPackageId, setPracticeExamPackageId] = useState<string | undefined>(undefined);
@@ -106,6 +118,24 @@ export function App() {
   const [isGuest, setIsGuest] = useState<boolean>(
     () => typeof window !== 'undefined' && sessionStorage.getItem(GUEST_SESSION_KEY) === 'true'
   );
+
+  useEffect(() => {
+    setProfileDisplayName(getStoredDisplayName(user));
+  }, [user]);
+
+  useEffect(() => {
+    const onProfileChanged = () => {
+      setProfileDisplayName(getStoredDisplayName(user));
+    };
+    window.addEventListener(PROFILE_CHANGED_EVENT, onProfileChanged);
+    return () => window.removeEventListener(PROFILE_CHANGED_EVENT, onProfileChanged);
+  }, [user]);
+
+  useEffect(() => {
+    if (selectedBab !== null) {
+      saveLastVisitedBab(selectedBab);
+    }
+  }, [selectedBab]);
   const [isSyncing, setIsSyncing] = useState(false);
   const [authCallbackError, setAuthCallbackError] = useState<string>('');
   const [accessState, setAccessState] = useState<'unauthenticated' | 'checking' | 'allowed' | 'denied'>(
@@ -559,6 +589,7 @@ export function App() {
           onOpenAuth={() => setAuthOpen(true)}
           onNavigateToProfile={() => setActiveTab('profil')}
           user={user}
+          displayName={profileDisplayName}
           soundEnabled={soundEnabled}
           setSoundEnabled={setSoundEnabled}
           isSyncing={isSyncing}
@@ -583,7 +614,7 @@ export function App() {
                 setActiveTab(tab);
               }}
               onNavigateToPlanner={() => setActiveTab('ai-planner')}
-              userName={user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Pelajar'}
+              userName={profileDisplayName}
               learnedKotobaIds={stats.learnedKotobaIds}
               learnedKanjiIds={stats.learnedKanjiIds}
               learnedKotobaCount={stats.learnedKotobaIds.length}

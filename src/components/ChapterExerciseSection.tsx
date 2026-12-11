@@ -81,10 +81,10 @@ const ICON_COMPONENTS: Record<string, React.FC<{ className?: string }>> = {
   switch (category) {
     case 'Dasar':
       return {
-        badgeBg: 'bg-gradient-to-br from-[#2866B5] to-[#55BDD2]',
+        badgeBg: 'bg-gradient-to-br from-[var(--primary-deep)] to-[#55BDD2]',
         badgeShadow: 'shadow-[0_4px_14px_rgba(85,189,210,0.3)]',
-        badgeBorder: 'border-[#83B7EE]/35',
-        pillBg: 'bg-[#55BDD2]/15 text-[#2866B5] border-[#55BDD2]/35',
+        badgeBorder: 'border-[var(--secondary)]/35',
+        pillBg: 'bg-[#55BDD2]/15 text-[var(--primary-deep)] border-[#55BDD2]/35',
         pillIcon: Sparkles,
         hoverBorder: 'hover:border-[#55BDD2]/60'
       };
@@ -92,29 +92,29 @@ const ICON_COMPONENTS: Record<string, React.FC<{ className?: string }>> = {
       return {
         badgeBg: 'bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)]',
         badgeShadow: 'shadow-[0_4px_14px_rgba(57,120,214,0.3)]',
-        badgeBorder: 'border-[#83B7EE]/35',
+        badgeBorder: 'border-[var(--secondary)]/35',
         pillBg: 'bg-[var(--primary)]/15 text-[var(--primary)] border-[var(--primary)]/30',
         pillIcon: BookOpen,
         hoverBorder: 'hover:border-[var(--primary)]/60'
       };
     case 'Keterampilan':
       return {
-        badgeBg: 'bg-gradient-to-br from-[#27B99A] to-[#4389D4]',
+        badgeBg: 'bg-gradient-to-br from-[var(--success)] to-[var(--accent)]',
         badgeShadow: 'shadow-[0_4px_14px_rgba(39,185,154,0.3)]',
-        badgeBorder: 'border-[#27B99A]/35',
-        pillBg: 'bg-[#27B99A]/15 text-[#27B99A] border-[#27B99A]/30',
+        badgeBorder: 'border-[var(--success)]/35',
+        pillBg: 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30',
         pillIcon: PenTool,
-        hoverBorder: 'hover:border-[#27B99A]/60'
+        hoverBorder: 'hover:border-[var(--success)]/60'
       };
     case 'Ujian & Review':
     default:
       return {
-        badgeBg: 'bg-gradient-to-br from-[#E9B45E] to-[#E56B78]',
+        badgeBg: 'bg-gradient-to-br from-[var(--warning)] to-[var(--destructive)]',
         badgeShadow: 'shadow-[0_4px_14px_rgba(233,180,94,0.3)]',
-        badgeBorder: 'border-[#E9B45E]/35',
-        pillBg: 'bg-[#E9B45E]/15 text-[#C48B28] border-[#E9B45E]/35',
+        badgeBorder: 'border-[var(--warning)]/35',
+        pillBg: 'bg-[var(--warning)]/15 text-[#C48B28] border-[var(--warning)]/35',
         pillIcon: Award,
-        hoverBorder: 'hover:border-[#E9B45E]/60'
+        hoverBorder: 'hover:border-[var(--warning)]/60'
       };
   }
 };
@@ -369,7 +369,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
 
     ctx.lineWidth = 6;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#3978D6';
+    ctx.strokeStyle = 'var(--accent)';
     ctx.lineTo(clientX - rect.left, clientY - rect.top);
     ctx.stroke();
   };
@@ -406,7 +406,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
 
     return (
       <div className="p-6 sm:p-10 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-center text-[var(--text-primary)] space-y-6 shadow-[var(--card-shadow)]">
-        <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-[#2866B5] to-[#55BDD2] p-0.5 shadow-[0_8px_24px_rgba(40,102,181,0.28)] flex items-center justify-center">
+        <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-[var(--primary-deep)] to-[#55BDD2] p-0.5 shadow-[0_8px_24px_rgba(40,102,181,0.28)] flex items-center justify-center">
           <Award className="w-10 h-10 text-white animate-bounce" />
         </div>
 
@@ -437,7 +437,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
           <button
             type="button"
             onClick={() => handleStartMode(activeMode!)}
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#2866B5] to-[#4389D4] hover:brightness-110 text-white font-bold text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--accent)] hover:brightness-110 text-white font-bold text-sm shadow-md transition-all active:scale-95 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 text-white" />
             <span>Ulangi Mode Ini</span>
@@ -479,8 +479,8 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                 key={idx}
                 className={`p-4 rounded-2xl border space-y-2 ${
                   item.isCorrect
-                    ? 'bg-[#27B99A]/10 border-[#27B99A]/30'
-                    : 'bg-[#E56B78]/10 border-[#E56B78]/30'
+                    ? 'bg-[var(--success)]/10 border-[var(--success)]/30'
+                    : 'bg-[var(--destructive)]/10 border-[var(--destructive)]/30'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -488,7 +488,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-mono font-bold text-[var(--text-muted)]">Soal #{idx + 1}</span>
                       <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                        item.isCorrect ? 'bg-[#27B99A]/20 text-[#27B99A]' : 'bg-[#E56B78]/20 text-[#E56B78]'
+                        item.isCorrect ? 'bg-[var(--success)]/20 text-[var(--success)]' : 'bg-[var(--destructive)]/20 text-[var(--destructive)]'
                       }`}>
                         {item.isCorrect ? 'Benar' : 'Salah'}
                       </span>
@@ -512,13 +512,13 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)]">
                     <span className="text-[10px] text-[var(--text-muted)] block">Jawaban Anda</span>
-                    <span className={`font-bold ${item.isCorrect ? 'text-[#27B99A]' : 'text-[#E56B78]'}`}>
+                    <span className={`font-bold ${item.isCorrect ? 'text-[var(--success)]' : 'text-[var(--destructive)]'}`}>
                       {item.userAnswer}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)]">
                     <span className="text-[10px] text-[var(--text-muted)] block">Jawaban Benar</span>
-                    <span className="font-bold text-[#27B99A]">{item.question.correctAnswer}</span>
+                    <span className="font-bold text-[var(--success)]">{item.question.correctAnswer}</span>
                   </div>
                 </div>
 
@@ -956,7 +956,7 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
                 }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-gradient-to-r from-[#2866B5] to-[#4389D4] text-white shadow-md'
+                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--accent)] text-white shadow-md'
                     : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border)]'
                 }`}
               >

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookX,
   ArrowRight,
@@ -23,6 +23,7 @@ import { computeGamificationSummary } from '../utils/gamificationEngine';
 import { sound } from '../utils/audio';
 import { KanjiItem, UserStats } from '../types';
 import { TOTAL_KANJI_COUNT, TOTAL_KOTOBA_COUNT } from '../constants/curriculumStats';
+import { getLastVisitedBab, LAST_BAB_CHANGED_EVENT } from '../utils/profileService';
 
 export interface HomeDashboardProps {
   onNavigate: (tab: 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan' | 'analitik') => void;
@@ -60,6 +61,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const [srsOpen, setSrsOpen] = useState(false);
   const [mistakesOpen, setMistakesOpen] = useState(false);
   const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
+  const [lastBab, setLastBab] = useState<number>(() => getLastVisitedBab());
+
+  useEffect(() => {
+    const onBabChanged = (e: Event) => {
+      const next = (e as CustomEvent<number>).detail;
+      if (typeof next === 'number' && next >= 1 && next <= 50) {
+        setLastBab(next);
+      }
+    };
+    window.addEventListener(LAST_BAB_CHANGED_EVENT, onBabChanged);
+    return () => window.removeEventListener(LAST_BAB_CHANGED_EVENT, onBabChanged);
+  }, []);
 
   const totalKanji = TOTAL_KANJI_COUNT; // 424
   const totalKotoba = TOTAL_KOTOBA_COUNT; // 2910
@@ -172,7 +185,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   Minna no Nihongo
                 </h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Bab 1 – Pelajaran Dasar
+                  Bab {lastBab} – Pelajaran {lastBab === 1 ? 'Dasar' : 'Aktif'}
                 </p>
               </div>
 
@@ -194,7 +207,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type="button"
                 onClick={() => {
                   sound.playClick();
-                  onSelectChapter(1);
+                  onSelectChapter(lastBab);
                 }}
                 className="w-full sm:w-auto self-start px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >

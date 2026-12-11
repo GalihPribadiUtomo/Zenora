@@ -55,7 +55,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 // ── Category Metadata ──
 const CATEGORY_META: Record<SswCategoryType, { label: string; icon: LucideIcon; color: string; bg: string }> = {
-  pengenalan: { label: 'Pengenalan Bidang', icon: BookOpen, color: 'text-[var(--secondary-accent)]', bg: 'bg-[#69C9DF]/15 border-[#69C9DF]/30' },
+  pengenalan: { label: 'Pengenalan Bidang', icon: BookOpen, color: 'text-[var(--secondary-accent)]', bg: 'bg-[var(--accent)]/15 border-[var(--accent)]/30' },
   kosakata: { label: 'Kosakata Kerja', icon: Languages, color: 'text-[#E9BD72]', bg: 'bg-[#E9BD72]/15 border-[#E9BD72]/30' },
   komunikasi: { label: 'Komunikasi Kerja', icon: MessageSquare, color: 'text-[#45C6A5]', bg: 'bg-[#45C6A5]/15 border-[#45C6A5]/30' },
   keterampilan: { label: 'Keterampilan & K3', icon: ShieldCheck, color: 'text-[var(--primary-deep)]', bg: 'bg-[var(--primary-deep)]/15 border-[var(--primary-deep)]/30' },
@@ -77,7 +77,7 @@ const SECTOR_ACCENTS: Record<SswSectorId, { gradient: string; glow: string; bord
   manufacturing: {
     gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[#172554]',
     glow: 'rgba(50,155,255,0.3)',
-    border: 'border-[#69C9DF]/40'
+    border: 'border-[var(--accent)]/40'
   },
   agriculture: {
     gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[#064E3B]',
@@ -87,7 +87,7 @@ const SECTOR_ACCENTS: Record<SswSectorId, { gradient: string; glow: string; bord
   hospitality: {
     gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]',
     glow: 'rgba(131, 183, 238,0.3)',
-    border: 'border-[#83B7EE]/40'
+    border: 'border-[var(--secondary)]/40'
   },
   building_cleaning: {
     gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]',
@@ -284,7 +284,7 @@ export const SswSection: React.FC<SswSectionProps> = ({
                 <div className="space-y-2">
                   <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[var(--text-primary)] tracking-tight font-['Manrope'] leading-[1.1]">
                     Your Journey to <br />
-                    <span className="bg-gradient-to-r from-[var(--primary)] via-[var(--primary-deep)] to-[#69C9DF] bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-[var(--primary)] via-[var(--primary-deep)] to-[var(--accent)] bg-clip-text text-transparent">
                       Work in Japan
                     </span>
                   </h1>
@@ -435,10 +435,10 @@ export const SswSection: React.FC<SswSectionProps> = ({
             </div>
 
             {/* Requirement 2 */}
-            <div className="rounded-2xl bg-[var(--bg-surface)] border border-[#69C9DF]/30 p-6 sm:p-8 space-y-5 shadow-lg flex flex-col justify-between hover:border-[#69C9DF]/60 transition-all">
+            <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--accent)]/30 p-6 sm:p-8 space-y-5 shadow-lg flex flex-col justify-between hover:border-[var(--accent)]/60 transition-all">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 text-[var(--secondary-accent)] text-xs font-bold font-mono">
+                  <span className="px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[var(--accent)]/30 text-[var(--secondary-accent)] text-xs font-bold font-mono">
                     Syarat #2 · Keterampilan Teknis
                   </span>
                   <span className="text-xs font-bold text-[var(--secondary-accent)] flex items-center gap-1">
@@ -466,7 +466,7 @@ export const SswSection: React.FC<SswSectionProps> = ({
                 </ul>
               </div>
 
-              <div className="pt-4 border-t border-[#69C9DF]/15 flex items-center justify-between">
+              <div className="pt-4 border-t border-[var(--accent)]/15 flex items-center justify-between">
                 <span className="text-xs text-[var(--text-muted)]">6 Sektor Industri Resmi</span>
                 <span className="text-xs font-bold text-[var(--secondary-accent)]">Pilih Sektor di Bawah ↓</span>
               </div>
@@ -611,7 +611,7 @@ export const SswSection: React.FC<SswSectionProps> = ({
                     </div>
                     <div className="w-full h-1.5 rounded-full bg-[var(--bg-sidebar)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] transition-all"
+                        className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -777,7 +777,7 @@ export const SswSection: React.FC<SswSectionProps> = ({
           </div>
 
           {/* Timeline Nodes */}
-          <div className="space-y-3 relative before:absolute before:inset-0 before:left-7 before:w-0.5 before:bg-gradient-to-b before:from-[var(--primary)] before:via-[#69C9DF] before:to-transparent">
+          <div className="space-y-3 relative before:absolute before:inset-0 before:left-7 before:w-0.5 before:bg-gradient-to-b before:from-[var(--primary)] before:via-[var(--accent)] before:to-transparent">
             {selectedSector.chapters.map((ch, idx) => {
               const catMeta = CATEGORY_META[ch.category];
               const CatIcon = catMeta.icon;
@@ -1331,7 +1331,7 @@ export const SswSection: React.FC<SswSectionProps> = ({
         {/* Progress bar */}
         <div className="w-full h-2 rounded-full bg-[var(--bg-sidebar)] overflow-hidden border border-[var(--primary)]/20">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] transition-all duration-300"
+            className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] transition-all duration-300"
             style={{ width: `${((quizCurrentIdx + 1) / totalQuestions) * 100}%` }}
           />
         </div>

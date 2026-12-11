@@ -11,34 +11,34 @@ const TONE_CLASSES: Record<AccentTone, { iconBg: string; iconText: string; badge
     bar: 'from-[var(--primary-deep)] to-[var(--primary)]',
   },
   sapphire: {
-    iconBg: 'bg-[#4389D4]/15 border-[#4389D4]/30',
-    iconText: 'text-[#4389D4]',
-    badge: 'bg-[#4389D4]/15 text-[#4389D4] border border-[#4389D4]/30',
-    bar: 'from-[#2866B5] to-[#83B7EE]',
+    iconBg: 'bg-[var(--accent)]/15 border-[var(--accent)]/30',
+    iconText: 'text-[var(--accent)]',
+    badge: 'bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30',
+    bar: 'from-[var(--primary-deep)] to-[var(--secondary)]',
   },
   cyan: {
     iconBg: 'bg-[var(--secondary-accent)]/15 border-[var(--secondary-accent)]/30',
     iconText: 'text-[var(--secondary-accent)]',
     badge: 'bg-[var(--secondary-accent)]/15 text-[var(--secondary-accent)] border border-[var(--secondary-accent)]/30',
-    bar: 'from-[#4389D4] to-[var(--secondary-accent)]',
+    bar: 'from-[var(--accent)] to-[var(--secondary-accent)]',
   },
   emerald: {
-    iconBg: 'bg-[#27B99A]/15 border-[#27B99A]/30',
-    iconText: 'text-[#27B99A]',
-    badge: 'bg-[#27B99A]/15 text-[#27B99A] border border-[#27B99A]/30',
-    bar: 'from-[#27B99A] to-[var(--secondary-accent)]',
+    iconBg: 'bg-[var(--success)]/15 border-[var(--success)]/30',
+    iconText: 'text-[var(--success)]',
+    badge: 'bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30',
+    bar: 'from-[var(--success)] to-[var(--secondary-accent)]',
   },
   gold: {
     iconBg: 'bg-[var(--accent-gold)]/15 border-[var(--accent-gold)]/30',
     iconText: 'text-[var(--accent-gold)]',
     badge: 'bg-[var(--accent-gold)]/15 text-[var(--accent-gold)] border border-[var(--accent-gold)]/30',
-    bar: 'from-[#E9B45E] to-[#83B7EE]',
+    bar: 'from-[var(--warning)] to-[var(--secondary)]',
   },
   danger: {
-    iconBg: 'bg-[#E56B78]/15 border-[#E56B78]/30',
-    iconText: 'text-[#E56B78]',
-    badge: 'bg-[#E56B78]/15 text-[#E56B78] border border-[#E56B78]/30',
-    bar: 'from-[#E56B78] to-[#E9B45E]',
+    iconBg: 'bg-[var(--destructive)]/15 border-[var(--destructive)]/30',
+    iconText: 'text-[var(--destructive)]',
+    badge: 'bg-[var(--destructive)]/15 text-[var(--destructive)] border border-[var(--destructive)]/30',
+    bar: 'from-[var(--destructive)] to-[var(--warning)]',
   },
 };
 
@@ -343,9 +343,9 @@ export const ActivityHeatmap: React.FC<{
   const activeDaysCount = days.filter((d) => d.count > 0).length;
 
   const getCellStyle = (count: number) => {
-    if (count >= 15) return 'bg-[#27B99A] border-[#27B99A] text-white';
+    if (count >= 15) return 'bg-[var(--success)] border-[var(--success)] text-white';
     if (count >= 8) return 'bg-[var(--primary)] border-[var(--primary)]';
-    if (count >= 3) return 'bg-[#83B7EE]/75 border-[#83B7EE]';
+    if (count >= 3) return 'bg-[var(--secondary)]/75 border-[var(--secondary)]';
     if (count >= 1) return 'bg-[var(--ice-blue)] border-[var(--soft-sky)]/50';
     return 'bg-[var(--bg-elevated)] border-[var(--border)]';
   };
@@ -383,9 +383,9 @@ export const ActivityHeatmap: React.FC<{
           <span>Kosong</span>
           <span className="w-3 h-3 rounded bg-[var(--bg-elevated)] border border-[var(--border)]" />
           <span className="w-3 h-3 rounded bg-[var(--ice-blue)] border border-[var(--soft-sky)]/50" />
-          <span className="w-3 h-3 rounded bg-[#83B7EE]/75" />
+          <span className="w-3 h-3 rounded bg-[var(--secondary)]/75" />
           <span className="w-3 h-3 rounded bg-[var(--primary)]" />
-          <span className="w-3 h-3 rounded bg-[#27B99A]" />
+          <span className="w-3 h-3 rounded bg-[var(--success)]" />
           <span>Tinggi</span>
         </div>
       </div>
@@ -418,8 +418,8 @@ export const ErrorState: React.FC<{
   message: string;
   onRetry?: () => void;
 }> = ({ message, onRetry }) => (
-  <div className="p-6 rounded-2xl bg-[#E56B78]/10 border border-[#E56B78]/30 text-center space-y-3">
-    <AlertTriangle className="w-7 h-7 text-[#E56B78] mx-auto" />
+  <div className="p-6 rounded-2xl bg-[var(--destructive)]/10 border border-[var(--destructive)]/30 text-center space-y-3">
+    <AlertTriangle className="w-7 h-7 text-[var(--destructive)] mx-auto" />
     <p className="text-sm font-bold text-[var(--text-primary)]">{message}</p>
     {onRetry && (
       <button

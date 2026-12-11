@@ -33,6 +33,11 @@ import {
   applyFuriganaPreference,
   FURIGANA_CHANGED_EVENT,
 } from '../utils/furiganaService';
+import {
+  getStoredDisplayName,
+  getStoredUsername,
+  saveLocalProfile,
+} from '../utils/profileService';
 
 interface ProfileSectionProps {
   stats: UserStats;
@@ -65,16 +70,8 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
   onOpenAdminAuth,
   onExitAdminMode,
 }) => {
-  const initialName =
-    user?.user_metadata?.full_name ||
-    user?.user_metadata?.name ||
-    localStorage.getItem('zenora_profile_name') ||
-    (user?.email ? user.email.split('@')[0] : 'Pelajar ZENORA');
-
-  const initialUsername =
-    user?.user_metadata?.username ||
-    localStorage.getItem('zenora_profile_username') ||
-    (user?.email ? user.email.split('@')[0] : 'tamu');
+  const initialName = getStoredDisplayName(user);
+  const initialUsername = getStoredUsername(user);
 
   const [displayName, setDisplayName] = useState<string>(initialName);
   const [username, setUsername] = useState<string>(initialUsername);
@@ -120,8 +117,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
     setSavingProfile(true);
     setProfileNotice(null);
     try {
-      localStorage.setItem('zenora_profile_name', cleanName);
-      if (cleanUser) localStorage.setItem('zenora_profile_username', cleanUser);
+      saveLocalProfile(cleanName, cleanUser || username);
 
       if (user && supabase) {
         const { error } = await supabase.auth.updateUser({

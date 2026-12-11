@@ -221,13 +221,13 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
 
   // Modern Midnight Japan stroke colors
   const strokeColors = [
-    '#3978D6', // Neon Purple Primary
-    '#69C9DF', // Electric Blue
+    'var(--accent)', // Neon Purple Primary
+    'var(--accent)', // Electric Blue
     '#45C6A5', // Success Mint
     '#7C6CF0', // Royal Violet
     '#E9BD72', // Achieve Gold
-    '#69C9DF', // Light Cyan
-    '#83B7EE', // Violet Glow
+    'var(--accent)', // Light Cyan
+    'var(--secondary)', // Violet Glow
     '#F2F6FC'  // Clean White
   ];
 
@@ -256,7 +256,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             key={`ghost-${i}`}
             d={d}
             fill="none"
-            stroke="#3978D6"
+            stroke="var(--accent)"
             strokeOpacity="0.22"
             strokeWidth="5"
             strokeLinecap="round"
@@ -367,7 +367,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             }}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-mono text-xs font-black transition-all ${
               viewMode === 'compound'
-                ? 'bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white border border-[var(--primary)]/50 shadow-md shadow-[var(--primary)]/20'
+                ? 'bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] text-white border border-[var(--primary)]/50 shadow-md shadow-[var(--primary)]/20'
                 : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
             }`}
           >
@@ -401,7 +401,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-black transition-all ${
               viewMode === 1
-                ? 'bg-gradient-to-r from-[#69C9DF] to-[#69C9DF] text-[var(--text-primary)] border border-[#69C9DF]/50 shadow-xs'
+                ? 'bg-gradient-to-r from-[var(--accent)] to-[var(--accent)] text-[var(--text-primary)] border border-[var(--accent)]/50 shadow-xs'
                 : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25'
             }`}
           >
@@ -422,9 +422,9 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
             {/* Delicate Crosshair Grid */}
             <div className="absolute inset-0 pointer-events-none">
               <svg className="w-full h-full" viewBox="0 0 109 109">
-                <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="#3978D6" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
-                <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="#3978D6" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
-                <circle cx="54.5" cy="54.5" r="50" stroke="#3978D6" strokeOpacity="0.15" strokeWidth="0.8" fill="none" />
+                <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
+                <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
+                <circle cx="54.5" cy="54.5" r="50" stroke="var(--accent)" strokeOpacity="0.15" strokeWidth="0.8" fill="none" />
               </svg>
             </div>
 
@@ -436,19 +436,19 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
           </div>
 
           {/* Box 2: Kecil / Pengikut Character */}
-          <div className="relative aspect-square rounded-2xl bg-[var(--bg-sidebar)] border border-[#69C9DF]/30 shadow-lg flex flex-col items-center justify-center overflow-hidden">
+          <div className="relative aspect-square rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--accent)]/30 shadow-lg flex flex-col items-center justify-center overflow-hidden">
             {/* Delicate Crosshair Grid */}
             <div className="absolute inset-0 pointer-events-none">
               <svg className="w-full h-full" viewBox="0 0 109 109">
-                <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="#69C9DF" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
-                <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="#69C9DF" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
-                <circle cx="54.5" cy="54.5" r="50" stroke="#69C9DF" strokeOpacity="0.15" strokeWidth="0.8" fill="none" />
+                <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
+                <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
+                <circle cx="54.5" cy="54.5" r="50" stroke="var(--accent)" strokeOpacity="0.15" strokeWidth="0.8" fill="none" />
               </svg>
             </div>
 
             {renderSvgBox(d2, char1StrokeCount, char2StrokeCount, c2)}
 
-            <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-[var(--bg-surface)]/90 border border-[#69C9DF]/30 text-[10px] font-black text-[var(--secondary-accent)]">
+            <div className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-[var(--bg-surface)]/90 border border-[var(--accent)]/30 text-[10px] font-black text-[var(--secondary-accent)]">
               2. Kecil: {c2} ({char2StrokeCount})
             </div>
           </div>
@@ -459,9 +459,9 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
           {/* Delicate Crosshair Grid */}
           <div className="absolute inset-0 pointer-events-none">
             <svg className="w-full h-full" viewBox="0 0 109 109">
-              <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="#3978D6" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
-              <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="#3978D6" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
-              <circle cx="54.5" cy="54.5" r="50" stroke="#3978D6" strokeOpacity="0.15" strokeWidth="0.8" fill="none" />
+              <line x1="54.5" y1="0" x2="54.5" y2="109" stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
+              <line x1="0" y1="54.5" x2="109" y2="54.5" stroke="var(--accent)" strokeOpacity="0.25" strokeWidth="0.8" strokeDasharray="3 3" />
+              <circle cx="54.5" cy="54.5" r="50" stroke="var(--accent)" strokeOpacity="0.15" strokeWidth="0.8" fill="none" />
             </svg>
           </div>
 
@@ -508,7 +508,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
         ) : (
           <button
             onClick={playAnimation}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] border border-[var(--primary)]/40 hover:brightness-115 text-white font-black text-xs shadow-lg shadow-[var(--primary)]/25 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] border border-[var(--primary)]/40 hover:brightness-115 text-white font-black text-xs shadow-lg shadow-[var(--primary)]/25 transition-all active:scale-95 cursor-pointer"
             title="Putar Animasi Goresan"
           >
             <Play className="w-4 h-4 fill-white" />
@@ -551,7 +551,7 @@ export const KanaStrokePlayer: React.FC<KanaStrokePlayerProps> = ({
               }}
               className={`px-2 py-0.5 rounded-lg text-[10px] font-black font-mono transition-colors cursor-pointer ${
                 speed === s
-                  ? 'bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] text-white shadow-xs'
+                  ? 'bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] text-white shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
