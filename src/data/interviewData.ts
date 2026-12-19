@@ -3,7 +3,8 @@ export type InterviewType =
   | 'self_intro'
   | 'motivation'
   | 'part_time'
-  | 'japanese_company';
+  | 'japanese_company'
+  | 'internship';
 
 export type InterviewLevel = 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
 export type InterviewDifficulty = 'Beginner' | 'Intermediate' | 'Advanced' | 'Professional';
@@ -56,6 +57,12 @@ export const INTERVIEW_TYPE_OPTIONS: Array<{
     label: 'Japanese Company Interview',
     jpLabel: '日本企業・特定技能面接',
     description: 'Wawancara formal perusahaan Jepang / SSW dengan penekanan pada Keigo dan budaya kerja.',
+  },
+  {
+    id: 'internship',
+    label: 'Internship Interview',
+    jpLabel: 'インターンシップ面接',
+    description: 'Simulasi wawancara program magang di Jepang mengenai tujuan belajar dan kesiapan adaptasi.',
   },
 ];
 
@@ -254,5 +261,37 @@ export const INTERVIEW_QUESTION_BANK: InterviewQuestionItem[] = [
     keywords: ['質問', '入社', '準備', 'よろしく', 'お願い', 'ます', 'です'],
     samplePoliteJp: '入社までに事前に勉強しておくべき専門用語があれば、ぜひ教えていただけますでしょうか。',
     vocabTip: { word: '専門用語 (せんもんようご)', meaningId: 'Istilah khusus / teknis bidang kerja.' },
+  },
+
+  // Internship Interview
+  {
+    id: 'in-1',
+    type: 'internship',
+    minLevel: 'N4',
+    questionJp: 'このインターンシップに応募した理由と、学びたいことを教えてください。',
+    questionId: 'Jelaskan alasan Anda melamar program magang ini dan hal yang ingin Anda pelajari.',
+    keywords: ['インターン', '学び', '経験', '興味', '実務', 'ます', 'です'],
+    samplePoliteJp: '現場での実務プロセスを直接学び、今後のキャリアに活かしたいと考え応募いたしました。',
+    vocabTip: { word: '実務 (じつむ)', meaningId: 'Praktik kerja nyata di lapangan.' },
+  },
+  {
+    id: 'in-2',
+    type: 'internship',
+    minLevel: 'N4',
+    questionJp: 'インターンシップ期間中、どのような姿勢で業務に取り組みたいですか。',
+    questionId: 'Selama masa magang, dengan sikap seperti apa Anda ingin menjalani pekerjaan?',
+    keywords: ['積極的', '質問', 'メモ', '学ぶ', '挨拶', 'ます', 'です'],
+    samplePoliteJp: '分からないことは積極的に質問し、メモを取りながら毎日成長できるよう取り組みたいです。',
+    vocabTip: { word: '積極的 (せっきょくてき)', meaningId: 'Proaktif / berinisiatif.' },
+  },
+  {
+    id: 'in-3',
+    type: 'internship',
+    minLevel: 'N3',
+    questionJp: '学校やこれまでの活動で学んだことを、この現場でどう活かせますか。',
+    questionId: 'Bagaimana Anda dapat menerapkan hal yang sudah dipelajari di sekolah atau kegiatan sebelumnya?',
+    keywords: ['学校', '専門', 'チーム', '活かし', '基礎', 'ます', 'です'],
+    samplePoliteJp: '学校で身につけた基礎知識とチームワークを活かし、周囲と協力しながら作業を進めます。',
+    vocabTip: { word: '基礎知識 (きそちしき)', meaningId: 'Pengetahuan dasar.' },
   },
 ];

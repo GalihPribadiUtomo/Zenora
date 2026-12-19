@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HelpCircle, Compass, Keyboard, X, ArrowRight } from 'lucide-react';
 import { sound } from '../../utils/audio';
 
@@ -136,12 +136,32 @@ const HELP_TOPICS: Record<string, HelpTopic> = {
   },
 };
 
+const HELP_FAQS: Array<{ q: string; a: string }> = [
+  {
+    q: 'Apakah progres belajar Mode Tamu bisa dipindahkan ke akun?',
+    a: 'Saat Anda menautkan atau masuk dengan akun Google/Email, progres lokal siap digunakan dan disinkronkan ke cloud.',
+  },
+  {
+    q: 'Bagaimana cara menyembunyikan atau memperbesar tulisan Kanji?',
+    a: 'Gunakan tombol [あ] Furigana di topbar untuk menyembunyikan bacaan, dan atur Ukuran Teks Jepang (Normal / Besar / Ekstra Besar) di halaman Pengaturan.',
+  },
+  {
+    q: 'Apakah AI Interview Simulator memakai API key yang aman?',
+    a: 'Ya, permintaan AI diproses melalui endpoint backend /api/interview sehingga kunci API tidak pernah terekspos di browser. Jika backend belum aktif, mode kurikulum lokal otomatis digunakan.',
+  },
+  {
+    q: 'Apa saja pintasan keyboard yang tersedia di ZENORA?',
+    a: 'Tekan Ctrl + K untuk Quick Command Center, serta Space dan angka 1–4 saat membuka modal Review Spasi (SRS).',
+  },
+];
+
 export const ContextualHelpModal: React.FC<ContextualHelpModalProps> = ({
   isOpen,
   activeTab,
   onClose,
   onStartTour,
 }) => {
+  const [helpTab, setHelpTab] = useState<'guide' | 'faq'>('guide');
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -195,23 +215,64 @@ export const ContextualHelpModal: React.FC<ContextualHelpModalProps> = ({
           </button>
         </div>
 
-        <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
-          {topic.summary}
-        </p>
-
-        <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
-            Tips Cepat
-          </p>
-          <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
-            {topic.tips.map((tip, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0" />
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+          <button
+            type="button"
+            onClick={() => setHelpTab('guide')}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+              helpTab === 'guide'
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            Panduan Halaman
+          </button>
+          <button
+            type="button"
+            onClick={() => setHelpTab('faq')}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+              helpTab === 'faq'
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            FAQ &amp; Pintasan
+          </button>
         </div>
+
+        {helpTab === 'guide' ? (
+          <>
+            <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
+              {topic.summary}
+            </p>
+
+            <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                Tips Cepat
+              </p>
+              <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+                {topic.tips.map((tip, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0" />
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
+        ) : (
+          <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            {HELP_FAQS.map((item) => (
+              <div
+                key={item.q}
+                className="p-3 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-1"
+              >
+                <p className="text-xs font-bold text-[var(--text-primary)]">{item.q}</p>
+                <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)] px-1">
           <span className="inline-flex items-center gap-1.5">

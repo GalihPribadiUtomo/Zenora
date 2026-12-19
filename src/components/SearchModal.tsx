@@ -14,6 +14,7 @@ import {
 import { KANJI_DATA } from '../data/kanjiData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { ALL_KANA_DATA } from '../data/kanaData';
+import { GRAMMAR_DATA } from '../data/grammarData';
 import { applyCustomKotoba } from '../utils/kotobaStorage';
 import { KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
@@ -40,6 +41,7 @@ interface SearchModalProps {
   onSelectKanji: (kanji: KanjiItem) => void;
   onSelectBab: (bab: number) => void;
   onNavigate?: (tab: CommandNavTab) => void;
+  recentTabs?: CommandNavTab[];
 }
 
 const COMMAND_PAGES: Array<{ tab: CommandNavTab; label: string; category: string; keywords: string }> = [
@@ -80,6 +82,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onSelectKanji,
   onSelectBab,
   onNavigate,
+  recentTabs = [],
 }) => {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<SearchCategoryTab>('semua');
@@ -201,7 +204,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     );
   }, [q, onNavigate]);
 
-  const totalResults = pageMatches.length + kanjiMatches.length + kotobaMatches.length + kanaMatches.length;
+  const grammarMatches = useMemo(() => {
+    if (!q) return [];
+    return GRAMMAR_DATA.filter(
+      (g) =>
+        g.pattern.toLowerCase().includes(q) ||
+        g.reading.toLowerCase().includes(q) ||
+        g.meaning.toLowerCase().includes(q) ||
+        g.level.toLowerCase() === q
+    );
+  }, [q]);
+
+  const totalResults =
+    pageMatches.length +
+    kanjiMatches.length +
+    kotobaMatches.length +
+    kanaMatches.length +
+    grammarMatches.length;
 
   const handlePlayAudio = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
@@ -356,6 +375,37 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           {/* EMPTY QUERY: SUGGESTIONS & RECENT SEARCHES */}
           {!q && (
             <div className="space-y-6">
+              {/* Recently Visited Pages */}
+              {recentTabs.length > 0 && onNavigate && (
+                <div className="space-y-2.5">
+                  <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
+                    <span>Terakhir Dikunjungi</span>
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {recentTabs.map((t) => {
+                      const meta = COMMAND_PAGES.find((p) => p.tab === t);
+                      if (!meta) return null;
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            onNavigate(t);
+                            onClose();
+                          }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] text-xs font-bold text-[var(--accent)] border border-[var(--accent)]/30 hover:brightness-95 transition-all cursor-pointer"
+                        >
+                          <span>{meta.label}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {/* Recent Searches */}
               {recentSearches.length > 0 && (
                 <div className="space-y-2.5">
@@ -648,6 +698,39 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SECTION 4: GRAMMAR RESULTS */}
+          {activeTab === 'semua' && grammarMatches.length > 0 && onNavigate && (
+            <div className="space-y-2.5">
+              <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>Tata Bahasa JLPT ({grammarMatches.length})</span>
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {grammarMatches.slice(0, 4).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      saveRecentSearch(query);
+                      onNavigate('grammar');
+                      onClose();
+                    }}
+                    className="p-3 rounded-xl border border-[var(--border)] hover:border-[var(--accent)] bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] text-left flex items-center justify-between gap-2 transition-all cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[var(--text-primary)] truncate">
+                        {g.pattern} <span className="text-[var(--accent)]">· {g.level}</span>
+                      </p>
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate">{g.meaning}</p>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                  </button>
                 ))}
               </div>
             </div>

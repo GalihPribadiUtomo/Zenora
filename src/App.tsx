@@ -57,7 +57,25 @@ import { X, Lock } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 
 const ACTIVE_TAB_STORAGE_KEY = 'zenora_active_tab_v1';
+const RECENT_TABS_STORAGE_KEY = 'zenora_recent_tabs_v1';
 const RESTORABLE_TABS = new Set(['beranda', 'kana', 'kotoba', 'kanji', 'grammar', 'skills', 'ai-planner', 'interview', 'ssw', 'latihan', 'analitik', 'profil', 'pengaturan']);
+
+const BREADCRUMB_META: Record<string, { group?: string; label: string }> = {
+  beranda: { label: 'Beranda' },
+  kotoba: { group: 'Pembelajaran', label: 'Minna & Kosakata' },
+  kana: { group: 'Pembelajaran', label: 'Hiragana & Katakana' },
+  kanji: { group: 'Pembelajaran', label: 'Kanji N5 & N4' },
+  grammar: { group: 'Pembelajaran', label: 'Tata Bahasa N5–N1' },
+  skills: { group: 'JLPT & Karier', label: 'Skill & Bank JLPT' },
+  ssw: { group: 'JLPT & Karier', label: 'SSW (Tokutei Ginou)' },
+  latihan: { group: 'Aktivitas', label: 'Latihan' },
+  'ai-planner': { group: 'Aktivitas', label: 'Tutor & Rencana' },
+  interview: { group: 'Aktivitas', label: 'Wawancara AI' },
+  analitik: { label: 'Analitik' },
+  profil: { label: 'Profil' },
+  pengaturan: { label: 'Pengaturan' },
+  admin: { label: 'Admin & CMS' },
+};
 
 export function App() {
   const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'interview' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>(() => {
@@ -69,10 +87,29 @@ export function App() {
     }
     return 'beranda';
   });
+  const [recentTabs, setRecentTabs] = useState<string[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(RECENT_TABS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
 
   useEffect(() => {
     if (typeof window !== 'undefined' && activeTab !== 'admin') {
       sessionStorage.setItem(ACTIVE_TAB_STORAGE_KEY, activeTab);
+      if (activeTab !== 'beranda') {
+        setRecentTabs((prev) => {
+          const next = [activeTab, ...prev.filter((t) => t !== activeTab)].slice(0, 4);
+          localStorage.setItem(RECENT_TABS_STORAGE_KEY, JSON.stringify(next));
+          return next;
+        });
+      }
     }
   }, [activeTab]);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -669,7 +706,27 @@ export function App() {
 
         {/* MAIN BODY SCROLLABLE CONTAINER */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          
+          {activeTab !== 'beranda' && BREADCRUMB_META[activeTab] && (
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+              <button
+                type="button"
+                onClick={() => setActiveTab('beranda')}
+                className="font-semibold hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                Beranda
+              </button>
+              {BREADCRUMB_META[activeTab].group && (
+                <>
+                  <span>/</span>
+                  <span>{BREADCRUMB_META[activeTab].group}</span>
+                </>
+              )}
+              <span>/</span>
+              <span className="font-bold text-[var(--text-primary)]">
+                {BREADCRUMB_META[activeTab].label}
+              </span>
+            </nav>
+          )}
           <div key={activeTab} className="page-transition">
           {activeTab === 'beranda' && (
             <HomeDashboard
@@ -892,6 +949,7 @@ export function App() {
             onNavigate={(tab) => {
               setActiveTab(tab);
             }}
+            recentTabs={recentTabs as any}
           />
         </Suspense>
       )}

@@ -71,6 +71,7 @@ interface ProfileSectionProps {
 }
 
 export const ProfileSection: React.FC<ProfileSectionProps> = ({
+  stats,
   user,
   onOpenAuth,
   onSignOut,
@@ -712,6 +713,55 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
               </button>
             )
           )}
+        </div>
+      </section>
+
+      {/* 5. PRIVASI & KONTROL DATA */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
+            <Shield className="w-4 h-4 text-[var(--accent)]" />
+            <span>Privasi &amp; Kontrol Data</span>
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Ekspor cadangan progres belajarmu atau bersihkan riwayat pencarian lokal di perangkat ini.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              const payload = {
+                exportedAt: new Date().toISOString(),
+                displayName,
+                username,
+                stats,
+              };
+              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `zenora-backup-${new Date().toISOString().slice(0, 10)}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="px-4 py-2 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+          >
+            Ekspor Data (JSON)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              localStorage.removeItem('zenora_recent_searches_v1');
+              setProfileNotice('Riwayat pencarian lokal berhasil dibersihkan.');
+            }}
+            className="px-4 py-2 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            Bersihkan Riwayat Cari
+          </button>
         </div>
       </section>
     </div>

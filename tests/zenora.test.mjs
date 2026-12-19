@@ -304,3 +304,22 @@ test('Dictation/Sentence Builder, Weekly Goals, SRS shortcuts, Personal Notes, K
   const analytics = fs.readFileSync(path.join(root, 'src/components/AnalyticsSection.tsx'), 'utf8');
   assert.match(analytics, /Target Mingguan/);
 });
+
+test('Platform overhaul completions cover Breadcrumb, Recently Visited, Grammar Search, Internship Interview, FAQ, and Privacy Controls', () => {
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.match(app, /aria-label="Breadcrumb"/);
+  assert.match(app, /zenora_recent_tabs_v1/);
+
+  const interviewData = fs.readFileSync(path.join(root, 'src/data/interviewData.ts'), 'utf8');
+  assert.match(interviewData, /Internship Interview/);
+
+  const search = fs.readFileSync(path.join(root, 'src/components/SearchModal.tsx'), 'utf8');
+  assert.match(search, /Tata Bahasa JLPT/);
+  assert.match(search, /Terakhir Dikunjungi/);
+
+  const help = fs.readFileSync(path.join(root, 'src/components/common/ContextualHelpModal.tsx'), 'utf8');
+  assert.match(help, /FAQ &amp; Pintasan/);
+
+  const profile = fs.readFileSync(path.join(root, 'src/components/ProfileSection.tsx'), 'utf8');
+  assert.match(profile, /Privasi &amp; Kontrol Data/);
+});
