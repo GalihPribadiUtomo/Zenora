@@ -28,6 +28,7 @@ import {
   Video
 } from 'lucide-react';
 import { KotobaItem, KanjiItem, ChapterLesson } from '../types';
+import { PersonalNoteBox } from './common/PersonalNoteBox';
 import { KANJI_DATA } from '../data/kanjiData';
 import { loadChapterLesson } from '../data/materi';
 import { speakJapanese, sound } from '../utils/audio';
@@ -1416,6 +1417,12 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           chapterKanji={chapterKanji}
         />
       )}
+
+      <PersonalNoteBox
+        itemKey={`bab-${bab}`}
+        label={`Catatan Pribadi Bab ${bab}`}
+        placeholder={`Tulis rangkuman atau catatan belajarmu untuk Bab ${bab}...`}
+      />
 
       {/* ── Modals: Kotoba Detail, Edit, Delete ── */}
       {selectedKotobaModal && (

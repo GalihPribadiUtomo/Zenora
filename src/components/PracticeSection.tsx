@@ -24,13 +24,14 @@ import { speakJapanese, sound } from '../utils/audio';
 import { ChapterExerciseSection } from './ChapterExerciseSection';
 import { JlptExamSection } from './JlptExamSection';
 import { ParticleConjugationDrill } from './ParticleConjugationDrill';
+import { DictationAndSentenceDrill } from './DictationAndSentenceDrill';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
 import { loadChapterLesson, ChapterLesson } from '../data/materi';
 
 interface PracticeSectionProps {
   initialBab?: number | null;
   onRecordResult?: (score: number, total: number, mode: QuizMode, subject: QuizSubject) => void;
-  initialPracticeType?: '18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj';
+  initialPracticeType?: '18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder';
   initialExamPackageId?: string;
 }
 
@@ -41,7 +42,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   initialExamPackageId
 }) => {
   // Setup state
-  const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj'>(initialPracticeType);
+  const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder'>(initialPracticeType);
   const [mistakeModalOpen, setMistakeModalOpen] = useState(false);
   const [activeExerciseBab, setActiveExerciseBab] = useState<number>(initialBab || 1);
   const [exerciseLesson, setExerciseLesson] = useState<ChapterLesson | null>(null);
@@ -375,6 +376,21 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
           <button
             onClick={() => {
               sound.playClick();
+              setPracticeType('dictation-builder');
+            }}
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
+              practiceType === 'dictation-builder'
+                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm border border-[var(--primary)]/40'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+            }`}
+          >
+            <Keyboard className={`w-4 h-4 ${practiceType === 'dictation-builder' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
+            <span>Dictation &amp; Kalimat</span>
+          </button>
+
+          <button
+            onClick={() => {
+              sound.playClick();
               setMistakeModalOpen(true);
             }}
             className="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-[var(--destructive-bg)] hover:opacity-90 text-[var(--destructive)] border border-[var(--destructive-border)] flex items-center justify-center gap-1.5 transition-all"
@@ -391,6 +407,15 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         <ParticleConjugationDrill
           onComplete={(s, t) => {
             if (onRecordResult) onRecordResult(s, t, 'multiple-choice', 'kotoba');
+          }}
+        />
+      )}
+
+      {/* ── VIEW: DICTATION & SUSUN KALIMAT ── */}
+      {practiceType === 'dictation-builder' && (
+        <DictationAndSentenceDrill
+          onComplete={(s, t) => {
+            if (onRecordResult) onRecordResult(s, t, 'typing', 'kotoba');
           }}
         />
       )}

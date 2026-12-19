@@ -15,6 +15,7 @@ import { sound } from '../utils/audio';
 import { TOTAL_KANJI_COUNT, TOTAL_KOTOBA_COUNT } from '../constants/curriculumStats';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { computeGamificationSummary } from '../utils/gamificationEngine';
+import { getStoredWeeklyGoals } from '../utils/weeklyGoalService';
 import type { UserStats } from '../types';
 
 interface QuizRecord {
@@ -728,6 +729,68 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
           <span>Banyak</span>
         </div>
       </section>
+
+      {/* Target Mingguan Kustom & Ringkasan Pencapaian */}
+      {(() => {
+        const weeklyGoals = getStoredWeeklyGoals();
+        let last7Activity = 0;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          last7Activity += activityMap[d.toISOString().split('T')[0]] || 0;
+        }
+        const weeklyPct = Math.min(100, Math.round((last7Activity / Math.max(1, weeklyGoals.weeklyActivityTarget)) * 100));
+        const unlockedMilestones = [
+          { title: 'Langkah Pertama', achieved: totalMastered >= 1 },
+          { title: 'Kolektor 25 Kosakata', achieved: learnedKotoba >= 25 },
+          { title: 'Penjelajah 10 Kanji', achieved: learnedKanji >= 10 },
+          { title: 'Konsisten 7 Hari', achieved: (stats.streakDays || 0) >= 7 },
+        ];
+        return (
+          <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] font-['Manrope']">
+                  Target Mingguan &amp; Ringkasan Pencapaian
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Target mingguanmu saat ini: {weeklyGoals.weeklyActivityTarget} poin aktivitas (ubah di Pengaturan).
+                </p>
+              </div>
+              <span className="text-xs font-black text-[var(--accent)]">
+                {last7Activity} / {weeklyGoals.weeklyActivityTarget} poin ({weeklyPct}%)
+              </span>
+            </div>
+
+            <div className="h-2.5 w-full rounded-full bg-[var(--surface-secondary)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                style={{ width: `${weeklyPct === 0 ? 0 : Math.max(3, weeklyPct)}%` }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              {unlockedMilestones.map((m) => (
+                <div
+                  key={m.title}
+                  className={`p-3 rounded-xl border text-xs font-bold flex items-center gap-2 ${
+                    m.achieved
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-[var(--text-primary)]'
+                      : 'bg-[var(--surface-secondary)] border-[var(--border)] text-[var(--text-muted)]'
+                  }`}
+                >
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 ${
+                      m.achieved ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                    }`}
+                  />
+                  <span className="truncate">{m.title}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 };

@@ -47,6 +47,7 @@ import {
   applyThemeToDocument,
   syncThemeToSupabase
 } from './utils/themeService';
+import { applyJapaneseFontSize, getStoredJapaneseFontSize } from './utils/fontScaleService';
 import {
   getStoredDisplayName,
   PROFILE_CHANGED_EVENT,
@@ -92,6 +93,10 @@ export function App() {
   const handleToggleDarkMode = useCallback(() => {
     handleChangeThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark');
   }, [resolvedTheme, handleChangeThemePreference]);
+
+  useEffect(() => {
+    applyJapaneseFontSize(getStoredJapaneseFontSize());
+  }, []);
 
   // Apply theme immediately and listen for OS system theme changes when preference === 'system'
   useEffect(() => {

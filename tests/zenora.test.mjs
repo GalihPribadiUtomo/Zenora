@@ -282,3 +282,25 @@ test('AI Tutor endpoint, Interview cloud sync, Kaiwa Shadowing, and Kanji chunk 
   assert.match(viteCfg, /data-kanji-n4-a/);
   assert.match(viteCfg, /data-kanji-n4-b/);
 });
+
+test('Dictation/Sentence Builder, Weekly Goals, SRS shortcuts, Personal Notes, Keigo guide, and JP Font Scale exist', () => {
+  const dictation = fs.readFileSync(path.join(root, 'src/components/DictationAndSentenceDrill.tsx'), 'utf8');
+  assert.match(dictation, /Latihan Dictation/);
+  assert.match(dictation, /Susun Kalimat/);
+
+  const srs = fs.readFileSync(path.join(root, 'src/components/SrsReviewModal.tsx'), 'utf8');
+  assert.match(srs, /e\.code === 'Space'/);
+
+  const grammar = fs.readFileSync(path.join(root, 'src/components/GrammarCenterSection.tsx'), 'utf8');
+  assert.match(grammar, /Perbandingan Kasual/);
+
+  const notes = fs.readFileSync(path.join(root, 'src/components/common/PersonalNoteBox.tsx'), 'utf8');
+  assert.match(notes, /Simpan Catatan/);
+
+  const profile = fs.readFileSync(path.join(root, 'src/components/ProfileSection.tsx'), 'utf8');
+  assert.match(profile, /Ukuran Teks Jepang/);
+  assert.match(profile, /Target Aktivitas Mingguan/);
+
+  const analytics = fs.readFileSync(path.join(root, 'src/components/AnalyticsSection.tsx'), 'utf8');
+  assert.match(analytics, /Target Mingguan/);
+});

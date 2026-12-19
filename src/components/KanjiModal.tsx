@@ -24,6 +24,7 @@ import { SentenceCard } from './SentenceCard';
 import { FuriganaText } from './FuriganaText';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ItemNavigationButtons } from './common/ItemNavigationButtons';
+import { PersonalNoteBox } from './common/PersonalNoteBox';
 
 interface KanjiModalProps {
   kanji: KanjiItem | null;
@@ -887,6 +888,12 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
             )}
 
           </div>
+
+          <PersonalNoteBox
+            itemKey={`kanji-${kanji.id}`}
+            label={`Catatan Pribadi Kanji 「${kanji.kanji}」`}
+            placeholder="Tulis mnemonik atau trik mengingat Kanji ini..."
+          />
 
           {/* NEXT & BACK NAVIGATION BUTTONS */}
           {onSelectKanji && (

@@ -242,6 +242,85 @@ export const GrammarCenterSection: React.FC<GrammarCenterSectionProps> = ({
           );
         })}
       </div>
+
+      {/* Kasual vs Sopan / Keigo Comparison Guide */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+        <div>
+          <h2 className="text-base sm:text-lg font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
+            <ArrowLeftRight className="w-4 h-4 text-[var(--accent)]" />
+            <span>Perbandingan Kasual (普通形) vs Sopan / Keigo (丁寧語・敬語)</span>
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Bandingkan gaya bicara sehari-hari dengan bentuk sopan dan formal kerja di Jepang.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
+                <th className="py-2.5 px-3 font-bold">Arti</th>
+                <th className="py-2.5 px-3 font-bold">Kasual (Teman)</th>
+                <th className="py-2.5 px-3 font-bold">Sopan (Teineigo)</th>
+                <th className="py-2.5 px-3 font-bold">Keigo (Kerja / Atasan)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--divider)]">
+              {[
+                {
+                  meaning: 'Makan / Minum',
+                  casual: '食べる / 飲む',
+                  polite: '食べます / 飲みます',
+                  keigo: '召し上がります / いただきます',
+                },
+                {
+                  meaning: 'Pergi / Datang',
+                  casual: '行く / 来る',
+                  polite: '行きます / 来ます',
+                  keigo: 'いらっしゃいます / 参ります',
+                },
+                {
+                  meaning: 'Melakukan',
+                  casual: 'する',
+                  polite: 'します',
+                  keigo: 'なさいます / いたします',
+                },
+                {
+                  meaning: 'Mengerti / Tahu',
+                  casual: 'わかる / 知っている',
+                  polite: 'わかります / 知っています',
+                  keigo: '承知いたしました / 存じております',
+                },
+                {
+                  meaning: 'Mengatakan / Menyebut',
+                  casual: '言う',
+                  polite: '言います',
+                  keigo: 'おっしゃいます / 申します',
+                },
+              ].map((row) => (
+                <tr key={row.meaning} className="hover:bg-[var(--surface-secondary)]/60">
+                  <td className="py-2.5 px-3 font-bold text-[var(--text-primary)]">{row.meaning}</td>
+                  <td className="py-2.5 px-3 japanese-text text-[var(--text-secondary)]">{row.casual}</td>
+                  <td className="py-2.5 px-3 japanese-text text-[var(--text-primary)] font-semibold">{row.polite}</td>
+                  <td className="py-2.5 px-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="japanese-text font-bold text-[var(--accent)]">{row.keigo}</span>
+                      <button
+                        type="button"
+                        onClick={() => speakJapanese(row.keigo)}
+                        className="p-1 rounded-lg bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-primary)] cursor-pointer shrink-0"
+                        aria-label={`Dengarkan ${row.meaning}`}
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 };

@@ -827,3 +827,13 @@ html.hide-furigana rt.ruby-rt,
 html.hide-furigana ruby rt {
   display: none !important;
 }
+
+/* ========== JAPANESE TEXT SIZE PREFERENCE ========== */
+html[data-jp-size="large"] .kanji-font,
+html[data-jp-size="large"] .japanese-text {
+  font-size: 1.12em;
+}
+html[data-jp-size="xlarge"] .kanji-font,
+html[data-jp-size="xlarge"] .japanese-text {
+  font-size: 1.25em;
+}

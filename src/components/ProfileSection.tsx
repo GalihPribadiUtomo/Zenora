@@ -41,6 +41,16 @@ import {
   getStoredUsername,
   saveLocalProfile,
 } from '../utils/profileService';
+import {
+  JapaneseFontSize,
+  getStoredJapaneseFontSize,
+  applyJapaneseFontSize,
+} from '../utils/fontScaleService';
+import {
+  WeeklyGoals,
+  getStoredWeeklyGoals,
+  saveWeeklyGoals,
+} from '../utils/weeklyGoalService';
 
 interface ProfileSectionProps {
   stats: UserStats;
@@ -94,6 +104,8 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
     return localStorage.getItem('zenora_target_jlpt') || 'N5';
   });
   const [furiganaEnabled, setFuriganaEnabled] = useState<boolean>(() => getStoredFuriganaPreference());
+  const [jpFontSize, setJpFontSize] = useState<JapaneseFontSize>(() => getStoredJapaneseFontSize());
+  const [weeklyGoals, setWeeklyGoals] = useState<WeeklyGoals>(() => getStoredWeeklyGoals());
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(() => getNotificationPreferences());
   const [browserPermStatus, setBrowserPermStatus] = useState<string>(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -446,6 +458,73 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
             >
               {furiganaEnabled ? 'Aktif' : 'Nonaktif'}
             </button>
+          </div>
+
+          {/* Ukuran Teks Jepang */}
+          <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">Ukuran Teks Jepang</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Sesuaikan ukuran karakter Kanji &amp; Kana agar nyaman dibaca
+              </p>
+            </div>
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)] self-start sm:self-auto">
+              {(
+                [
+                  { id: 'normal', label: 'Normal' },
+                  { id: 'large', label: 'Besar' },
+                  { id: 'xlarge', label: 'Ekstra Besar' },
+                ] as Array<{ id: JapaneseFontSize; label: string }>
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setJpFontSize(opt.id);
+                    applyJapaneseFontSize(opt.id);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    jpFontSize === opt.id
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Target Mingguan Kustom */}
+          <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">Target Aktivitas Mingguan</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Jumlah target poin aktivitas belajar setiap 7 hari
+              </p>
+            </div>
+            <div className="flex items-center gap-1 p-1 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)] self-start sm:self-auto">
+              {[30, 50, 75, 100].map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    const next = { ...weeklyGoals, weeklyActivityTarget: target };
+                    setWeeklyGoals(next);
+                    saveWeeklyGoals(next);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    weeklyGoals.weeklyActivityTarget === target
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {target} poin
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Preferensi Tampilan */}

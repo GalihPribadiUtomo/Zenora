@@ -75,6 +75,27 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen || isFinished || !currentItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space' && !isRevealed) {
+        e.preventDefault();
+        sound.playClick();
+        setIsRevealed(true);
+        speakJapanese(currentItem.front);
+      } else if (isRevealed) {
+        if (e.key === '1') handleRate('again');
+        else if (e.key === '2') handleRate('hard');
+        else if (e.key === '3') handleRate('good');
+        else if (e.key === '4') handleRate('easy');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-5 py-6 sm:py-8 bg-[var(--bg-sidebar)]/90 backdrop-blur-md overflow-y-auto animate-fade-in"
@@ -199,11 +220,12 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                 >
                   <Eye className="w-4 h-4" />
                   <span>Tampilkan Jawaban</span>
+                  <kbd className="ml-1 px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-mono">Space</kbd>
                 </button>
               ) : (
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold text-center text-[var(--text-secondary)] uppercase tracking-wider">
-                    Seberapa mudah Anda mengingat kartu ini?
+                    Seberapa mudah Anda mengingat kartu ini? (Tombol 1–4)
                   </p>
                   <div className="grid grid-cols-4 gap-2">
                     <button
@@ -211,7 +233,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                       className="p-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 text-xs font-bold transition-all"
                     >
                       <RotateCcw className="w-3.5 h-3.5 mx-auto mb-1" />
-                      <div>Lupa</div>
+                      <div>Lupa [1]</div>
                       <div className="text-[10px] opacity-75 font-mono">10 mnt</div>
                     </button>
                     <button
@@ -219,7 +241,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                       className="p-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition-all"
                     >
                       <Sparkles className="w-3.5 h-3.5 mx-auto mb-1" />
-                      <div>Sulit</div>
+                      <div>Sulit [2]</div>
                       <div className="text-[10px] opacity-75 font-mono">12 jam</div>
                     </button>
                     <button
@@ -227,7 +249,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                       className="p-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 mx-auto mb-1" />
-                      <div>Ingat</div>
+                      <div>Ingat [3]</div>
                       <div className="text-[10px] opacity-75 font-mono">1–3 hr</div>
                     </button>
                     <button
@@ -235,7 +257,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
                       className="p-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-all"
                     >
                       <Brain className="w-3.5 h-3.5 mx-auto mb-1" />
-                      <div>Mudah</div>
+                      <div>Mudah [4]</div>
                       <div className="text-[10px] opacity-75 font-mono">7–14 hr</div>
                     </button>
                   </div>
