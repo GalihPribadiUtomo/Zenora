@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   BookOpen,
@@ -16,7 +16,6 @@ import {
   ChevronsRight,
   LogOut,
   GraduationCap,
-  Layers,
   Settings,
 } from 'lucide-react';
 import { sound } from '../../utils/audio';
@@ -34,6 +33,7 @@ export type MainAppTab =
   | 'latihan'
   | 'analitik'
   | 'profil'
+  | 'pengaturan'
   | 'admin';
 
 interface SidebarProps {
@@ -51,7 +51,7 @@ interface SidebarProps {
   onExitAdminMode?: () => void;
 }
 
-type GroupId = 'pembelajaran' | 'jlpt-karier' | 'aktivitas' | 'lainnya';
+type GroupId = 'pembelajaran' | 'jlpt-karier' | 'aktivitas';
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
@@ -67,15 +67,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [collapsed, setCollapsed] = useState(false);
 
-  const getInitialOpenGroup = (): GroupId | null => {
-    if (['kotoba', 'kana', 'kanji', 'grammar'].includes(activeTab)) return 'pembelajaran';
-    if (['skills', 'ssw'].includes(activeTab)) return 'jlpt-karier';
-    if (['latihan', 'ai-planner'].includes(activeTab)) return 'aktivitas';
-    if (['analitik', 'profil'].includes(activeTab)) return 'lainnya';
+  const getGroupForTab = (tab: string): GroupId | null => {
+    if (['kotoba', 'kana', 'kanji', 'grammar'].includes(tab)) return 'pembelajaran';
+    if (['skills', 'ssw'].includes(tab)) return 'jlpt-karier';
+    if (['latihan', 'ai-planner'].includes(tab)) return 'aktivitas';
     return null;
   };
 
-  const [openGroup, setOpenGroup] = useState<GroupId | null>(getInitialOpenGroup);
+  const [openGroup, setOpenGroup] = useState<GroupId | null>(() => getGroupForTab(activeTab));
+
+  useEffect(() => {
+    const matched = getGroupForTab(activeTab);
+    if (matched) {
+      setOpenGroup(matched);
+    }
+  }, [activeTab]);
 
   const toggleGroup = (group: GroupId, fallbackTab: MainAppTab) => {
     sound.playClick();
@@ -103,7 +109,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isPembelajaran = ['kotoba', 'kana', 'kanji', 'grammar'].includes(activeTab);
   const isJlptKarier = ['skills', 'ssw'].includes(activeTab);
   const isAktivitas = ['latihan', 'ai-planner'].includes(activeTab);
-  const isLainnya = ['analitik', 'profil'].includes(activeTab);
+  const isAnalitik = activeTab === 'analitik';
+  const isProfil = activeTab === 'profil';
+  const isPengaturan = activeTab === 'pengaturan';
 
   const activeCategoryClass = darkMode
     ? 'relative bg-[var(--bg-elevated)] text-[var(--text-primary)] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-[var(--accent)]'
@@ -139,10 +147,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       isActive: isPembelajaran,
       fallbackTab: 'kotoba',
       items: [
-        { id: 'minna', label: 'Minna no Nihongo', tab: 'kotoba' },
+        { id: 'minna', label: 'Minna & Kosakata', tab: 'kotoba' },
         { id: 'kana', label: 'Hiragana & Katakana', tab: 'kana' },
         { id: 'kanji', label: 'Kanji N5 & N4', tab: 'kanji' },
-        { id: 'kosakata', label: 'Kosakata', tab: 'kotoba' },
         { id: 'grammar', label: 'Tata Bahasa N5–N1', tab: 'grammar' },
       ],
     },
@@ -166,18 +173,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'latihan', label: 'Latihan', tab: 'latihan' },
         { id: 'ai-planner', label: 'Tutor & Rencana', tab: 'ai-planner' },
-      ],
-    },
-    {
-      id: 'lainnya',
-      label: 'Lainnya',
-      icon: Layers,
-      isActive: isLainnya,
-      fallbackTab: 'analitik',
-      items: [
-        { id: 'analitik', label: 'Analitik', tab: 'analitik' },
-        { id: 'profil', label: 'Profil', tab: 'profil' },
-        { id: 'pengaturan', label: 'Pengaturan', tab: 'profil' },
       ],
     },
   ];
@@ -319,7 +314,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <div className="overflow-hidden">
                     <div className="pl-3 pr-1 py-1 space-y-0.5 ml-4 border-l border-[var(--border)]">
                       {group.items.map((item) => {
-                        const itemActive = activeTab === item.tab && item.id !== 'pengaturan';
+                        const itemActive = activeTab === item.tab;
                         return (
                           <button
                             key={item.id}
@@ -347,6 +342,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onNavigateTab('analitik');
+            }}
+            title="Analitik"
+            className={`w-full flex items-center ${
+              collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+            } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
+              isAnalitik ? activeCategoryClass : inactiveCategoryClass
+            }`}
+          >
+            <BarChart3
+              className={`w-4 h-4 shrink-0 ${
+                isAnalitik ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
+              }`}
+            />
+            {!collapsed && <span>Analitik</span>}
+          </button>
 
           {isAdminMode && (
             <button
@@ -407,9 +423,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           title="Profil"
           className={`w-full flex items-center ${
             collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-          } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
+          } py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+            isProfil ? activeCategoryClass : inactiveCategoryClass
+          }`}
         >
-          <UserIcon className="w-4 h-4 shrink-0" />
+          <UserIcon
+            className={`w-4 h-4 shrink-0 ${
+              isProfil ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
+            }`}
+          />
           {!collapsed && <span>Profil</span>}
         </button>
 
@@ -419,14 +441,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => {
               sound.playClick();
-              onNavigateTab('profil');
+              onNavigateTab('pengaturan');
             }}
             title="Pengaturan"
             className={`flex-1 flex items-center ${
               collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
-            } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
+            } py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              isPengaturan ? activeCategoryClass : inactiveCategoryClass
+            }`}
           >
-            <Settings className="w-4 h-4 shrink-0" />
+            <Settings
+              className={`w-4 h-4 shrink-0 ${
+                isPengaturan ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
+              }`}
+            />
             {!collapsed && <span>Pengaturan</span>}
           </button>
           {!isAdminMode && !isGuest && !collapsed && (

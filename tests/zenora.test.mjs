@@ -204,3 +204,15 @@ test('Interactive Onboarding system provides persistent status, 7-step spotlight
   assert.match(app, /<OnboardingTour/);
   assert.match(app, /ONBOARDING_REPLAY_EVENT/);
 });
+
+test('Sidebar navigation is simplified without duplicate Kosakata, Lainnya, or Pengaturan submenus', () => {
+  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
+  assert.match(sidebar, /Minna & Kosakata/);
+  assert.doesNotMatch(sidebar, /id:\s*'lainnya'/);
+  assert.doesNotMatch(sidebar, /id:\s*'kosakata'/);
+  assert.match(sidebar, /onNavigateTab\('analitik'\)/);
+  assert.match(sidebar, /onNavigateTab\('pengaturan'\)/);
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.match(app, /activeTab === 'pengaturan'/);
+});

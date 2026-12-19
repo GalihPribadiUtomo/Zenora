@@ -54,7 +54,7 @@ import { X, Lock } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'admin'>('beranda');
+  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>('beranda');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => getStoredThemePreference());
@@ -757,8 +757,9 @@ export function App() {
             />
           )}
 
-          {activeTab === 'profil' && (
+          {(activeTab === 'profil' || activeTab === 'pengaturan') && (
             <ProfileSection
+              viewMode={activeTab === 'pengaturan' ? 'settings' : 'profile'}
               stats={stats}
               user={user}
               onOpenAuth={() => setAuthOpen(true)}

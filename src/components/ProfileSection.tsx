@@ -19,6 +19,7 @@ import {
   Languages,
   Target,
   Compass,
+  Settings,
 } from 'lucide-react';
 import { triggerOnboardingReplay } from '../utils/onboardingService';
 import type { UserStats, NotificationPreferences } from '../types';
@@ -56,6 +57,7 @@ interface ProfileSectionProps {
   isAdminMode?: boolean;
   onOpenAdminAuth?: () => void;
   onExitAdminMode?: () => void;
+  viewMode?: 'profile' | 'settings';
 }
 
 export const ProfileSection: React.FC<ProfileSectionProps> = ({
@@ -64,6 +66,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
   onSignOut,
   isSyncing,
   onSync,
+  onNavigate,
   darkMode,
   onToggleDarkMode,
   themePreference = darkMode ? 'dark' : 'light',
@@ -71,6 +74,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
   isAdminMode = false,
   onOpenAdminAuth,
   onExitAdminMode,
+  viewMode = 'profile',
 }) => {
   const initialName = getStoredDisplayName(user);
   const initialUsername = getStoredUsername(user);
@@ -190,8 +194,37 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 text-left animate-fade-in pb-12">
-      {/* 1. PROFILE HEADER */}
-      <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {viewMode === 'settings' ? (
+        <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-black text-[var(--text-primary)] font-['Manrope']">
+                Pengaturan
+              </h1>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Kelola preferensi belajar, tampilan, notifikasi, akun, serta keamanan dalam satu halaman.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onNavigate('profil');
+            }}
+            className="self-start sm:self-auto px-4 py-2 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+          >
+            <UserIcon className="w-3.5 h-3.5" />
+            <span>Lihat Profil</span>
+          </button>
+        </section>
+      ) : (
+        <>
+          {/* 1. PROFILE HEADER */}
+          <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           {avatarUrl ? (
             <img
@@ -341,6 +374,8 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
           </div>
         )}
       </section>
+        </>
+      )}
 
       {/* 3. PREFERENSI BELAJAR */}
       <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-5">
