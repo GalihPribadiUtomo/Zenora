@@ -53,8 +53,25 @@ import {
 import { X, Lock } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 
+const ACTIVE_TAB_STORAGE_KEY = 'zenora_active_tab_v1';
+const RESTORABLE_TABS = new Set(['beranda', 'kana', 'kotoba', 'kanji', 'grammar', 'skills', 'ai-planner', 'ssw', 'latihan', 'analitik', 'profil', 'pengaturan']);
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>('beranda');
+  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
+      if (saved && RESTORABLE_TABS.has(saved)) {
+        return saved as any;
+      }
+    }
+    return 'beranda';
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && activeTab !== 'admin') {
+      sessionStorage.setItem(ACTIVE_TAB_STORAGE_KEY, activeTab);
+    }
+  }, [activeTab]);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [themePreference, setThemePreference] = useState<ThemePreference>(() => getStoredThemePreference());
@@ -588,6 +605,7 @@ export function App() {
             </div>
             <div className="flex-1 overflow-y-auto">
               <Sidebar
+                isMobileDrawer
                 activeTab={activeTab}
                 onNavigateTab={(tab) => {
                   setMobileDrawerOpen(false);

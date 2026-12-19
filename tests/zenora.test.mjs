@@ -215,4 +215,11 @@ test('Sidebar navigation is simplified without duplicate Kosakata, Lainnya, or P
 
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
   assert.match(app, /activeTab === 'pengaturan'/);
+  assert.match(app, /zenora_active_tab_v1/);
+
+  assert.match(sidebar, /zenora_sidebar_collapsed_v1/);
+  assert.match(sidebar, /zenora_sidebar_open_group_v1/);
+  assert.match(sidebar, /Cari menu\.\.\./);
+  assert.match(sidebar, /Bantuan/);
+  assert.match(sidebar, /isMobileDrawer/);
 });

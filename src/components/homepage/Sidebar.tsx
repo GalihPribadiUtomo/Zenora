@@ -17,9 +17,13 @@ import {
   LogOut,
   GraduationCap,
   Settings,
+  Search,
+  X,
+  HelpCircle,
 } from 'lucide-react';
 import { sound } from '../../utils/audio';
 import { ThemePreference } from '../../utils/themeService';
+import { triggerOnboardingReplay } from '../../utils/onboardingService';
 
 export type MainAppTab =
   | 'beranda'
@@ -49,7 +53,11 @@ interface SidebarProps {
   isGuest?: boolean;
   onOpenAdminAuth?: () => void;
   onExitAdminMode?: () => void;
+  isMobileDrawer?: boolean;
 }
+
+const SIDEBAR_COLLAPSED_KEY = 'zenora_sidebar_collapsed_v1';
+const SIDEBAR_OPEN_GROUP_KEY = 'zenora_sidebar_open_group_v1';
 
 type GroupId = 'pembelajaran' | 'jlpt-karier' | 'aktivitas';
 
@@ -64,8 +72,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isGuest = false,
   onOpenAdminAuth,
   onExitAdminMode,
+  isMobileDrawer = false,
 }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  });
+  const [menuQuery, setMenuQuery] = useState('');
+
+  const isCollapsed = !isMobileDrawer && collapsed;
 
   const getGroupForTab = (tab: string): GroupId | null => {
     if (['kotoba', 'kana', 'kanji', 'grammar'].includes(tab)) return 'pembelajaran';
@@ -74,24 +89,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return null;
   };
 
-  const [openGroup, setOpenGroup] = useState<GroupId | null>(() => getGroupForTab(activeTab));
-
-  useEffect(() => {
-    const matched = getGroupForTab(activeTab);
-    if (matched) {
-      setOpenGroup(matched);
+  const [openGroup, setOpenGroup] = useState<GroupId | null>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(SIDEBAR_OPEN_GROUP_KEY);
+      if (saved === 'none') return null;
+      if (saved === 'pembelajaran' || saved === 'jlpt-karier' || saved === 'aktivitas') {
+        return saved;
+      }
     }
-  }, [activeTab]);
+    return getGroupForTab(activeTab);
+  });
+
+  const handleSetCollapsed = (next: boolean) => {
+    setCollapsed(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+    }
+  };
 
   const toggleGroup = (group: GroupId, fallbackTab: MainAppTab) => {
     sound.playClick();
-    if (collapsed) {
-      setCollapsed(false);
+    if (isCollapsed) {
+      handleSetCollapsed(false);
       setOpenGroup(group);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(SIDEBAR_OPEN_GROUP_KEY, group);
+      }
       onNavigateTab(fallbackTab);
       return;
     }
-    setOpenGroup((prev) => (prev === group ? null : group));
+    setOpenGroup((prev) => {
+      const next = prev === group ? null : group;
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(SIDEBAR_OPEN_GROUP_KEY, next ?? 'none');
+      }
+      return next;
+    });
   };
 
   const cycleTheme = () => {
@@ -177,16 +210,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
+  const searchableNavItems: Array<{ id: string; label: string; group: string; tab: MainAppTab }> = [
+    { id: 'beranda', label: 'Beranda', group: 'Utama', tab: 'beranda' },
+    ...groups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.label }))),
+    { id: 'analitik', label: 'Analitik', group: 'Utama', tab: 'analitik' },
+    { id: 'profil', label: 'Profil', group: 'Akun', tab: 'profil' },
+    { id: 'pengaturan', label: 'Pengaturan', group: 'Akun', tab: 'pengaturan' },
+  ];
+
+  const normalizedQuery = menuQuery.trim().toLowerCase();
+  const filteredNavItems = normalizedQuery
+    ? searchableNavItems.filter(
+        (item) =>
+          item.label.toLowerCase().includes(normalizedQuery) ||
+          item.group.toLowerCase().includes(normalizedQuery)
+      )
+    : [];
+
   return (
     <aside
+      data-collapsed={isCollapsed}
       className={`${
-        collapsed ? 'w-[72px]' : 'w-[248px]'
+        isCollapsed ? 'w-[72px]' : 'w-[248px]'
       } shrink-0 h-screen sticky top-0 flex flex-col justify-between bg-[var(--bg-sidebar)] border-r border-[var(--border)] px-3 py-4 z-40 select-none overflow-y-auto transition-all duration-200`}
     >
       {/* Top Section: Brand + Navigation */}
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Brand Header */}
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} px-1`}>
+        <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'} px-1`}>
           <div
             onClick={() => {
               sound.playClick();
@@ -198,7 +249,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
               <span className="font-black text-base font-['Manrope']">Z</span>
             </div>
-            {!collapsed && (
+            {!isCollapsed && (
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-black tracking-wide text-[var(--text-primary)] font-['Manrope'] leading-tight truncate">
                   ZENORA
@@ -210,10 +261,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
           </div>
 
-          {!collapsed && (
+          {!isCollapsed && !isMobileDrawer && (
             <button
               type="button"
-              onClick={() => setCollapsed(true)}
+              onClick={() => handleSetCollapsed(true)}
               className="hidden lg:flex w-6 h-6 items-center justify-center rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               title="Ciutkan Sidebar"
               aria-label="Ciutkan Sidebar"
@@ -223,8 +274,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
+        {/* Navigation Search (Expanded only) */}
+        {!isCollapsed && (
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={menuQuery}
+              onChange={(e) => setMenuQuery(e.target.value)}
+              placeholder="Cari menu..."
+              aria-label="Cari menu navigasi"
+              className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            />
+            {menuQuery && (
+              <button
+                type="button"
+                onClick={() => setMenuQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                aria-label="Hapus pencarian menu"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Admin Mode Active Badge */}
-        {isAdminMode && !collapsed && (
+        {isAdminMode && !isCollapsed && (
           <div className="p-2 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[var(--success)]" />
@@ -245,16 +321,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
 
         {/* Primary Menu Categories */}
+        {normalizedQuery && !isCollapsed ? (
+          <nav className="space-y-1" aria-label="Hasil pencarian menu">
+            {filteredNavItems.length > 0 ? (
+              filteredNavItems.map((item) => {
+                const active = activeTab === item.tab;
+                return (
+                  <button
+                    key={`search-${item.id}`}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => {
+                      sound.playClick();
+                      setMenuQuery('');
+                      onNavigateTab(item.tab);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left ${
+                      active ? activeCategoryClass : inactiveCategoryClass
+                    }`}
+                  >
+                    <span className="truncate">{item.label}</span>
+                    <span className="text-[10px] font-medium text-[var(--text-muted)] shrink-0">
+                      {item.group}
+                    </span>
+                  </button>
+                );
+              })
+            ) : (
+              <p className="px-3 py-4 text-xs text-[var(--text-muted)] text-center">
+                Menu tidak ditemukan
+              </p>
+            )}
+          </nav>
+        ) : (
         <nav className="space-y-1">
           <button
             type="button"
+            aria-current={isBeranda ? 'page' : undefined}
             onClick={() => {
               sound.playClick();
               onNavigateTab('beranda');
             }}
             title="Beranda"
             className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+              isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
             } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
               isBeranda ? activeCategoryClass : inactiveCategoryClass
             }`}
@@ -264,12 +374,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 isBeranda ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
               }`}
             />
-            {!collapsed && <span>Beranda</span>}
+            {!isCollapsed && <span>Beranda</span>}
           </button>
 
           {groups.map((group) => {
             const Icon = group.icon;
-            const isOpen = !collapsed && openGroup === group.id;
+            const isOpen = !isCollapsed && openGroup === group.id;
             return (
               <div key={group.id} className="space-y-0.5">
                 <button
@@ -281,10 +391,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       ? 'nav-aktivitas'
                       : undefined
                   }
+                  aria-expanded={isOpen}
                   onClick={() => toggleGroup(group.id, group.fallbackTab)}
                   title={group.label}
                   className={`w-full flex items-center ${
-                    collapsed ? 'justify-center px-2' : 'justify-between px-3'
+                    isCollapsed ? 'justify-center px-2' : 'justify-between px-3'
                   } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
                     group.isActive ? activeCategoryClass : inactiveCategoryClass
                   }`}
@@ -295,9 +406,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         group.isActive ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
                       }`}
                     />
-                    {!collapsed && <span className="truncate">{group.label}</span>}
+                    {!isCollapsed && <span className="truncate">{group.label}</span>}
                   </div>
-                  {!collapsed && (
+                  {!isCollapsed && (
                     <ChevronDown
                       className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
@@ -319,6 +430,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <button
                             key={item.id}
                             type="button"
+                            aria-current={itemActive ? 'page' : undefined}
                             onClick={() => {
                               sound.playClick();
                               onNavigateTab(item.tab);
@@ -345,13 +457,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <button
             type="button"
+            aria-current={isAnalitik ? 'page' : undefined}
             onClick={() => {
               sound.playClick();
               onNavigateTab('analitik');
             }}
             title="Analitik"
             className={`w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+              isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
             } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
               isAnalitik ? activeCategoryClass : inactiveCategoryClass
             }`}
@@ -361,31 +474,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 isAnalitik ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
               }`}
             />
-            {!collapsed && <span>Analitik</span>}
+            {!isCollapsed && <span>Analitik</span>}
           </button>
 
           {isAdminMode && (
             <button
               type="button"
+              aria-current={activeTab === 'admin' ? 'page' : undefined}
               onClick={() => {
                 sound.playClick();
                 onNavigateTab('admin');
               }}
               title="Admin & CMS"
               className={`w-full flex items-center ${
-                collapsed ? 'justify-center px-2' : 'gap-3 px-3'
+                isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
               } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
                 activeTab === 'admin' ? activeCategoryClass : inactiveCategoryClass
               }`}
             >
               <ShieldCheck className="w-4 h-4 shrink-0 text-[var(--accent)]" />
-              {!collapsed && <span>Admin & CMS</span>}
+              {!isCollapsed && <span>Admin & CMS</span>}
             </button>
           )}
         </nav>
+        )}
       </div>
 
-      {/* Bottom Section: Tema Tampilan, Profil, Pengaturan, Collapse */}
+      {/* Bottom Section: Tema Tampilan, Bantuan, Profil, Pengaturan, Collapse */}
       <div className="space-y-1 pt-3 border-t border-[var(--divider)]">
         {/* Tema Tampilan Row */}
         <button
@@ -393,7 +508,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={cycleTheme}
           title="Ganti Tema (Terang / Gelap / Sistem)"
           className={`w-full flex items-center ${
-            collapsed ? 'justify-center px-2' : 'justify-between px-3'
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-3'
           } py-2 rounded-xl text-xs font-medium text-[var(--sidebar-text)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer`}
         >
           <span className="flex items-center gap-2.5">
@@ -404,25 +519,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ) : (
               <Sun className="w-4 h-4 shrink-0" />
             )}
-            {!collapsed && <span>Tema Tampilan</span>}
+            {!isCollapsed && <span>Tema Tampilan</span>}
           </span>
-          {!collapsed && (
+          {!isCollapsed && (
             <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
               {themePreference === 'system' ? 'Sistem' : darkMode ? 'Gelap' : 'Terang'}
             </span>
           )}
         </button>
 
+        {/* Bantuan / Tur Panduan */}
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            onNavigateTab('beranda');
+            triggerOnboardingReplay();
+          }}
+          title="Bantuan & Panduan Tur"
+          className={`w-full flex items-center ${
+            isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+          } py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${inactiveCategoryClass}`}
+        >
+          <HelpCircle className="w-4 h-4 shrink-0 text-[var(--sidebar-text)]" />
+          {!isCollapsed && <span>Bantuan</span>}
+        </button>
+
         {/* Profil */}
         <button
           type="button"
+          aria-current={isProfil ? 'page' : undefined}
           onClick={() => {
             sound.playClick();
             onNavigateTab('profil');
           }}
           title="Profil"
           className={`w-full flex items-center ${
-            collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+            isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
           } py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             isProfil ? activeCategoryClass : inactiveCategoryClass
           }`}
@@ -432,20 +565,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
               isProfil ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
             }`}
           />
-          {!collapsed && <span>Profil</span>}
+          {!isCollapsed && <span>Profil</span>}
         </button>
 
         {/* Pengaturan (+ discrete Admin lock trigger) */}
         <div className="flex items-center gap-1">
           <button
             type="button"
+            aria-current={isPengaturan ? 'page' : undefined}
             onClick={() => {
               sound.playClick();
               onNavigateTab('pengaturan');
             }}
             title="Pengaturan"
             className={`flex-1 flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+              isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
             } py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
               isPengaturan ? activeCategoryClass : inactiveCategoryClass
             }`}
@@ -455,9 +589,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 isPengaturan ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
               }`}
             />
-            {!collapsed && <span>Pengaturan</span>}
+            {!isCollapsed && <span>Pengaturan</span>}
           </button>
-          {!isAdminMode && !isGuest && !collapsed && (
+          {!isAdminMode && !isGuest && !isCollapsed && (
             <button
               type="button"
               onClick={() => {
@@ -474,15 +608,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Collapse / Expand Toggle at Bottom */}
-        <button
-          type="button"
-          onClick={() => setCollapsed(!collapsed)}
-          title={collapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-          className="hidden lg:flex w-full items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
-          aria-label={collapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
-        >
-          {collapsed ? <ChevronsRight className="w-4 h-4" /> : <ChevronsLeft className="w-4 h-4" />}
-        </button>
+        {!isMobileDrawer && (
+          <button
+            type="button"
+            onClick={() => handleSetCollapsed(!isCollapsed)}
+            title={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+            className="hidden lg:flex w-full items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]/60 transition-colors cursor-pointer"
+            aria-label={isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'}
+          >
+            {isCollapsed ? <ChevronsRight className="w-4 h-4" /> : <ChevronsLeft className="w-4 h-4" />}
+          </button>
+        )}
       </div>
     </aside>
   );
