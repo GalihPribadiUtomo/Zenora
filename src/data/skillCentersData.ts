@@ -1,6 +1,6 @@
 export interface ListeningExercise {
   id: string;
-  level: 'N5' | 'N4' | 'N3';
+  level: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
   title: string;
   speakerText: string;
   romaji: string;
@@ -24,7 +24,7 @@ export interface SpeakingPrompt {
 
 export interface ReadingPassage {
   id: string;
-  level: 'N5' | 'N4' | 'N3';
+  level: 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
   title: string;
   japanese: string;
   furiganaReading: string;
@@ -85,6 +85,32 @@ export const LISTENING_EXERCISES: ListeningExercise[] = [
     options: ['Membatalkan rapat', 'Memeriksa kembali dokumen', 'Mencetak ulang jadwal', 'Menghubungi klien'],
     correctIndex: 1,
     explanation: '「資料をもう一度確認してください」 berarti silakan periksa kembali dokumen/materinya.',
+  },
+  {
+    id: 'lst-n2-1',
+    level: 'N2',
+    title: 'Pengumuman Pembaruan Sistem Kantor',
+    speakerText: '来週の月曜日から、社内の勤怠システムが新しくなりますので、各自マニュアルを確認しておいてください。',
+    romaji: 'Raishuu no getsuyoubi kara, shanai no kintai shisutemu ga atarashiku narimasu node, kakuji manyuaru o kakunin shite oite kudasai.',
+    dictationTarget: 'かくにん',
+    indonesian: 'Mulai Senin minggu depan, sistem absensi internal akan diperbarui, jadi masing-masing harap memeriksa buku panduannya terlebih dahulu.',
+    question: 'Apa yang diminta dalam pengumuman perusahaan tersebut?',
+    options: ['Mengajukan cuti minggu depan', 'Memeriksa panduan sistem absensi baru', 'Mengganti jadwal lembur', 'Menghubungi bagian keuangan'],
+    correctIndex: 1,
+    explanation: 'Pembicara meminta 「各自マニュアルを確認しておいてください」 (masing-masing memeriksa manual sebelum sistem baru berlaku).',
+  },
+  {
+    id: 'lst-n1-1',
+    level: 'N1',
+    title: 'Diskusi Kebijakan Kerja Jarak Jauh',
+    speakerText: '在宅勤務の導入によって通勤時間が削減された反面、部署間の連携が取りにくくなったという指摘も少なくない。',
+    romaji: 'Zaitaku kinmu no dounyuu ni yotte tsuukin jikan ga sakugen sareta hanmen, bushokan no renkei ga torinikuku natta to iu shiteki mo sukunakunai.',
+    dictationTarget: 'れんけい',
+    indonesian: 'Di satu sisi waktu perjalanan kerja berkurang berkat penerapan kerja dari rumah, di sisi lain tidak sedikit masukan bahwa koordinasi antarbagian menjadi lebih sulit.',
+    question: 'Apa masalah yang disoroti pembicara terkait kerja dari rumah?',
+    options: ['Biaya listrik kantor meningkat', 'Koordinasi antarbagian menjadi lebih sulit', 'Waktu perjalanan kerja bertambah lama', 'Karyawan menolak menggunakan komputer'],
+    correctIndex: 1,
+    explanation: 'Frasa 「部署間の連携が取りにくくなった」 menunjukkan kendala koordinasi antarbagian.',
   },
 ];
 
@@ -152,6 +178,56 @@ export const READING_PASSAGES: ReadingPassage[] = [
     options: ['Malam hari sebelumnya', 'Pagi hari sesuai hari yang ditentukan', 'Kapan saja asal terpisah', 'Akhir pekan saja'],
     correctIndex: 1,
     explanation: 'Teks menyatakan 「決められた曜日の朝に出さなければなりません」 (harus dikeluarkan pada pagi hari di hari yang ditentukan).',
+  },
+  {
+    id: 'rdg-n3-1',
+    level: 'N3',
+    title: 'Pengalaman Belajar Bahasa Jepang',
+    japanese: '日本へ来る前は、漢字を覚えるのがとても大変だと思っていました。しかし、毎日少しずつノートに書いて復習するようにしてから、だんだん読めるようになりました。',
+    furiganaReading: 'にほんへ くる まえは、かんじを おぼえるのが とても たいへんだと おもっていました。しかし、まいにち すこしずつ のーとに かいて ふくしゅうする ように してから、だんだん よめるように なりました。',
+    indonesian: 'Sebelum datang ke Jepang, saya mengira menghafal Kanji sangat berat. Namun, sejak membiasakan menulis sedikit demi sedikit di buku catatan dan mengulanginya setiap hari, perlahan saya mulai bisa membacanya.',
+    vocabNotes: [
+      { word: '復習', reading: 'ふくしゅう', meaning: 'mengulang pelajaran' },
+      { word: 'だんだん', reading: 'だんだん', meaning: 'lama-kelamaan / perlahan' },
+    ],
+    question: 'Mengapa penulis akhirnya bisa membaca Kanji?',
+    options: ['Karena mengikuti kursus kilat seminggu', 'Karena menulis sedikit demi sedikit dan mengulang setiap hari', 'Karena hanya menghafal romaji', 'Karena tinggal di desa'],
+    correctIndex: 1,
+    explanation: 'Penulis menjelaskan 「毎日少しずつノートに書いて復習するようにしてから」 (menulis sedikit demi sedikit dan mengulang tiap hari).',
+  },
+  {
+    id: 'rdg-n2-1',
+    level: 'N2',
+    title: 'Opini: Efisiensi Kerja dan Komunikasi',
+    japanese: '業務のデジタル化が進むにつれて、情報共有のスピードは格段に上がった。一方で、文字だけのやり取りでは相手の意図や細かなニュアンスが伝わりにくい場合もある。効率を追求しつつ、対面や音声での確認を適切に組み合わせることが重要だ。',
+    furiganaReading: 'ぎょうむの でじたるかが すすむにつれて、じょうほうきょうゆうの すぴーどは かくだんに あがった。いっぽうで、もじだけの やりとりでは あいての いとや こまかな にゅあんすが つたわりにくい ばあいも ある。',
+    indonesian: 'Seiring kemajuan digitalisasi kerja, kecepatan berbagi informasi meningkat pesat. Di sisi lain, melalui pesan teks saja terkadang maksud dan nuansa halus lawan bicara sulit tersampaikan. Sambil mengejar efisiensi, penting untuk memadukan konfirmasi tatap muka atau suara secara tepat.',
+    vocabNotes: [
+      { word: '格段に', reading: 'かくだんに', meaning: 'secara signifikan / jauh lebih' },
+      { word: '意図', reading: 'いと', meaning: 'maksud / intensi' },
+      { word: '追求する', reading: 'ついきゅうする', meaning: 'mengejar / mengupayakan' },
+    ],
+    question: 'Apa saran utama penulis dalam bacaan tersebut?',
+    options: ['Menghapus seluruh sistem digital di kantor', 'Memadukan efisiensi digital dengan konfirmasi tatap muka/suara', 'Hanya berkomunikasi lewat email', 'Mengurangi jumlah rapat sepenuhnya'],
+    correctIndex: 1,
+    explanation: 'Kalimat penutup menekankan pentingnya memadukan efisiensi dengan konfirmasi tatap muka/suara (対面や音声での確認を適切に組み合わせる).',
+  },
+  {
+    id: 'rdg-n1-1',
+    level: 'N1',
+    title: 'Editorial: Keberlanjutan & Inovasi Sosial',
+    japanese: '現代社会において、技術革新そのものが目的化してしまう懸念が指摘されている。本来、技術は人々の生活の質を高め、持続可能な社会を構築するための手段に過ぎない。目先の利便性にとらわれることなく、長期的な視点に立った議論が求められている。',
+    furiganaReading: 'げんだいしゃかいにおいて、ぎじゅつかくしん そのものが もくてきか してしまう けねんが してきされている。ほんらい、ぎじゅつは ひとびとの せいかつの しつを たかめ、じぞくかのうな しゃかいを こうちくする ための しゅだんに すぎない。',
+    indonesian: 'Dalam masyarakat modern, muncul kekhawatiran bahwa inovasi teknologi itu sendiri berubah menjadi tujuan akhir. Pada dasarnya, teknologi hanyalah sarana untuk meningkatkan kualitas hidup manusia dan membangun masyarakat berkelanjutan. Tanpa terpaku pada kenyamanan jangka pendek, diperlukan diskusi dengan sudut pandang jangka panjang.',
+    vocabNotes: [
+      { word: '技術革新', reading: 'ぎじゅつかくしん', meaning: 'inovasi teknologi' },
+      { word: '目的化する', reading: 'もくてきかする', meaning: 'menjadikan sesuatu sebagai tujuan itu sendiri' },
+      { word: '目先', reading: 'めさき', meaning: 'jangka pendek / di depan mata' },
+    ],
+    question: 'Menurut penulis, bagaimana seharusnya kita memandang teknologi?',
+    options: ['Sebagai tujuan utama yang harus dikejar tanpa batas', 'Sebagai sarana untuk meningkatkan kualitas hidup dan keberlanjutan jangka panjang', 'Sebagai pengganti diskusi sosial', 'Sebagai hambatan kenyamanan jangka pendek'],
+    correctIndex: 1,
+    explanation: 'Penulis menegaskan 「技術は...持続可能な社会を構築するための手段に過ぎない」 (teknologi adalah sarana membangun masyarakat berkelanjutan).',
   },
 ];
 

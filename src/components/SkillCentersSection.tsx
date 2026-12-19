@@ -15,7 +15,9 @@ import {
   AlertCircle,
   Sparkles,
   Gauge,
+  GraduationCap,
 } from 'lucide-react';
+import { JlptLearningCenter } from './JlptLearningCenter';
 import {
   LISTENING_EXERCISES,
   SPEAKING_PROMPTS,
@@ -30,7 +32,7 @@ import {
 import { speakJapanese, sound } from '../utils/audio';
 import { FuriganaText } from './FuriganaText';
 
-type SkillTab = 'listening' | 'speaking' | 'reading' | 'writing' | 'bank';
+type SkillTab = 'center' | 'listening' | 'speaking' | 'reading' | 'writing' | 'bank';
 
 interface DiaryEntry {
   id: string;
@@ -77,7 +79,7 @@ function speakWithRate(text: string, rate: number) {
 }
 
 export const SkillCentersSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<SkillTab>('listening');
+  const [activeTab, setActiveTab] = useState<SkillTab>('center');
 
   // Listening state
   const [listenAnswers, setListenAnswers] = useState<Record<string, number>>({});
@@ -207,6 +209,7 @@ export const SkillCentersSection: React.FC = () => {
   };
 
   const tabs: { id: SkillTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'center', label: 'JLPT Center (N5–N1)', icon: <GraduationCap className="w-4 h-4" /> },
     { id: 'listening', label: 'Listening (Choukai)', icon: <Headphones className="w-4 h-4" /> },
     { id: 'speaking', label: 'Speaking (Kaiwa)', icon: <Mic className="w-4 h-4" /> },
     { id: 'reading', label: 'Reading (Dokkai)', icon: <BookOpen className="w-4 h-4" /> },
@@ -253,6 +256,8 @@ export const SkillCentersSection: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {activeTab === 'center' && <JlptLearningCenter />}
 
       {/* 1. LISTENING CENTER */}
       {activeTab === 'listening' && (

@@ -82,11 +82,11 @@ test('srsService.ts implements SM-2 scheduling and retention stats', () => {
   assert.match(src, /repetitions/);
 });
 
-test('grammarData.ts provides 10 unique JLPT N5-N1 grammar points', () => {
+test('grammarData.ts provides expanded unique JLPT N5-N1 grammar points', () => {
   const src = fs.readFileSync(path.join(root, 'src/data/grammarData.ts'), 'utf8');
   const ids = [...src.matchAll(/id:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.equal(ids.length, 10);
-  assert.equal(new Set(ids).size, 10, 'Duplicate grammar ID found');
+  assert.ok(ids.length >= 16);
+  assert.equal(new Set(ids).size, ids.length, 'Duplicate grammar ID found');
   for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
     assert.match(src, new RegExp(`level:\\s*'${level}'`), `Missing JLPT level ${level}`);
   }
@@ -322,4 +322,20 @@ test('Platform overhaul completions cover Breadcrumb, Recently Visited, Grammar 
 
   const profile = fs.readFileSync(path.join(root, 'src/components/ProfileSection.tsx'), 'utf8');
   assert.match(profile, /Privasi &amp; Kontrol Data/);
+});
+
+test('JLPT Learning Center (N5-N1) provides all 5 levels, expanded N3-N1 Kanji/Vocab/Reading/Listening, and progress persistence', () => {
+  const data = fs.readFileSync(path.join(root, 'src/data/jlptN3toN1Data.ts'), 'utf8');
+  for (const level of ['N5', 'N4', 'N3', 'N2', 'N1']) {
+    assert.match(data, new RegExp(`level:\\s*'${level}'`));
+  }
+  assert.match(data, /JLPT_ADVANCED_KANJI/);
+  assert.match(data, /JLPT_ADVANCED_VOCAB/);
+
+  const center = fs.readFileSync(path.join(root, 'src/components/JlptLearningCenter.tsx'), 'utf8');
+  assert.match(center, /JLPT Learning Center/);
+  assert.match(center, /zenora_jlpt_completed_v1/);
+
+  const skills = fs.readFileSync(path.join(root, 'src/components/SkillCentersSection.tsx'), 'utf8');
+  assert.match(skills, /JLPT Center \(N5–N1\)/);
 });
