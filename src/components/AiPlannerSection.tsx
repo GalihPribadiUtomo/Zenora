@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Bot,
   Send,
@@ -10,6 +10,10 @@ import {
   Sparkles,
   CheckCircle2,
   ShieldCheck,
+  Timer,
+  Play,
+  Pause,
+  RotateCcw,
 } from 'lucide-react';
 import type { UserStats } from '../types';
 import { getSrsDeck, getSrsRetentionStats } from '../utils/srsService';
@@ -21,6 +25,7 @@ import { FuriganaText } from './FuriganaText';
 interface AiPlannerSectionProps {
   stats: UserStats;
   onNavigateTab: (tab: 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ssw' | 'latihan') => void;
+  onRecordActivity?: (count: number) => void;
 }
 
 interface StudyPlanPrefs {
@@ -41,8 +46,40 @@ function loadPlanPrefs(): StudyPlanPrefs {
   return { targetJlpt: 'N5', dailyMinutes: 20, selectedPathId: LEARNING_PATHS[0].id };
 }
 
-export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNavigateTab }) => {
+export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNavigateTab, onRecordActivity }) => {
   const [activeTab, setActiveTab] = useState<'tutor' | 'roleplay' | 'planner'>('tutor');
+
+  // Focus Timer (Pomodoro 15m / 25m)
+  const [focusMinutes, setFocusMinutes] = useState<15 | 25>(15);
+  const [secondsLeft, setSecondsLeft] = useState<number>(15 * 60);
+  const [timerRunning, setTimerRunning] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          sound.playCorrect();
+          onRecordActivity?.(5);
+          return focusMinutes * 60;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerRunning, focusMinutes, onRecordActivity]);
+
+  const handleSelectFocusDuration = (mins: 15 | 25) => {
+    sound.playClick();
+    setTimerRunning(false);
+    setFocusMinutes(mins);
+    setSecondsLeft(mins * 60);
+  };
+
+  const formattedTimer = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(
+    secondsLeft % 60
+  ).padStart(2, '0')}`;
 
   // Tutor state
   const [query, setQuery] = useState('');
@@ -351,6 +388,57 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
                 </div>
                 <div className="rounded-xl bg-[var(--bg-elevated)] p-3 border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                   Streak saat ini: <strong className="text-[var(--primary)]">{stats.streakDays} hari</strong>
+                </div>
+
+                {/* Mode Fokus Belajar (Pomodoro 15 / 25 Menit) */}
+                <div className="rounded-xl bg-[var(--bg-elevated)] p-3.5 border border-[var(--border-subtle)] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
+                      <Timer className="w-3.5 h-3.5 text-[var(--accent)]" />
+                      <span>Mode Fokus</span>
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {([15, 25] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => handleSelectFocusDuration(m)}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold cursor-pointer ${
+                            focusMinutes === m
+                              ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {m}m
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="text-2xl font-black font-mono text-[var(--text-primary)] tracking-wider text-center py-1">
+                    {formattedTimer}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setTimerRunning((r) => !r);
+                      }}
+                      className="flex-1 py-1.5 rounded-lg bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-[11px] inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      {timerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                      <span>{timerRunning ? 'Jeda' : 'Mulai'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectFocusDuration(focusMinutes)}
+                      className="p-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                      title="Reset Timer"
+                      aria-label="Reset Timer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -51,6 +51,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<SearchCategoryTab>('semua');
+  const [jlptFilter, setJlptFilter] = useState<'ALL' | 'N5' | 'N4'>('ALL');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -110,6 +111,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const kanjiMatches = useMemo(() => {
     if (!q) return [];
     return KANJI_DATA.filter((k) => {
+      if (jlptFilter !== 'ALL' && k.jlpt !== jlptFilter) return false;
       return (
         k.kanji.toLowerCase().includes(q) ||
         k.reading.toLowerCase().includes(q) ||
@@ -123,11 +125,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         (q === 'n4' && k.jlpt === 'N4')
       );
     });
-  }, [q]);
+  }, [q, jlptFilter]);
 
   const kotobaMatches = useMemo(() => {
     if (!q) return [];
     return allKotoba.filter((w) => {
+      if (jlptFilter === 'N5' && w.bab > 25) return false;
+      if (jlptFilter === 'N4' && w.bab <= 25) return false;
       const matchesBab = q.startsWith('bab ') ? String(w.bab) === q.replace('bab ', '').trim() : false;
       return (
         matchesBab ||
@@ -139,7 +143,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         String(w.bab) === q
       );
     });
-  }, [q, allKotoba]);
+  }, [q, allKotoba, jlptFilter]);
 
   const kanaMatches = useMemo(() => {
     if (!q) return [];
@@ -284,6 +288,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 {kanaMatches.length}
               </span>
             </button>
+
+            <div className="ml-auto flex items-center gap-1 shrink-0 pl-2">
+              {(['ALL', 'N5', 'N4'] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setJlptFilter(lvl)}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                    jlptFilter === lvl
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                      : 'bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {lvl === 'ALL' ? 'Semua Level' : lvl}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

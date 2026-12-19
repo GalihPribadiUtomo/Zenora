@@ -7,7 +7,14 @@ import {
   Menu,
   ShieldCheck,
 } from 'lucide-react';
-import { sound } from '../../utils/audio';
+import {
+  sound,
+  getSpeechRatePreset,
+  setSpeechRatePreset,
+  SPEECH_RATE_CHANGED_EVENT,
+  SpeechSpeedPreset,
+} from '../../utils/audio';
+import { showToast } from '../../utils/toastService';
 import { NotificationCenterDropdown } from '../NotificationCenterDropdown';
 import { getUnreadCount } from '../../utils/notificationService';
 import {
@@ -46,8 +53,18 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onNavigate,
 }) => {
   const [showFurigana, setShowFurigana] = useState<boolean>(() => getStoredFuriganaPreference());
+  const [speechSpeed, setSpeechSpeed] = useState<SpeechSpeedPreset>(() => getSpeechRatePreset());
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number>(() => getUnreadCount(user?.id));
+
+  useEffect(() => {
+    const onSpeedChanged = (e: Event) => {
+      const next = (e as CustomEvent<SpeechSpeedPreset>).detail;
+      if (next === 0.75 || next === 1.0) setSpeechSpeed(next);
+    };
+    window.addEventListener(SPEECH_RATE_CHANGED_EVENT, onSpeedChanged);
+    return () => window.removeEventListener(SPEECH_RATE_CHANGED_EVENT, onSpeedChanged);
+  }, []);
 
   useEffect(() => {
     const updateCount = () => {
@@ -134,6 +151,26 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           >
             <span className="kanji-font text-xs leading-none">[あ]</span>
             <span className="hidden md:inline">{showFurigana ? 'Furigana ON' : 'Furigana OFF'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              const next: SpeechSpeedPreset = speechSpeed === 1.0 ? 0.75 : 1.0;
+              setSpeechSpeed(next);
+              setSpeechRatePreset(next);
+              showToast(`Kecepatan pelafalan: ${next === 0.75 ? '0.75x (Pelan)' : '1.0x (Normal)'}`, 'info');
+            }}
+            className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+              speechSpeed === 0.75
+                ? 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-[var(--accent)]'
+                : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+            title="Kecepatan Pelafalan Jepang (0.75x Pelan / 1.0x Normal)"
+            aria-label="Kecepatan Audio"
+          >
+            {speechSpeed === 0.75 ? '0.75x' : '1.0x'}
           </button>
 
           <button

@@ -4,6 +4,9 @@ import { TopNavigation } from './components/homepage/TopNavigation';
 import { HomeDashboard } from './components/HomeDashboard';
 import { InviteGateScreen } from './components/InviteGateScreen';
 import { AdminAuthModal } from './components/admin/AdminAuthModal';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { ToastHost } from './components/common/ToastHost';
+import { showToast } from './utils/toastService';
 
 const KanjiModal = lazy(() => import('./components/KanjiModal').then((m) => ({ default: m.KanjiModal })));
 const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
@@ -377,6 +380,7 @@ export function App() {
           ? prev.learnedKotobaIds.filter(i => i !== id)
           : [...prev.learnedKotobaIds, id]
       };
+      if (!exists) showToast('Kosakata ditandai sudah dipelajari');
       return exists ? next : incrementDailyActivity(next, 1);
     });
   };
@@ -384,6 +388,7 @@ export function App() {
   const handleToggleBookmarkKotoba = (id: string) => {
     setStats(prev => {
       const exists = prev.bookmarkedKotobaIds.includes(id);
+      showToast(exists ? 'Bookmark dihapus' : 'Ditambahkan ke bookmark', 'info');
       return {
         ...prev,
         bookmarkedKotobaIds: exists 
@@ -633,6 +638,7 @@ export function App() {
             />
           )}
 
+          <ErrorBoundary>
           <Suspense
             fallback={
               <div className="min-h-[50vh] flex items-center justify-center">
@@ -686,6 +692,7 @@ export function App() {
             <AiPlannerSection
               stats={stats}
               onNavigateTab={(tab) => setActiveTab(tab)}
+              onRecordActivity={handleRecordActivityCount}
             />
           )}
 
@@ -783,6 +790,7 @@ export function App() {
             )
           )}
           </Suspense>
+          </ErrorBoundary>
           </div>
 
         </main>
@@ -848,6 +856,7 @@ export function App() {
         user={user}
       />
 
+      <ToastHost />
     </div>
   );
 }

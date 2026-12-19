@@ -34,6 +34,23 @@ export const selectBestJapaneseVoice = (): SpeechSynthesisVoice | null => {
   return jaVoices[0];
 };
 
+const SPEECH_RATE_KEY = 'zenora_speech_rate_v1';
+export const SPEECH_RATE_CHANGED_EVENT = 'zenora-speech-rate-changed';
+
+export type SpeechSpeedPreset = 0.75 | 1.0;
+
+export function getSpeechRatePreset(): SpeechSpeedPreset {
+  if (typeof window === 'undefined') return 1.0;
+  const raw = localStorage.getItem(SPEECH_RATE_KEY);
+  return raw === '0.75' ? 0.75 : 1.0;
+}
+
+export function setSpeechRatePreset(preset: SpeechSpeedPreset): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(SPEECH_RATE_KEY, String(preset));
+  window.dispatchEvent(new CustomEvent(SPEECH_RATE_CHANGED_EVENT, { detail: preset }));
+}
+
 export const speakJapanese = (text: string) => {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     console.warn('Speech synthesis not supported');
@@ -47,9 +64,10 @@ export const speakJapanese = (text: string) => {
   const cleanText = text.replace(/^[～~]/, '').replace(/[～~]$/, '').trim();
   if (!cleanText) return;
 
+  const preset = getSpeechRatePreset();
   const utterance = new SpeechSynthesisUtterance(cleanText);
   utterance.lang = 'ja-JP';
-  utterance.rate = 0.9; // Slightly slower for language learners
+  utterance.rate = preset === 0.75 ? 0.68 : 0.9; // 0.75x slow learner mode vs 1.0x standard learner mode
   utterance.pitch = 1.0;
 
   const jaVoice = selectBestJapaneseVoice();
