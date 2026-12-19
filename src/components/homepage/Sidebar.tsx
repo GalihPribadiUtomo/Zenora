@@ -53,6 +53,7 @@ interface SidebarProps {
   isGuest?: boolean;
   onOpenAdminAuth?: () => void;
   onExitAdminMode?: () => void;
+  onOpenHelp?: () => void;
   isMobileDrawer?: boolean;
 }
 
@@ -72,6 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isGuest = false,
   onOpenAdminAuth,
   onExitAdminMode,
+  onOpenHelp,
   isMobileDrawer = false,
 }) => {
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -528,15 +530,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </button>
 
-        {/* Bantuan / Tur Panduan */}
+        {/* Bantuan / Contextual Help */}
         <button
           type="button"
           onClick={() => {
             sound.playClick();
-            onNavigateTab('beranda');
-            triggerOnboardingReplay();
+            if (onOpenHelp) {
+              onOpenHelp();
+            } else {
+              onNavigateTab('beranda');
+              triggerOnboardingReplay();
+            }
           }}
-          title="Bantuan & Panduan Tur"
+          title="Bantuan & Panduan Halaman"
           className={`w-full flex items-center ${
             isCollapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
           } py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${inactiveCategoryClass}`}

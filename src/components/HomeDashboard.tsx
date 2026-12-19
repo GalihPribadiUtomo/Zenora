@@ -11,7 +11,10 @@ import {
   Clock,
   CheckCircle2,
   Trophy,
+  Bookmark,
 } from 'lucide-react';
+import { KOTOBA_DATA } from '../data/kotobaData';
+import { applyCustomKotoba } from '../utils/kotobaStorage';
 import { HeroSection } from './homepage/HeroSection';
 import { LearningStatsWidget } from './homepage/LearningStatsWidget';
 import { MidnightFooter } from './homepage/MidnightFooter';
@@ -60,6 +63,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 }) => {
   const [srsOpen, setSrsOpen] = useState(false);
   const [mistakesOpen, setMistakesOpen] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
   const [lastBab, setLastBab] = useState<number>(() => getLastVisitedBab());
 
@@ -256,6 +260,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   <span>Salah ({savedMistakesCount})</span>
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setFavoritesOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-primary)] font-semibold transition-colors cursor-pointer"
+                title="Buka Daftar Materi Favorit"
+              >
+                <Bookmark className="w-3 h-3 text-[var(--accent)]" />
+                <span>Favorit ({stats?.bookmarkedKotobaIds?.length || 0})</span>
+              </button>
             </div>
           </div>
         </div>
@@ -284,6 +300,101 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         onClose={() => setMistakesOpen(false)}
         onPracticeComplete={(cnt) => onRecordActivity && onRecordActivity(cnt)}
       />
+
+      {favoritesOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Materi Favorit"
+          onClick={() => setFavoritesOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-hover-shadow)] p-5 sm:p-6 space-y-4 text-left animate-modal-pop max-h-[82vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+                  <Bookmark className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-[var(--text-primary)] font-['Manrope']">
+                    Materi Favorit
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Kosakata yang kamu simpan pada akun ini
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFavoritesOpen(false)}
+                className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer"
+                aria-label="Tutup Favorit"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {(() => {
+              const savedIds = new Set(stats?.bookmarkedKotobaIds || []);
+              const favWords = applyCustomKotoba(KOTOBA_DATA).filter((w) => savedIds.has(w.id));
+              if (favWords.length === 0) {
+                return (
+                  <div className="py-8 px-4 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] text-center space-y-2">
+                    <p className="text-xs font-bold text-[var(--text-primary)]">
+                      Belum ada materi favorit tersimpan
+                    </p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      Buka bab di Minna no Nihongo dan tandai kosakata penting agar mudah diulang di sini.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFavoritesOpen(false);
+                        onNavigate('kotoba');
+                      }}
+                      className="mt-2 px-4 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer"
+                    >
+                      Buka Minna &amp; Kosakata
+                    </button>
+                  </div>
+                );
+              }
+              return (
+                <div className="overflow-y-auto space-y-2 pr-1">
+                  {favWords.map((w) => (
+                    <div
+                      key={w.id}
+                      className="p-3 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[var(--text-primary)] truncate">
+                          {w.kanji || w.kana}{' '}
+                          <span className="text-xs font-normal text-[var(--text-secondary)]">({w.kana})</span>
+                        </p>
+                        <p className="text-xs text-[var(--text-secondary)] truncate">{w.arti}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          setFavoritesOpen(false);
+                          onSelectChapter(w.bab);
+                        }}
+                        className="px-3 py-1.5 rounded-full bg-[var(--bg-card)] hover:bg-[var(--border)] border border-[var(--border)] text-[11px] font-bold text-[var(--text-primary)] shrink-0 cursor-pointer"
+                      >
+                        Bab {w.bab}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
 
       {/* ROW 3: REKOMENDASI UNTUK KAMU (7 cols) + AKTIVITAS TERBARU (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-card-reveal stagger-4">

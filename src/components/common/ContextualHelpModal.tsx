@@ -1,0 +1,244 @@
+import React, { useEffect } from 'react';
+import { HelpCircle, Compass, Keyboard, X, ArrowRight } from 'lucide-react';
+import { sound } from '../../utils/audio';
+
+interface ContextualHelpModalProps {
+  isOpen: boolean;
+  activeTab: string;
+  onClose: () => void;
+  onStartTour: () => void;
+}
+
+interface HelpTopic {
+  title: string;
+  summary: string;
+  tips: string[];
+}
+
+const HELP_TOPICS: Record<string, HelpTopic> = {
+  beranda: {
+    title: 'Bantuan: Beranda',
+    summary:
+      'Beranda menampilkan ringkasan progres harian, bab terakhir yang dipelajari, kartu SRS jatuh tempo, materi favorit, grafik akurasi, dan aktivitas terbaru.',
+    tips: [
+      'Gunakan tombol Lanjutkan untuk langsung membuka bab terakhir Minna no Nihongo.',
+      'Klik SRS atau Favorit di kartu Lanjutkan Belajar untuk ulasan cepat.',
+      'Tekan Ctrl + K kapan saja untuk membuka Quick Command Center.',
+    ],
+  },
+  kotoba: {
+    title: 'Bantuan: Minna no Nihongo & Kosakata',
+    summary:
+      'Berisi 50 bab lengkap Minna no Nihongo (Bab 1–25 & Bab 26–50) dengan Kosakata, Bunpou, Bunkei, Reibun, Kaiwa, Audio pelafalan, dan Video Pembelajaran.',
+    tips: [
+      'Klik ikon bintang/bookmark pada kosakata untuk menyimpannya ke daftar Materi Favorit.',
+      'Gunakan tombol Furigana ON/OFF di topbar untuk menampilkan atau menyembunyikan cara baca hiragana.',
+      'Klik Latihan Bab di dalam bab untuk menguji kosakata bab tersebut.',
+    ],
+  },
+  kana: {
+    title: 'Bantuan: Hiragana & Katakana',
+    summary:
+      'Pelajari 155 karakter Hiragana dan 157 karakter Katakana beserta audio pelafalan dan panduan urutan goresan.',
+    tips: [
+      'Klik setiap kartu huruf untuk mendengarkan pelafalan dan melihat detail goresan.',
+      'Tandai huruf yang sudah dikuasai untuk memperbarui progres penguasaan Kana.',
+    ],
+  },
+  kanji: {
+    title: 'Bantuan: Kanji N5 & N4',
+    summary:
+      'Jelajahi 424 karakter Kanji JLPT N5 & N4 lengkap dengan On’yomi, Kun’yomi, arti bahasa Indonesia, contoh kosakata, dan animasi urutan penulisan.',
+    tips: [
+      'Gunakan filter level N5 / N4 atau pencarian untuk menemukan Kanji tertentu.',
+      'Klik kartu Kanji untuk membuka modal detail dan latihan urutan goresan.',
+    ],
+  },
+  grammar: {
+    title: 'Bantuan: Tata Bahasa N5–N1',
+    summary:
+      'Kumpulan pola kalimat dan tata bahasa terstruktur dari level JLPT N5 hingga N1 lengkap dengan contoh penggunaan.',
+    tips: [
+      'Filter berdasarkan level JLPT untuk fokus pada materi yang sesuai targetmu.',
+      'Klik tautan bab terkait jika ingin langsung meninjau bab Minna no Nihongo.',
+    ],
+  },
+  skills: {
+    title: 'Bantuan: Skill & Bank JLPT',
+    summary:
+      'Latih kemampuan Listening, Speaking, Reading, dan Writing serta akses bank soal JLPT N5–N1.',
+    tips: [
+      'Pilih tab keterampilan yang ingin dilatih dan dengarkan audio pada materi Listening/Speaking.',
+      'Aktifkan Furigana bila ingin bantuan membaca teks Jepang.',
+    ],
+  },
+  ssw: {
+    title: 'Bantuan: SSW (Tokutei Ginou)',
+    summary:
+      'Materi persiapan kerja Specified Skilled Worker (SSW) untuk 6 sektor industri beserta istilah kerja, K3, dan persiapan JFT-Basic A2.',
+    tips: [
+      'Pilih sektor industri yang relevan untuk mempelajari kosakata dan dialog kerja.',
+      'Gunakan tombol simulasi JFT-Basic A2 untuk menguji kesiapan ujian.',
+    ],
+  },
+  latihan: {
+    title: 'Bantuan: Latihan & Simulasi',
+    summary:
+      'Tersedia 18 Mode Latihan Bab serta simulasi ujian JLPT & JFT-Basic A2 untuk mengukur akurasi dan mencatat kesalahan otomatis.',
+    tips: [
+      'Setiap sesi latihan akan memperbarui grafik akurasi, XP, streak, dan Catatan Kesalahan.',
+      'Pilih mode latihan sesuai bab atau target ujian yang sedang kamu persiapkan.',
+    ],
+  },
+  'ai-planner': {
+    title: 'Bantuan: Tutor & Rencana Belajar',
+    summary:
+      'Asisten belajar interaktif dan perencana jadwal untuk membantumu memahami materi dan menyusun rutinitas belajar harian.',
+    tips: [
+      'Gunakan tutor untuk menanyakan pola kalimat, partikel, atau latihan percakapan.',
+      'Ikuti rekomendasi materi yang disesuaikan dengan progres belajarmu.',
+    ],
+  },
+  analitik: {
+    title: 'Bantuan: Analitik & Kalender Aktivitas',
+    summary:
+      'Pantau total XP, streak, penguasaan per kategori, grafik perkembangan akurasi (7D/30D/90D), dan Kalender Aktivitas Belajar 12 minggu.',
+    tips: [
+      'Arahkan kursor pada kotak kalender aktivitas untuk melihat jumlah aktivitas di tanggal tertentu.',
+      'Klik kategori di Penguasaan Materi untuk langsung melompat ke halaman belajar terkait.',
+    ],
+  },
+  profil: {
+    title: 'Bantuan: Profil Pengguna',
+    summary:
+      'Lihat identitas akun, ubah nama tampilan atau username, serta pantau status sinkronisasi lokal/cloud.',
+    tips: [
+      'Pengguna Mode Tamu dapat menautkan akun Google/Email kapan saja agar progres tersinkronisasi.',
+    ],
+  },
+  pengaturan: {
+    title: 'Bantuan: Pengaturan',
+    summary:
+      'Atur target belajar harian, target level JLPT, Furigana global, tema Silver Mist / Graphite Noir, notifikasi, akun, dan tur panduan.',
+    tips: [
+      'Kamu dapat mengulang tur interaktif 7 langkah kapan saja dari bagian Panduan Interaktif.',
+    ],
+  },
+};
+
+export const ContextualHelpModal: React.FC<ContextualHelpModalProps> = ({
+  isOpen,
+  activeTab,
+  onClose,
+  onStartTour,
+}) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const topic = HELP_TOPICS[activeTab] || HELP_TOPICS.beranda;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-fade-in"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="zenora-contextual-help-title"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-hover-shadow)] p-5 sm:p-6 space-y-4 text-left animate-modal-pop"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <HelpCircle className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h2
+                id="zenora-contextual-help-title"
+                className="text-base font-black text-[var(--text-primary)] font-['Manrope'] truncate"
+              >
+                {topic.title}
+              </h2>
+              <p className="text-[11px] text-[var(--text-secondary)]">Panduan kontekstual halaman aktif</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onClose();
+            }}
+            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer"
+            aria-label="Tutup Bantuan"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
+          {topic.summary}
+        </p>
+
+        <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+            Tips Cepat
+          </p>
+          <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+            {topic.tips.map((tip, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0" />
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)] px-1">
+          <span className="inline-flex items-center gap-1.5">
+            <Keyboard className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <span>Quick Command Center</span>
+          </span>
+          <kbd className="px-2 py-0.5 rounded-md bg-[var(--surface-secondary)] border border-[var(--border)] font-mono text-[10px] font-bold text-[var(--text-primary)]">
+            Ctrl + K
+          </kbd>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--divider)]">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onClose();
+            }}
+            className="px-3.5 py-2 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+          >
+            Tutup
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onClose();
+              onStartTour();
+            }}
+            className="px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>Mulai Tur Interaktif</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

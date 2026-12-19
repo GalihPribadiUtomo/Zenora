@@ -9,6 +9,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Sparkles,
+  CalendarDays,
 } from 'lucide-react';
 import { sound } from '../utils/audio';
 import { TOTAL_KANJI_COUNT, TOTAL_KOTOBA_COUNT } from '../constants/curriculumStats';
@@ -250,6 +251,38 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
   ];
 
   const recentActivities = useMemo(() => history.slice(-5).reverse(), [history]);
+
+  // 12-week (84-day) Learning Activity Calendar powered by actual dailyActivityMap
+  const activityCalendar = useMemo(() => {
+    const weeks: Array<Array<{ key: string; label: string; count: number }>> = [];
+    const today = new Date();
+    const totalDays = 84;
+    let activeDays = 0;
+    let totalCount = 0;
+    let bestDayCount = 0;
+
+    const cells: Array<{ key: string; label: string; count: number }> = [];
+    for (let i = totalDays - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = d.toISOString().split('T')[0];
+      const count = activityMap[key] || 0;
+      if (count > 0) activeDays += 1;
+      totalCount += count;
+      if (count > bestDayCount) bestDayCount = count;
+      cells.push({
+        key,
+        label: d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+        count,
+      });
+    }
+
+    for (let w = 0; w < cells.length; w += 7) {
+      weeks.push(cells.slice(w, w + 7));
+    }
+
+    return { weeks, activeDays, totalCount, bestDayCount };
+  }, [activityMap]);
 
   const summaryCards = [
     {
@@ -633,6 +666,68 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
           )}
         </section>
       </div>
+
+      {/* Learning Activity Calendar (Actual dailyActivityMap, 12 Weeks) */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-[var(--accent)]" />
+              <span>Kalender Aktivitas Belajar (12 Minggu)</span>
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              Konsistensi belajar harian berdasarkan aktivitas aktualmu.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+            <span className="px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-primary)]">
+              {activityCalendar.activeDays} hari aktif
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-primary)]">
+              {activityCalendar.totalCount} aktivitas
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+              Rekor: {activityCalendar.bestDayCount}/hari
+            </span>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto pb-1">
+          <div className="inline-flex gap-1.5 min-w-full sm:min-w-0">
+            {activityCalendar.weeks.map((week, wIdx) => (
+              <div key={wIdx} className="grid grid-rows-7 gap-1.5">
+                {week.map((day) => {
+                  const toneClass =
+                    day.count === 0
+                      ? 'bg-[var(--surface-secondary)] border-[var(--border)]'
+                      : day.count < 5
+                      ? 'bg-[var(--accent)]/35 border-[var(--accent)]/40'
+                      : day.count < 15
+                      ? 'bg-[var(--accent)]/70 border-[var(--accent)]/70'
+                      : 'bg-[var(--accent)] border-[var(--accent)]';
+                  return (
+                    <div
+                      key={day.key}
+                      title={`${day.label}: ${day.count} aktivitas`}
+                      aria-label={`${day.label}: ${day.count} aktivitas`}
+                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[4px] border transition-colors ${toneClass}`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-1.5 text-[11px] text-[var(--text-secondary)]">
+          <span>Sedikit</span>
+          <span className="w-3 h-3 rounded-[3px] bg-[var(--surface-secondary)] border border-[var(--border)]" />
+          <span className="w-3 h-3 rounded-[3px] bg-[var(--accent)]/35" />
+          <span className="w-3 h-3 rounded-[3px] bg-[var(--accent)]/70" />
+          <span className="w-3 h-3 rounded-[3px] bg-[var(--accent)]" />
+          <span>Banyak</span>
+        </div>
+      </section>
     </div>
   );
 };

@@ -8,7 +8,8 @@ import {
   ArrowRight, 
   Volume2, 
   Sparkles, 
-  Clock 
+  Clock,
+  Compass,
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { KOTOBA_DATA } from '../data/kotobaData';
@@ -18,13 +19,42 @@ import { KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
 import { FuriganaText } from './FuriganaText';
 
+export type CommandNavTab =
+  | 'beranda'
+  | 'kana'
+  | 'kotoba'
+  | 'kanji'
+  | 'grammar'
+  | 'skills'
+  | 'ai-planner'
+  | 'ssw'
+  | 'latihan'
+  | 'analitik'
+  | 'profil'
+  | 'pengaturan';
+
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectKanji: (kanji: KanjiItem) => void;
   onSelectBab: (bab: number) => void;
-  onNavigate?: (tab: 'kana' | 'kotoba' | 'kanji' | 'latihan') => void;
+  onNavigate?: (tab: CommandNavTab) => void;
 }
+
+const COMMAND_PAGES: Array<{ tab: CommandNavTab; label: string; category: string; keywords: string }> = [
+  { tab: 'beranda', label: 'Beranda', category: 'Utama', keywords: 'home dashboard ringkasan' },
+  { tab: 'kotoba', label: 'Minna & Kosakata (Bab 1–50)', category: 'Pembelajaran', keywords: 'minna no nihongo bab kosakata kotoba materi' },
+  { tab: 'kana', label: 'Hiragana & Katakana', category: 'Pembelajaran', keywords: 'kana huruf aksara hiragana katakana' },
+  { tab: 'kanji', label: 'Kanji N5 & N4', category: 'Pembelajaran', keywords: 'kanji huruf 424 goresan' },
+  { tab: 'grammar', label: 'Tata Bahasa N5–N1', category: 'Pembelajaran', keywords: 'bunpou grammar tata bahasa jlpt' },
+  { tab: 'skills', label: 'Skill & Bank JLPT', category: 'JLPT & Karier', keywords: 'listening speaking reading writing bank soal jlpt' },
+  { tab: 'ssw', label: 'SSW (Tokutei Ginou)', category: 'JLPT & Karier', keywords: 'ssw tokutei ginou kerja jepang jft' },
+  { tab: 'latihan', label: 'Latihan & Simulasi', category: 'Aktivitas', keywords: 'kuis quiz latihan ujian simulasi jlpt jft' },
+  { tab: 'ai-planner', label: 'Tutor & Rencana Belajar', category: 'Aktivitas', keywords: 'ai tutor rencana jadwal' },
+  { tab: 'analitik', label: 'Analitik & Kalender Aktivitas', category: 'Utama', keywords: 'statistik progress kalender xp streak' },
+  { tab: 'profil', label: 'Profil Pengguna', category: 'Akun', keywords: 'profil akun user' },
+  { tab: 'pengaturan', label: 'Pengaturan', category: 'Akun', keywords: 'pengaturan tema furigana notifikasi target' },
+];
 
 type SearchCategoryTab = 'semua' | 'kanji' | 'kotoba' | 'kana';
 
@@ -159,7 +189,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
   }, [q]);
 
-  const totalResults = kanjiMatches.length + kotobaMatches.length + kanaMatches.length;
+  const pageMatches = useMemo(() => {
+    if (!q || !onNavigate) return [];
+    return COMMAND_PAGES.filter(
+      (p) =>
+        p.label.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.keywords.toLowerCase().includes(q)
+    );
+  }, [q, onNavigate]);
+
+  const totalResults = pageMatches.length + kanjiMatches.length + kotobaMatches.length + kanaMatches.length;
 
   const handlePlayAudio = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
@@ -378,6 +418,37 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 <kbd className="hidden sm:inline font-mono bg-[var(--bg-sidebar)] px-2 py-1 rounded border border-[var(--primary)]/25 text-[10px] text-[var(--text-primary)]">
                   Ketik apa saja untuk mulai
                 </kbd>
+              </div>
+            </div>
+          )}
+
+          {/* SECTION 0: HALAMAN & FITUR (Quick Command Center) */}
+          {activeTab === 'semua' && pageMatches.length > 0 && onNavigate && (
+            <div className="space-y-2.5">
+              <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>Halaman &amp; Fitur ({pageMatches.length})</span>
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {pageMatches.slice(0, 6).map((p) => (
+                  <button
+                    key={p.tab}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      saveRecentSearch(query);
+                      onNavigate(p.tab);
+                      onClose();
+                    }}
+                    className="p-3 rounded-xl border border-[var(--border)] hover:border-[var(--accent)] bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] text-left flex items-center justify-between gap-2 transition-all cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[var(--text-primary)] truncate">{p.label}</p>
+                      <p className="text-[10px] text-[var(--text-secondary)]">{p.category}</p>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                  </button>
+                ))}
               </div>
             </div>
           )}

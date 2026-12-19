@@ -223,3 +223,21 @@ test('Sidebar navigation is simplified without duplicate Kosakata, Lainnya, or P
   assert.match(sidebar, /Bantuan/);
   assert.match(sidebar, /isMobileDrawer/);
 });
+
+test('Smart Navigation & Learning enhancements cover Quick Command, Favorites, Activity Calendar, and Contextual Help', () => {
+  const search = fs.readFileSync(path.join(root, 'src/components/SearchModal.tsx'), 'utf8');
+  assert.match(search, /COMMAND_PAGES/);
+  assert.match(search, /Halaman &amp; Fitur/);
+
+  const home = fs.readFileSync(path.join(root, 'src/components/HomeDashboard.tsx'), 'utf8');
+  assert.match(home, /Materi Favorit/);
+  assert.match(home, /bookmarkedKotobaIds/);
+
+  const analytics = fs.readFileSync(path.join(root, 'src/components/AnalyticsSection.tsx'), 'utf8');
+  assert.match(analytics, /Kalender Aktivitas Belajar/);
+  assert.match(analytics, /dailyActivityMap/);
+
+  const help = fs.readFileSync(path.join(root, 'src/components/common/ContextualHelpModal.tsx'), 'utf8');
+  assert.match(help, /HELP_TOPICS/);
+  assert.match(help, /Mulai Tur Interaktif/);
+});

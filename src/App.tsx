@@ -7,6 +7,7 @@ import { AdminAuthModal } from './components/admin/AdminAuthModal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastHost } from './components/common/ToastHost';
 import { OnboardingTour, OnboardingPhase } from './components/common/OnboardingTour';
+import { ContextualHelpModal } from './components/common/ContextualHelpModal';
 import { showToast } from './utils/toastService';
 import {
   getOnboardingStatus,
@@ -118,6 +119,7 @@ export function App() {
   const [activeKanji, setActiveKanji] = useState<KanjiItem | null>(null);
   const [activeKanjiList, setActiveKanjiList] = useState<KanjiItem[] | null>(null);
   const [adminAuthModalOpen, setAdminAuthModalOpen] = useState(false);
+  const [helpModalOpen, setHelpModalOpen] = useState(false);
   const [onboardingPhase, setOnboardingPhase] = useState<OnboardingPhase>('closed');
   const [onboardingStep, setOnboardingStep] = useState<number>(0);
 
@@ -580,6 +582,7 @@ export function App() {
           isGuest={isGuest}
           onOpenAdminAuth={handleOpenAdminAuth}
           onExitAdminMode={handleExitAdminMode}
+          onOpenHelp={() => setHelpModalOpen(true)}
         />
       </div>
 
@@ -625,6 +628,10 @@ export function App() {
                 isGuest={isGuest}
                 onOpenAdminAuth={handleOpenAdminAuth}
                 onExitAdminMode={handleExitAdminMode}
+                onOpenHelp={() => {
+                  setMobileDrawerOpen(false);
+                  setHelpModalOpen(true);
+                }}
               />
             </div>
           </div>
@@ -901,6 +908,17 @@ export function App() {
         onClose={() => setAdminAuthModalOpen(false)}
         onSuccess={handleAdminAuthSuccess}
         user={user}
+      />
+
+      <ContextualHelpModal
+        isOpen={helpModalOpen}
+        activeTab={activeTab}
+        onClose={() => setHelpModalOpen(false)}
+        onStartTour={() => {
+          setActiveTab('beranda');
+          setOnboardingStep(0);
+          setOnboardingPhase('welcome');
+        }}
       />
 
       <OnboardingTour
