@@ -97,6 +97,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
         <div className="flex items-center gap-2 lg:hidden shrink-0">
           <button
             type="button"
+            data-tour="mobile-menu-trigger"
             onClick={() => {
               sound.playClick();
               onOpenMobileMenu?.();
@@ -115,6 +116,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
         <div className="flex-1 min-w-0 max-w-xl">
           <button
             type="button"
+            data-tour="topbar-search"
             onClick={() => {
               sound.playClick();
               onOpenSearch();
@@ -240,6 +242,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 
           <button
             type="button"
+            data-tour="topbar-profile"
             onClick={() => {
               sound.playClick();
               if (onNavigateToProfile) onNavigateToProfile();

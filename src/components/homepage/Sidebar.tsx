@@ -279,6 +279,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div key={group.id} className="space-y-0.5">
                 <button
                   type="button"
+                  data-tour={
+                    group.id === 'pembelajaran'
+                      ? 'nav-pembelajaran'
+                      : group.id === 'aktivitas'
+                      ? 'nav-aktivitas'
+                      : undefined
+                  }
                   onClick={() => toggleGroup(group.id, group.fallbackTab)}
                   title={group.label}
                   className={`w-full flex items-center ${

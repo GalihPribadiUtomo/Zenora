@@ -167,3 +167,40 @@ test('sanitizeFormattedHtml strips XSS vectors while keeping safe inline tags', 
   const jlpt = fs.readFileSync(path.join(root, 'src/components/JlptExamSection.tsx'), 'utf8');
   assert.match(jlpt, /sanitizeFormattedHtml\(/);
 });
+
+test('Interactive Onboarding system provides persistent status, 7-step spotlight tour, and profile replay', () => {
+  const svc = fs.readFileSync(path.join(root, 'src/utils/onboardingService.ts'), 'utf8');
+  assert.match(svc, /'not_started'/);
+  assert.match(svc, /'in_progress'/);
+  assert.match(svc, /'completed'/);
+  assert.match(svc, /'skipped'/);
+  assert.match(svc, /export function getOnboardingStatus\(/);
+  assert.match(svc, /export async function saveOnboardingStatus\(/);
+  assert.match(svc, /export function triggerOnboardingReplay\(/);
+
+  const tour = fs.readFileSync(path.join(root, 'src/components/common/OnboardingTour.tsx'), 'utf8');
+  assert.match(tour, /Selamat Datang di ZENORA!/);
+  assert.match(tour, /Mulai Tur/);
+  assert.match(tour, /Lewati Tur/);
+  assert.match(tour, /Sebelumnya/);
+  assert.match(tour, /Selanjutnya/);
+  for (const selector of [
+    'dashboard-hero',
+    'learning-progress',
+    'nav-pembelajaran',
+    'nav-aktivitas',
+    'continue-learning',
+    'topbar-profile',
+    'topbar-search',
+  ]) {
+    assert.match(tour, new RegExp(selector), `Missing step selector ${selector} in OnboardingTour.tsx`);
+  }
+
+  const profile = fs.readFileSync(path.join(root, 'src/components/ProfileSection.tsx'), 'utf8');
+  assert.match(profile, /triggerOnboardingReplay/);
+  assert.match(profile, /Ulangi Tur Panduan/);
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.match(app, /<OnboardingTour/);
+  assert.match(app, /ONBOARDING_REPLAY_EVENT/);
+});

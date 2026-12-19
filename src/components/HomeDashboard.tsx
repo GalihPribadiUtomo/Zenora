@@ -100,21 +100,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   return (
     <div className="space-y-5 animate-fade-in text-left">
       {/* ROW 1: HERO BANNER (8 cols) + TUJUAN HARIAN (4 cols) */}
-      <HeroSection
-        onStartLearning={() => onNavigate('kotoba')}
-        onViewProgress={handleScrollToStats}
-        onViewPlanner={onNavigateToPlanner}
-        userName={userName}
-        learnedKotobaCount={learnedKotobaIds.length}
-        learnedKanjiCount={learnedKanjiIds.length}
-        totalKotoba={totalKotoba}
-        totalKanji={totalKanji}
-        streakDays={streakDays}
-        totalXp={gamification?.totalXp ?? 0}
-        level={gamification?.level ?? 1}
-        dailyGoalPct={dailyGoalPct}
-        darkMode={darkMode}
-      />
+      <div data-tour="dashboard-hero">
+        <HeroSection
+          onStartLearning={() => onNavigate('kotoba')}
+          onViewProgress={handleScrollToStats}
+          onViewPlanner={onNavigateToPlanner}
+          userName={userName}
+          learnedKotobaCount={learnedKotobaIds.length}
+          learnedKanjiCount={learnedKanjiIds.length}
+          totalKotoba={totalKotoba}
+          totalKanji={totalKanji}
+          streakDays={streakDays}
+          totalXp={gamification?.totalXp ?? 0}
+          level={gamification?.level ?? 1}
+          dailyGoalPct={dailyGoalPct}
+          darkMode={darkMode}
+        />
+      </div>
 
       {/* COMPACT GUEST NOTIFICATION BAR (Single Horizontal Row) */}
       {isGuest && !guestBannerDismissed && onOpenAuth && (
@@ -152,7 +154,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* ROW 2: LANJUTKAN BELAJAR (5 cols) + PROGRESS BELAJAR (7 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-card-reveal stagger-2">
         {/* Left 5 cols: Lanjutkan Belajar */}
-        <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
+        <div
+          data-tour="continue-learning"
+          className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
@@ -256,7 +261,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* Right 7 cols: Progress Belajar */}
-        <div id="learning-stats-section" className="lg:col-span-7">
+        <div id="learning-stats-section" data-tour="learning-progress" className="lg:col-span-7">
           <LearningStatsWidget
             quizHistory={stats?.quizHistory || []}
             learnedKotobaCount={learnedKotobaIds.length}
@@ -283,7 +288,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       {/* ROW 3: REKOMENDASI UNTUK KAMU (7 cols) + AKTIVITAS TERBARU (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-card-reveal stagger-4">
         {/* Left 7 cols: Rekomendasi untuk Kamu (Full Readable Titles, No Awkward Truncation) */}
-        <div className="lg:col-span-7 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
+        <div
+          data-tour="recommendations"
+          className="lg:col-span-7 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-[var(--warning)] fill-current" />

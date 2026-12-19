@@ -18,7 +18,9 @@ import {
   Lock,
   Languages,
   Target,
+  Compass,
 } from 'lucide-react';
+import { triggerOnboardingReplay } from '../utils/onboardingService';
 import type { UserStats, NotificationPreferences } from '../types';
 import { sound } from '../utils/audio';
 import { supabase } from '../lib/supabase';
@@ -453,6 +455,29 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                 );
               })}
             </div>
+          </div>
+
+          {/* Panduan Interaktif */}
+          <div className="py-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Compass className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
+              <div>
+                <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)]">Panduan Interaktif</p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Putar ulang tur pengenalan fitur dan navigasi utama ZENORA
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                triggerOnboardingReplay();
+              }}
+              className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+            >
+              Ulangi Tur Panduan
+            </button>
           </div>
 
           {/* Preferensi Notifikasi */}

@@ -6,7 +6,13 @@ import { InviteGateScreen } from './components/InviteGateScreen';
 import { AdminAuthModal } from './components/admin/AdminAuthModal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastHost } from './components/common/ToastHost';
+import { OnboardingTour, OnboardingPhase } from './components/common/OnboardingTour';
 import { showToast } from './utils/toastService';
+import {
+  getOnboardingStatus,
+  saveOnboardingStatus,
+  ONBOARDING_REPLAY_EVENT,
+} from './utils/onboardingService';
 
 const KanjiModal = lazy(() => import('./components/KanjiModal').then((m) => ({ default: m.KanjiModal })));
 const SearchModal = lazy(() => import('./components/SearchModal').then((m) => ({ default: m.SearchModal })));
@@ -95,6 +101,8 @@ export function App() {
   const [activeKanji, setActiveKanji] = useState<KanjiItem | null>(null);
   const [activeKanjiList, setActiveKanjiList] = useState<KanjiItem[] | null>(null);
   const [adminAuthModalOpen, setAdminAuthModalOpen] = useState(false);
+  const [onboardingPhase, setOnboardingPhase] = useState<OnboardingPhase>('closed');
+  const [onboardingStep, setOnboardingStep] = useState<number>(0);
 
   // Role-Based Access Control (RBAC) - Admin Mode (Always verified against backend)
   const [isAdminMode, setIsAdminMode] = useState<boolean>(false);
@@ -135,6 +143,16 @@ export function App() {
   }, [user]);
 
   useEffect(() => {
+    const onReplayOnboarding = () => {
+      setActiveTab('beranda');
+      setOnboardingStep(0);
+      setOnboardingPhase('welcome');
+    };
+    window.addEventListener(ONBOARDING_REPLAY_EVENT, onReplayOnboarding);
+    return () => window.removeEventListener(ONBOARDING_REPLAY_EVENT, onReplayOnboarding);
+  }, []);
+
+  useEffect(() => {
     if (selectedBab !== null) {
       saveLastVisitedBab(selectedBab);
     }
@@ -150,6 +168,16 @@ export function App() {
     }
   );
   const [deniedInfo, setDeniedInfo] = useState<{ email: string; reason: string } | null>(null);
+
+  const canShowOnboarding = accessState === 'allowed' || isGuest;
+
+  useEffect(() => {
+    if (!canShowOnboarding || activeTab !== 'beranda' || onboardingPhase !== 'closed') return;
+    if (getOnboardingStatus(user) === 'not_started') {
+      setOnboardingStep(0);
+      setOnboardingPhase('welcome');
+    }
+  }, [canShowOnboarding, activeTab, user]);
 
   // Check auth session & handle Google OAuth callback / errors on load
   useEffect(() => {
@@ -854,6 +882,26 @@ export function App() {
         onClose={() => setAdminAuthModalOpen(false)}
         onSuccess={handleAdminAuthSuccess}
         user={user}
+      />
+
+      <OnboardingTour
+        phase={onboardingPhase}
+        stepIndex={onboardingStep}
+        onStartTour={() => {
+          setActiveTab('beranda');
+          setOnboardingStep(0);
+          setOnboardingPhase('tour');
+          void saveOnboardingStatus('in_progress', user);
+        }}
+        onStepChange={(next) => setOnboardingStep(next)}
+        onComplete={() => {
+          setOnboardingPhase('closed');
+          void saveOnboardingStatus('completed', user);
+        }}
+        onSkip={() => {
+          setOnboardingPhase('closed');
+          void saveOnboardingStatus('skipped', user);
+        }}
       />
 
       <ToastHost />
