@@ -215,6 +215,8 @@ export const JlptLearningCenter: React.FC = () => {
           id: `${selectedLevel}:kanji:${k.id}`,
           kanji: k.kanji,
           theme: k.category,
+          strokeCount: k.strokeCount,
+          strokeOrderGuide: k.strokeOrderGuide || [k.strokeRules],
           onyomi: k.onyomi,
           kunyomi: k.kunyomi,
           meaningId: k.meaning,
@@ -222,6 +224,7 @@ export const JlptLearningCenter: React.FC = () => {
           contextReading: k.examples?.[0]?.reading || k.reading,
           contextMeaningId: k.examples?.[0]?.meaning || k.meaning,
           exampleJp: k.sentences?.[0]?.sentence || `${k.kanji}（${k.reading}）`,
+          exampleReadingJp: k.sentences?.[0]?.furigana || k.reading,
           exampleId: k.sentences?.[0]?.indonesian || k.meaning,
           usageNote: k.strokeRules || `Kanji kurikulum ${selectedLevel} (${k.strokeCount} goresan).`,
         }))
@@ -370,7 +373,9 @@ export const JlptLearningCenter: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-sm font-black text-[var(--text-primary)]">{k.meaningId}</p>
-                      <p className="text-[11px] text-[var(--text-secondary)]">{k.theme}</p>
+                      <p className="text-[11px] text-[var(--text-secondary)]">
+                        {k.theme} · {k.strokeCount} Goresan
+                      </p>
                       <p className="text-[11px] text-[var(--accent)] font-semibold mt-0.5">
                         On: {k.onyomi} · Kun: {k.kunyomi}
                       </p>
@@ -404,7 +409,20 @@ export const JlptLearningCenter: React.FC = () => {
                       <Volume2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
+                  <p className="text-[11px] text-[var(--accent)]">Bacaan: {k.exampleReadingJp}</p>
                   <p className="text-[11px] text-[var(--text-secondary)]">{k.exampleId}</p>
+                  {k.strokeOrderGuide && k.strokeOrderGuide.length > 0 && (
+                    <div className="pt-1.5 mt-1.5 border-t border-[var(--divider)] space-y-0.5">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                        Panduan Urutan Goresan ({k.strokeCount} goresan)
+                      </p>
+                      {k.strokeOrderGuide.slice(0, 3).map((step, sIdx) => (
+                        <p key={sIdx} className="text-[11px] text-[var(--text-secondary)]">
+                          • {step}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                   <p className="text-[11px] text-[var(--text-muted)] pt-1">{k.usageNote}</p>
                 </div>
               </div>

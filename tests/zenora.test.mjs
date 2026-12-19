@@ -331,10 +331,13 @@ test('JLPT Learning Center (N5-N1) provides all 5 levels, expanded N3-N1 Kanji/V
   }
   assert.match(data, /JLPT_ADVANCED_KANJI/);
   assert.match(data, /JLPT_ADVANCED_VOCAB/);
+  assert.match(data, /strokeOrderGuide/);
+  assert.match(data, /exampleReadingJp/);
 
   const center = fs.readFileSync(path.join(root, 'src/components/JlptLearningCenter.tsx'), 'utf8');
   assert.match(center, /JLPT Learning Center/);
   assert.match(center, /zenora_jlpt_completed_v1/);
+  assert.match(center, /Panduan Urutan Goresan/);
 
   const skills = fs.readFileSync(path.join(root, 'src/components/SkillCentersSection.tsx'), 'utf8');
   assert.match(skills, /JLPT Center \(N5–N1\)/);
