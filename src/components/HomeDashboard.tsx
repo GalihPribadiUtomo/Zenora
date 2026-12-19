@@ -150,7 +150,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       )}
 
       {/* ROW 2: LANJUTKAN BELAJAR (5 cols) + PROGRESS BELAJAR (7 cols) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-card-reveal stagger-2">
         {/* Left 5 cols: Lanjutkan Belajar */}
         <div className="lg:col-span-5 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
@@ -281,7 +281,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       />
 
       {/* ROW 3: REKOMENDASI UNTUK KAMU (7 cols) + AKTIVITAS TERBARU (5 cols) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-card-reveal stagger-4">
         {/* Left 7 cols: Rekomendasi untuk Kamu (Full Readable Titles, No Awkward Truncation) */}
         <div className="lg:col-span-7 p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">

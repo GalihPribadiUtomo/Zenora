@@ -304,33 +304,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   )}
                 </button>
 
-                {isOpen && (
-                  <div className="pl-3 pr-1 py-1 space-y-0.5 ml-4 border-l border-[var(--border)]">
-                    {group.items.map((item) => {
-                      const itemActive = activeTab === item.tab && item.id !== 'pengaturan';
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            sound.playClick();
-                            onNavigateTab(item.tab);
-                          }}
-                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-left ${
-                            itemActive ? activeSubClass : inactiveSubClass
-                          }`}
-                        >
-                          <span className="truncate">{item.label}</span>
-                          {item.badge && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
-                              {item.badge}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pl-3 pr-1 py-1 space-y-0.5 ml-4 border-l border-[var(--border)]">
+                      {group.items.map((item) => {
+                        const itemActive = activeTab === item.tab && item.id !== 'pengaturan';
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              onNavigateTab(item.tab);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-left ${
+                              itemActive ? activeSubClass : inactiveSubClass
+                            }`}
+                          >
+                            <span className="truncate">{item.label}</span>
+                            {item.badge && (
+                              <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
+                                {item.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

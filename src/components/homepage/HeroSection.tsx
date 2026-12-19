@@ -34,6 +34,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   darkMode = true,
 }) => {
   const [slideIdx, setSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
 
   const totalLearned = (learnedKotobaCount || 0) + (learnedKanjiCount || 0);
   const totalItems = (totalKotoba || 2910) + (totalKanji || 424);
@@ -61,6 +62,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => cancelAnimationFrame(frame);
   }, [displayPct]);
 
+  useEffect(() => {
+    if (heroPaused) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % 3);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [heroPaused]);
+
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (animatedPct / 100) * circumference;
@@ -85,7 +97,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       {/* Left 8 Columns: Penguin & Mount Fuji Hero Banner */}
-      <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+      <div
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]"
+      >
         {/* Background Hero Image */}
         <div className="absolute inset-0">
           <img
@@ -107,7 +123,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <h1 className="text-2xl sm:text-[28px] font-black font-['Manrope'] tracking-tight leading-tight text-[var(--text-primary)]">
                 {greeting}, {userName}!
               </h1>
-              <p className="text-xs sm:text-sm leading-relaxed max-w-sm font-medium text-[var(--text-secondary)]">
+              <p
+                key={slideIdx}
+                className="text-xs sm:text-sm leading-relaxed max-w-sm font-medium text-[var(--text-secondary)] animate-fade-in"
+              >
                 {activeSlide.subtitle}
               </p>
             </div>

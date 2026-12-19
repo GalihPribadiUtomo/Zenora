@@ -407,6 +407,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
         ) : (
           <div className="relative">
             <svg
+              key={timeframe}
               viewBox={`0 0 ${svgChart.width} ${svgChart.height}`}
               className="w-full h-52 overflow-visible"
               role="img"
@@ -436,10 +437,10 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
               ))}
 
               {/* 4 Series Paths: Graphite, Silver, Cyan, Emerald */}
-              <path d={svgChart.kanji.d} fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" />
-              <path d={svgChart.grammar.d} fill="none" stroke="var(--secondary)" strokeWidth="2" strokeDasharray="4 3" strokeLinecap="round" />
-              <path d={svgChart.jlpt.d} fill="none" stroke="var(--success)" strokeWidth="2" strokeLinecap="round" />
-              <path d={svgChart.kosakata.d} fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
+              <path d={svgChart.kanji.d} pathLength={1} fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" className="animate-chart-draw" />
+              <path d={svgChart.grammar.d} pathLength={1} fill="none" stroke="var(--secondary)" strokeWidth="2" strokeDasharray="4 3" strokeLinecap="round" className="animate-chart-draw" />
+              <path d={svgChart.jlpt.d} pathLength={1} fill="none" stroke="var(--success)" strokeWidth="2" strokeLinecap="round" className="animate-chart-draw" />
+              <path d={svgChart.kosakata.d} pathLength={1} fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" className="animate-chart-draw" />
 
               {/* Date Labels & Hover Hit Targets */}
               {chartSeries.points.map((pt, idx) => {

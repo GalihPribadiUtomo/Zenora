@@ -199,6 +199,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
               {/* Responsive SVG Line + Area Fill */}
               {chartModel.linePath && (
                 <svg
+                  key={range}
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
                   className="absolute inset-0 w-full h-full overflow-visible"
@@ -216,12 +217,14 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
                   )}
                   <path
                     d={chartModel.linePath}
+                    pathLength={1}
                     fill="none"
                     stroke="var(--accent)"
                     strokeWidth="2.4"
                     vectorEffect="non-scaling-stroke"
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                    className="animate-chart-draw"
                   />
                 </svg>
               )}

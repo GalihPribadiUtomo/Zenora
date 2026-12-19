@@ -81,7 +81,7 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl my-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/35 shadow-[0_25px_70px_rgba(8,21,47,0.95)] text-[var(--text-primary)] overflow-hidden text-left"
+        className="relative w-full max-w-xl my-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/35 shadow-[var(--card-hover-shadow)] text-[var(--text-primary)] overflow-hidden text-left animate-modal-pop"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="h-1.5 w-full bg-gradient-to-r from-[var(--primary)] via-[#69C9DF] to-[#45C6A5]" />
@@ -151,7 +151,10 @@ export const SrsReviewModal: React.FC<SrsReviewModalProps> = ({
               </div>
 
               {/* Front Card */}
-              <div className="relative p-8 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-center shadow-inner">
+              <div
+                key={currentIndex}
+                className="relative p-8 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--border)] text-center shadow-inner animate-card-reveal"
+              >
                 <button
                   onClick={() => speakJapanese(currentItem.front)}
                   className="absolute top-4 right-4 p-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--soft-sky)] border border-[var(--primary)]/30 transition-colors"
