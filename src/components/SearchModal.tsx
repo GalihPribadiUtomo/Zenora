@@ -27,6 +27,7 @@ export type CommandNavTab =
   | 'grammar'
   | 'skills'
   | 'ai-planner'
+  | 'interview'
   | 'ssw'
   | 'latihan'
   | 'analitik'
@@ -51,6 +52,7 @@ const COMMAND_PAGES: Array<{ tab: CommandNavTab; label: string; category: string
   { tab: 'ssw', label: 'SSW (Tokutei Ginou)', category: 'JLPT & Karier', keywords: 'ssw tokutei ginou kerja jepang jft' },
   { tab: 'latihan', label: 'Latihan & Simulasi', category: 'Aktivitas', keywords: 'kuis quiz latihan ujian simulasi jlpt jft' },
   { tab: 'ai-planner', label: 'Tutor & Rencana Belajar', category: 'Aktivitas', keywords: 'ai tutor rencana jadwal' },
+  { tab: 'interview', label: 'AI Interview Simulator (Wawancara AI)', category: 'Aktivitas', keywords: 'wawancara interview kerja jepang keigo suara' },
   { tab: 'analitik', label: 'Analitik & Kalender Aktivitas', category: 'Utama', keywords: 'statistik progress kalender xp streak' },
   { tab: 'profil', label: 'Profil Pengguna', category: 'Akun', keywords: 'profil akun user' },
   { tab: 'pengaturan', label: 'Pengaturan', category: 'Akun', keywords: 'pengaturan tema furigana notifikasi target' },

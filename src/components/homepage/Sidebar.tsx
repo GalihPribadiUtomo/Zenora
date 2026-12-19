@@ -33,6 +33,7 @@ export type MainAppTab =
   | 'grammar'
   | 'skills'
   | 'ai-planner'
+  | 'interview'
   | 'ssw'
   | 'latihan'
   | 'analitik'
@@ -87,7 +88,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const getGroupForTab = (tab: string): GroupId | null => {
     if (['kotoba', 'kana', 'kanji', 'grammar'].includes(tab)) return 'pembelajaran';
     if (['skills', 'ssw'].includes(tab)) return 'jlpt-karier';
-    if (['latihan', 'ai-planner'].includes(tab)) return 'aktivitas';
+    if (['latihan', 'ai-planner', 'interview'].includes(tab)) return 'aktivitas';
     return null;
   };
 
@@ -143,7 +144,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isBeranda = activeTab === 'beranda';
   const isPembelajaran = ['kotoba', 'kana', 'kanji', 'grammar'].includes(activeTab);
   const isJlptKarier = ['skills', 'ssw'].includes(activeTab);
-  const isAktivitas = ['latihan', 'ai-planner'].includes(activeTab);
+  const isAktivitas = ['latihan', 'ai-planner', 'interview'].includes(activeTab);
   const isAnalitik = activeTab === 'analitik';
   const isProfil = activeTab === 'profil';
   const isPengaturan = activeTab === 'pengaturan';
@@ -208,6 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'latihan', label: 'Latihan', tab: 'latihan' },
         { id: 'ai-planner', label: 'Tutor & Rencana', tab: 'ai-planner' },
+        { id: 'interview', label: 'Wawancara AI', tab: 'interview' },
       ],
     },
   ];

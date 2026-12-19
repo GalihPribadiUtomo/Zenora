@@ -24,6 +24,7 @@ const KanjiSection = lazy(() => import('./components/KanjiSection').then((m) => 
 const GrammarCenterSection = lazy(() => import('./components/GrammarCenterSection').then((m) => ({ default: m.GrammarCenterSection })));
 const SkillCentersSection = lazy(() => import('./components/SkillCentersSection').then((m) => ({ default: m.SkillCentersSection })));
 const AiPlannerSection = lazy(() => import('./components/AiPlannerSection').then((m) => ({ default: m.AiPlannerSection })));
+const InterviewSimulatorSection = lazy(() => import('./components/InterviewSimulatorSection').then((m) => ({ default: m.InterviewSimulatorSection })));
 const PracticeSection = lazy(() => import('./components/PracticeSection').then((m) => ({ default: m.PracticeSection })));
 const AnalyticsSection = lazy(() => import('./components/AnalyticsSection').then((m) => ({ default: m.AnalyticsSection })));
 const ProfileSection = lazy(() => import('./components/ProfileSection').then((m) => ({ default: m.ProfileSection })));
@@ -55,10 +56,10 @@ import { X, Lock } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 
 const ACTIVE_TAB_STORAGE_KEY = 'zenora_active_tab_v1';
-const RESTORABLE_TABS = new Set(['beranda', 'kana', 'kotoba', 'kanji', 'grammar', 'skills', 'ai-planner', 'ssw', 'latihan', 'analitik', 'profil', 'pengaturan']);
+const RESTORABLE_TABS = new Set(['beranda', 'kana', 'kotoba', 'kanji', 'grammar', 'skills', 'ai-planner', 'interview', 'ssw', 'latihan', 'analitik', 'profil', 'pengaturan']);
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>(() => {
+  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'interview' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>(() => {
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
       if (saved && RESTORABLE_TABS.has(saved)) {
@@ -745,6 +746,13 @@ export function App() {
             <AiPlannerSection
               stats={stats}
               onNavigateTab={(tab) => setActiveTab(tab)}
+              onRecordActivity={handleRecordActivityCount}
+            />
+          )}
+
+          {activeTab === 'interview' && (
+            <InterviewSimulatorSection
+              user={user}
               onRecordActivity={handleRecordActivityCount}
             />
           )}

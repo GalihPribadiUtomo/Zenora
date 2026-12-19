@@ -99,6 +99,16 @@ const HELP_TOPICS: Record<string, HelpTopic> = {
       'Ikuti rekomendasi materi yang disesuaikan dengan progres belajarmu.',
     ],
   },
+  interview: {
+    title: 'Bantuan: AI Interview Simulator',
+    summary:
+      'Simulasi wawancara kerja bahasa Jepang (General, Self Introduction, Motivation, Part-Time, Japanese Company) dalam mode Teks maupun Suara.',
+    tips: [
+      'Gunakan bentuk sopan (です・ます・ございます) saat menjawab pertanyaan pewawancara.',
+      'Evaluasi lengkap 6 aspek beserta koreksi dan contoh jawaban natural muncul setelah sesi selesai.',
+      'Riwayat wawancara tersimpan terisolasi per akun sehingga perkembanganmu dapat dipantau.',
+    ],
+  },
   analitik: {
     title: 'Bantuan: Analitik & Kalender Aktivitas',
     summary:

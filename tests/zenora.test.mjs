@@ -241,3 +241,24 @@ test('Smart Navigation & Learning enhancements cover Quick Command, Favorites, A
   assert.match(help, /HELP_TOPICS/);
   assert.match(help, /Mulai Tur Interaktif/);
 });
+
+test('AI Interview Simulator provides backend endpoint, curriculum fallback, 6-aspect evaluation, and history', () => {
+  const api = fs.readFileSync(path.join(root, 'api/interview.ts'), 'utf8');
+  assert.match(api, /GEMINI_API_KEY/);
+  assert.match(api, /ai_unconfigured/);
+
+  const svc = fs.readFileSync(path.join(root, 'src/services/interviewService.ts'), 'utf8');
+  assert.match(svc, /evaluateAnswersLocally/);
+  assert.match(svc, /getInterviewHistory/);
+  assert.match(svc, /getPersonalizedRecommendation/);
+  assert.match(svc, /Japanese Politeness/);
+
+  const ui = fs.readFileSync(path.join(root, 'src/components/InterviewSimulatorSection.tsx'), 'utf8');
+  assert.match(ui, /AI Interview Simulator/);
+  assert.match(ui, /Mulai Wawancara/);
+  assert.match(ui, /Izin Penggunaan Mikrofon/);
+  assert.match(ui, /Laporan Hasil Wawancara/);
+
+  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
+  assert.match(sidebar, /Wawancara AI/);
+});
