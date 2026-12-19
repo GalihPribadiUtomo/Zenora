@@ -74,6 +74,66 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
   const [isLoadingLesson, setIsLoadingLesson] = useState(true);
   const [lessonError, setLessonError] = useState<string | null>(null);
   const [mutedSpeaker, setMutedSpeaker] = useState<string | null>(null);
+  const [shadowingActive, setShadowingActive] = useState(false);
+  const [shadowingLineIdx, setShadowingLineIdx] = useState<number | null>(null);
+  const shadowingCancelRef = React.useRef(false);
+  const shadowingTimerRef = React.useRef<number | null>(null);
+
+  const stopShadowing = () => {
+    shadowingCancelRef.current = true;
+    if (shadowingTimerRef.current !== null) {
+      window.clearTimeout(shadowingTimerRef.current);
+      shadowingTimerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setShadowingActive(false);
+    setShadowingLineIdx(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopShadowing();
+    };
+  }, [bab]);
+
+  const startShadowing = () => {
+    if (!lesson?.percakapan?.dialogs?.length || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    const dialogs = lesson.percakapan.dialogs;
+    shadowingCancelRef.current = false;
+    setShadowingActive(true);
+
+    const playAt = (idx: number) => {
+      if (shadowingCancelRef.current || idx >= dialogs.length) {
+        stopShadowing();
+        return;
+      }
+      const line = dialogs[idx];
+      if (mutedSpeaker && line.speaker === mutedSpeaker) {
+        setShadowingLineIdx(idx);
+        shadowingTimerRef.current = window.setTimeout(() => playAt(idx + 1), 2400);
+        return;
+      }
+      setShadowingLineIdx(idx);
+      const clean = line.japanese.replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$1');
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(clean);
+      utt.lang = 'ja-JP';
+      utt.onend = () => {
+        if (shadowingCancelRef.current) return;
+        shadowingTimerRef.current = window.setTimeout(() => playAt(idx + 1), 2200);
+      };
+      utt.onerror = () => {
+        if (!shadowingCancelRef.current) playAt(idx + 1);
+      };
+      window.speechSynthesis.speak(utt);
+    };
+
+    playAt(0);
+  };
 
   // Kotoba State
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
@@ -490,6 +550,24 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
                 <Volume2 className="w-4 h-4 text-[var(--primary)]" />
                 <span>{mutedSpeaker ? 'Putar Mode Roleplay' : 'Putar Seluruh Dialog'}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  if (shadowingActive) stopShadowing();
+                  else startShadowing();
+                }}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-xs transition-all shrink-0 cursor-pointer ${
+                  shadowingActive
+                    ? 'bg-[var(--destructive-bg)] border-[var(--destructive-border)] text-[var(--destructive)]'
+                    : 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-[var(--accent)] hover:brightness-105'
+                }`}
+                title="Putar dialog per kalimat dengan jeda otomatis 2,2 detik untuk latihan menirukan (Shadowing)"
+              >
+                {shadowingActive ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                <span>{shadowingActive ? 'Hentikan Shadowing' : 'Mode Shadowing'}</span>
+              </button>
             </div>
           </div>
 
@@ -497,11 +575,14 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
           <div className="space-y-4">
             {lesson.percakapan.dialogs.map((dialog, idx) => {
               const isMuted = mutedSpeaker === dialog.speaker;
+              const isShadowingCurrent = shadowingLineIdx === idx;
               return (
               <div
                 key={idx}
                 className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-start gap-4 ${
-                  isMuted
+                  isShadowingCurrent
+                    ? 'bg-[var(--accent-soft)] border-[var(--accent)] ring-2 ring-[var(--accent)]/30 shadow-sm'
+                    : isMuted
                     ? 'bg-[var(--primary)]/10 border-[var(--primary)]/50 shadow-sm'
                     : 'bg-[var(--bg-sidebar)]/70 border-[var(--primary)]/20 hover:border-[var(--primary)]/45'
                 }`}

@@ -39,6 +39,7 @@ import {
   InterviewSessionRecord,
   InterviewTurn,
   pickCurriculumQuestions,
+  pullInterviewHistoryFromCloud,
   requestNextInterviewTurn,
   saveInterviewSession,
 } from '../services/interviewService';
@@ -109,6 +110,13 @@ export const InterviewSimulatorSection: React.FC<InterviewSimulatorSectionProps>
 
   useEffect(() => {
     setHistory(getInterviewHistory(user));
+    let active = true;
+    void pullInterviewHistoryFromCloud(user).then((merged) => {
+      if (active) setHistory(merged);
+    });
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   useEffect(() => {

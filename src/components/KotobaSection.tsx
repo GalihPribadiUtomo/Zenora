@@ -154,12 +154,12 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
 
       {/* ── Book Tabs & Export Actions ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/25 max-w-lg flex-1 shadow-[var(--card-shadow)]">
+        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/25 max-w-xl flex-1 shadow-[var(--card-shadow)]">
           {(['I', 'II'] as const).map((book) => (
             <button
               key={book}
               onClick={() => { sound.playClick(); setActiveBook(book); }}
-              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-center ${
+              className={`flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all text-center ${
                 activeBook === book
                   ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'

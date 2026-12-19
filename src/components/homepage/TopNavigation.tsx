@@ -92,9 +92,9 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full h-[76px] px-3 sm:px-6 lg:px-8 flex items-center bg-[var(--bg-header)] border-b border-[var(--border)] transition-colors duration-200">
-      <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-3">
+      <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-2 sm:gap-3">
         {/* Mobile Menu Trigger */}
-        <div className="flex items-center gap-2 lg:hidden shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden shrink-0">
           <button
             type="button"
             data-tour="mobile-menu-trigger"
@@ -107,13 +107,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="hidden min-[380px]:inline text-sm font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
+          <span className="hidden sm:inline text-sm font-black tracking-wider text-[var(--text-primary)] font-['Manrope']">
             ZENORA
           </span>
         </div>
 
         {/* Left-to-Center Search Bar */}
-        <div className="flex-1 min-w-0 max-w-xl">
+        <div className="flex-1 min-w-[72px] max-w-xl">
           <button
             type="button"
             data-tour="topbar-search"
@@ -121,7 +121,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               sound.playClick();
               onOpenSearch();
             }}
-            className="w-full group cursor-pointer flex items-center justify-between px-4 py-2 rounded-full bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+            className="w-full group cursor-pointer flex items-center justify-between px-2.5 sm:px-4 py-2 rounded-full bg-[var(--bg-card)] hover:bg-[var(--surface-secondary)] border border-[var(--border)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           >
             <span className="flex items-center gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)] min-w-0">
               <Search className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
@@ -136,14 +136,14 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
         </div>
 
         {/* Right: Furigana ON/OFF, Audio Toggle, Notification Bell, User Avatar */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               setShowFurigana(!showFurigana);
             }}
-            className={`px-3 sm:px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`px-2.5 sm:px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
               showFurigana
                 ? 'bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)]'
                 : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -164,7 +164,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               setSpeechRatePreset(next);
               showToast(`Kecepatan pelafalan: ${next === 0.75 ? '0.75x (Pelan)' : '1.0x (Normal)'}`, 'info');
             }}
-            className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+            className={`hidden sm:inline-flex px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
               speechSpeed === 0.75
                 ? 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-[var(--accent)]'
                 : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

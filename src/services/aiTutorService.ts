@@ -185,10 +185,8 @@ export async function askAiTutor(query: string): Promise<TutorResponse> {
   }
   lastRequestTime = now;
 
-  const endpoint = import.meta.env.VITE_AI_API_ENDPOINT as string | undefined;
-  if (!endpoint) {
-    return queryLocalCurriculumTutor(query);
-  }
+  const rawEndpoint = import.meta.env.VITE_AI_API_ENDPOINT as string | undefined;
+  const endpoint = rawEndpoint && rawEndpoint.trim() ? rawEndpoint.trim() : '/api/tutor';
 
   try {
     const res = await fetch(endpoint, {

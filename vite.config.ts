@@ -24,6 +24,15 @@ export default defineConfig({
           if (id.includes('/src/data/kotobaData') || id.includes('\\src\\data\\kotobaData')) {
             return 'data-kotoba';
           }
+          if (id.includes('kanjiDataN5')) {
+            return 'data-kanji-n5';
+          }
+          if (id.includes('kanjiDataN4A')) {
+            return 'data-kanji-n4-a';
+          }
+          if (id.includes('kanjiDataN4B')) {
+            return 'data-kanji-n4-b';
+          }
           if (id.includes('/src/data/kanjiData') || id.includes('\\src\\data\\kanjiData')) {
             return 'data-kanji';
           }

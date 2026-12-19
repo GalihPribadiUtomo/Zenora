@@ -1,3 +1,4 @@
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import {
   INTERVIEW_DURATION_META,
   INTERVIEW_QUESTION_BANK,
@@ -84,6 +85,47 @@ export function getInterviewHistory(user?: { id?: string } | null): InterviewSes
   }
 }
 
+function syncHistoryToCloud(records: InterviewSessionRecord[], user?: { id?: string } | null): void {
+  if (!supabase || !isSupabaseConfigured || !user?.id) return;
+  void supabase.auth
+    .updateUser({
+      data: {
+        zenora_interview_history: records.slice(0, 12),
+      },
+    })
+    .catch(() => {});
+}
+
+export async function pullInterviewHistoryFromCloud(
+  user?: { id?: string; user_metadata?: Record<string, unknown> } | null
+): Promise<InterviewSessionRecord[]> {
+  const local = getInterviewHistory(user);
+  if (!supabase || !isSupabaseConfigured || !user?.id) return local;
+
+  try {
+    const cloudRaw = user.user_metadata?.zenora_interview_history;
+    const cloud = Array.isArray(cloudRaw) ? (cloudRaw as InterviewSessionRecord[]) : [];
+    if (cloud.length === 0) return local;
+
+    const mergedMap = new Map<string, InterviewSessionRecord>();
+    for (const item of [...local, ...cloud]) {
+      if (item?.id && !mergedMap.has(item.id)) {
+        mergedMap.set(item.id, item);
+      }
+    }
+    const merged = Array.from(mergedMap.values())
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+      .slice(0, 30);
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(getHistoryStorageKey(user), JSON.stringify(merged));
+    }
+    return merged;
+  } catch {
+    return local;
+  }
+}
+
 export function saveInterviewSession(
   record: InterviewSessionRecord,
   user?: { id?: string } | null
@@ -93,6 +135,7 @@ export function saveInterviewSession(
   if (typeof window !== 'undefined') {
     localStorage.setItem(getHistoryStorageKey(user), JSON.stringify(next));
   }
+  syncHistoryToCloud(next, user);
   return next;
 }
 
@@ -105,6 +148,7 @@ export function deleteInterviewSession(
   if (typeof window !== 'undefined') {
     localStorage.setItem(getHistoryStorageKey(user), JSON.stringify(next));
   }
+  syncHistoryToCloud(next, user);
   return next;
 }
 
@@ -112,6 +156,7 @@ export function clearInterviewHistory(user?: { id?: string } | null): void {
   if (typeof window !== 'undefined') {
     localStorage.removeItem(getHistoryStorageKey(user));
   }
+  syncHistoryToCloud([], user);
 }
 
 function getEndpointUrl(): string {

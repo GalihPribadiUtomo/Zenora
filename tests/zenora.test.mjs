@@ -262,3 +262,23 @@ test('AI Interview Simulator provides backend endpoint, curriculum fallback, 6-a
   const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
   assert.match(sidebar, /Wawancara AI/);
 });
+
+test('AI Tutor endpoint, Interview cloud sync, Kaiwa Shadowing, and Kanji chunk splitting are configured', () => {
+  const tutorApi = fs.readFileSync(path.join(root, 'api/tutor.ts'), 'utf8');
+  assert.match(tutorApi, /GEMINI_API_KEY/);
+
+  const envEx = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
+  assert.match(envEx, /GEMINI_API_KEY=/);
+
+  const interviewSvc = fs.readFileSync(path.join(root, 'src/services/interviewService.ts'), 'utf8');
+  assert.match(interviewSvc, /pullInterviewHistoryFromCloud/);
+  assert.match(interviewSvc, /zenora_interview_history/);
+
+  const chapterDetail = fs.readFileSync(path.join(root, 'src/components/ChapterDetail.tsx'), 'utf8');
+  assert.match(chapterDetail, /Mode Shadowing/);
+
+  const viteCfg = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
+  assert.match(viteCfg, /data-kanji-n5/);
+  assert.match(viteCfg, /data-kanji-n4-a/);
+  assert.match(viteCfg, /data-kanji-n4-b/);
+});
