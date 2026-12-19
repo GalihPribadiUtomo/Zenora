@@ -81,47 +81,32 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
     });
   }, [filteredHistory]);
 
-  const svgChart = useMemo(() => {
-    const width = 460;
-    const height = 136;
-    const padLeft = 36;
-    const padRight = 18;
-    const padTop = 20;
-    const padBottom = 22;
-    const usableW = width - padLeft - padRight;
-    const usableH = height - padTop - padBottom;
-
+  const chartModel = useMemo(() => {
     const count = realPoints.length;
     const coords = realPoints.map((pt, i) => {
-      const x = count === 1 ? padLeft + usableW / 2 : padLeft + (i / (count - 1)) * usableW;
-      const y = padTop + usableH - (pt.accuracy / 100) * usableH;
-      return { ...pt, x, y };
+      const xPct = count === 1 ? 50 : (i / (count - 1)) * 100;
+      const yPct = 100 - pt.accuracy;
+      return { ...pt, xPct, yPct };
     });
 
     const linePath =
       coords.length >= 2
         ? coords
             .map((pt, i, arr) => {
-              if (i === 0) return `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+              if (i === 0) return `M ${pt.xPct.toFixed(2)} ${pt.yPct.toFixed(2)}`;
               const prev = arr[i - 1];
-              const midX = ((prev.x + pt.x) / 2).toFixed(1);
-              return `C ${midX} ${prev.y.toFixed(1)}, ${midX} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+              const midX = ((prev.xPct + pt.xPct) / 2).toFixed(2);
+              return `C ${midX} ${prev.yPct.toFixed(2)}, ${midX} ${pt.yPct.toFixed(2)}, ${pt.xPct.toFixed(2)} ${pt.yPct.toFixed(2)}`;
             })
             .join(' ')
         : '';
 
-    const baselineY = (padTop + usableH).toFixed(1);
     const areaPath =
       coords.length >= 2
-        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baselineY} L ${coords[0].x.toFixed(1)} ${baselineY} Z`
+        ? `${linePath} L ${coords[coords.length - 1].xPct.toFixed(2)} 100 L ${coords[0].xPct.toFixed(2)} 100 Z`
         : '';
 
-    const gridLines = [100, 75, 50, 25, 0].map((pct) => ({
-      pct,
-      y: padTop + usableH - (pct / 100) * usableH,
-    }));
-
-    return { coords, linePath, areaPath, gridLines, width, height, padLeft, padRight, padTop, usableH };
+    return { coords, linePath, areaPath };
   }, [realPoints]);
 
   const kotobaPct = totalKotoba > 0 ? Math.min(100, Math.round((learnedKotobaCount / totalKotoba) * 100)) : 0;
@@ -135,7 +120,7 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
     { label: 'Akurasi', value: `${avgAccuracy}%`, dotClass: 'bg-[var(--secondary)]' },
   ];
 
-  const activePoint = hoverIdx !== null ? svgChart.coords[hoverIdx] : svgChart.coords[svgChart.coords.length - 1];
+  const activePoint = hoverIdx !== null ? chartModel.coords[hoverIdx] : chartModel.coords[chartModel.coords.length - 1];
 
   return (
     <div className="h-full bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl p-5 shadow-[var(--card-shadow)] flex flex-col justify-between gap-3">
@@ -187,108 +172,114 @@ export const LearningStatsWidget: React.FC<LearningStatsWidgetProps> = ({
           </p>
         </div>
       ) : (
-        <div className="relative">
-          <svg
-            viewBox={`0 0 ${svgChart.width} ${svgChart.height}`}
-            className="w-full h-36 overflow-visible"
-            role="img"
-            aria-label="Grafik perkembangan belajar"
-            onMouseLeave={() => setHoverIdx(null)}
-          >
-            <defs>
-              <linearGradient id="zenoraDashboardStatsFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
+        <div className="space-y-2 pt-3">
+          {/* Edge-to-edge Chart Row aligned with Progress Belajar & 7D/30D/90D */}
+          <div className="flex items-stretch gap-2">
+            {/* Y-Axis Labels aligned flush left under Progress Belajar icon */}
+            <div className="w-8 shrink-0 h-28 flex flex-col justify-between text-[11px] font-medium text-[var(--text-secondary)] text-left select-none leading-none">
+              {[100, 75, 50, 25, 0].map((pct) => (
+                <span key={pct}>{pct}%</span>
+              ))}
+            </div>
 
-            {svgChart.gridLines.map((g) => (
-              <g key={g.pct}>
-                <line
-                  x1={svgChart.padLeft}
-                  x2={svgChart.width - svgChart.padRight}
-                  y1={g.y}
-                  y2={g.y}
-                  stroke="var(--divider)"
-                  strokeWidth="1"
+            {/* Plot Area spanning full remaining width */}
+            <div
+              className="relative flex-1 h-28"
+              onMouseLeave={() => setHoverIdx(null)}
+            >
+              {/* Horizontal Grid Lines */}
+              {[0, 25, 50, 75, 100].map((topPct) => (
+                <div
+                  key={topPct}
+                  className="absolute left-0 right-0 border-t border-[var(--divider)]"
+                  style={{ top: `${topPct}%` }}
                 />
-                <text
-                  x={svgChart.padLeft - 8}
-                  y={g.y + 3}
-                  textAnchor="end"
-                  fontSize="10"
-                  fill="var(--text-secondary)"
+              ))}
+
+              {/* Responsive SVG Line + Area Fill */}
+              {chartModel.linePath && (
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="absolute inset-0 w-full h-full overflow-visible"
+                  role="img"
+                  aria-label="Grafik perkembangan belajar"
                 >
-                  {g.pct}%
-                </text>
-              </g>
-            ))}
+                  <defs>
+                    <linearGradient id="zenoraDashboardStatsFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  {chartModel.areaPath && (
+                    <path d={chartModel.areaPath} fill="url(#zenoraDashboardStatsFill)" />
+                  )}
+                  <path
+                    d={chartModel.linePath}
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="2.4"
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              )}
 
-            {svgChart.areaPath && <path d={svgChart.areaPath} fill="url(#zenoraDashboardStatsFill)" />}
-            {svgChart.linePath && (
-              <path
-                d={svgChart.linePath}
-                fill="none"
-                stroke="var(--accent)"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
+              {/* Undistorted HTML Dots + Active Value Pill */}
+              {chartModel.coords.map((pt, idx) => {
+                const isActive =
+                  hoverIdx === idx || (hoverIdx === null && idx === chartModel.coords.length - 1);
+                return (
+                  <button
+                    key={`${pt.label}-${idx}`}
+                    type="button"
+                    onMouseEnter={() => setHoverIdx(idx)}
+                    onFocus={() => setHoverIdx(idx)}
+                    aria-label={`${pt.label}: ${pt.accuracy}%`}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center cursor-pointer group focus:outline-none"
+                    style={{ left: `${pt.xPct}%`, top: `${pt.yPct}%` }}
+                  >
+                    <span
+                      className={`rounded-full bg-[var(--accent)] border-2 border-[var(--bg-card)] transition-transform ${
+                        isActive ? 'w-3 h-3 scale-110' : 'w-2.5 h-2.5'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
 
-            {svgChart.coords.map((pt, idx) => (
-              <g key={`${pt.label}-${idx}`} onMouseEnter={() => setHoverIdx(idx)} className="cursor-pointer">
-                <rect
-                  x={pt.x - 18}
-                  y={svgChart.padTop}
-                  width="36"
-                  height={svgChart.usableH}
-                  fill="transparent"
-                />
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={hoverIdx === idx || idx === svgChart.coords.length - 1 ? 4.5 : 3.2}
-                  fill="var(--accent)"
-                  stroke="var(--bg-card)"
-                  strokeWidth="2"
-                />
-                <text
-                  x={pt.x}
-                  y={svgChart.height - 4}
-                  textAnchor="middle"
-                  fontSize="9.5"
-                  fill="var(--text-secondary)"
-                >
-                  {pt.label}
-                </text>
-              </g>
-            ))}
-
-            {activePoint && (
-              <g
-                transform={`translate(${Math.min(
-                  svgChart.width - 78,
-                  Math.max(svgChart.padLeft, activePoint.x - 24)
-                )}, ${Math.max(0, activePoint.y - 24)})`}
-              >
-                <rect width="48" height="18" rx="6" fill="var(--primary)" />
-                <text
-                  x="24"
-                  y="12"
-                  textAnchor="middle"
-                  fontSize="9.5"
-                  fontWeight="700"
-                  fill="var(--primary-foreground)"
+              {activePoint && (
+                <div
+                  className="absolute -translate-x-1/2 -translate-y-full pointer-events-none px-2 py-0.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px] font-bold shadow-xs whitespace-nowrap"
+                  style={{
+                    left: `${Math.min(92, Math.max(8, activePoint.xPct))}%`,
+                    top: `calc(${activePoint.yPct}% - 8px)`,
+                  }}
                 >
                   {activePoint.accuracy}%
-                </text>
-              </g>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* X-Axis Date Labels */}
+          <div className="flex items-center pl-10">
+            {chartModel.coords.length === 1 ? (
+              <span className="w-full text-center text-[10px] font-medium text-[var(--text-secondary)]">
+                {chartModel.coords[0].label}
+              </span>
+            ) : (
+              <div className="w-full flex items-center justify-between text-[10px] font-medium text-[var(--text-secondary)]">
+                {chartModel.coords.map((pt, idx) => (
+                  <span key={`${pt.label}-${idx}`}>{pt.label}</span>
+                ))}
+              </div>
             )}
-          </svg>
+          </div>
 
           {realPoints.length === 1 && (
-            <p className="text-[11px] text-[var(--text-secondary)] text-center -mt-1">
+            <p className="text-[11px] text-[var(--text-secondary)] text-center">
               1 sesi tercatat ({realPoints[0].subject}: {realPoints[0].accuracy}%) — tambah sesi lagi untuk melihat garis tren.
             </p>
           )}
