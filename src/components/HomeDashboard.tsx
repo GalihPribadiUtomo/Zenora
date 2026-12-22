@@ -155,6 +155,32 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       )}
 
+      {/* QUICK LEARNING LAUNCHPAD */}
+      <section aria-label="Akses Cepat Pembelajaran" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Minna Bab 1–50', sub: `${totalKotoba.toLocaleString('id-ID')} kosakata`, tab: 'kotoba' as const },
+          { label: 'Kanji N5–N1', sub: `${totalKanji.toLocaleString('id-ID')} karakter`, tab: 'kanji' as const },
+          { label: 'Hiragana & Katakana', sub: '312 aksara dasar', tab: 'kana' as const },
+          { label: 'Latihan 18 Mode', sub: 'Uji bab & JLPT', tab: 'latihan' as const },
+        ].map((item) => (
+          <button
+            key={item.tab}
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onNavigate(item.tab);
+            }}
+            className="group p-3.5 rounded-2xl bg-[var(--bg-card)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)]/50 transition-all text-left flex items-center justify-between gap-2 shadow-[var(--card-shadow)] cursor-pointer"
+          >
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] truncate">{item.label}</p>
+              <p className="text-[11px] text-[var(--text-secondary)] truncate mt-0.5">{item.sub}</p>
+            </div>
+            <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent)] group-hover:translate-x-0.5 transition-all shrink-0" />
+          </button>
+        ))}
+      </section>
+
       {/* ROW 2: LANJUTKAN BELAJAR (5 cols) + PROGRESS BELAJAR (7 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch animate-card-reveal stagger-2">
         {/* Left 5 cols: Lanjutkan Belajar */}
@@ -218,7 +244,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   sound.playClick();
                   onSelectChapter(lastBab);
                 }}
-                className="w-full sm:w-auto self-start px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full sm:w-auto self-start px-4 py-2 rounded-full bg-[var(--accent)] hover:brightness-110 text-[#10151C] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
               >
                 <span>Lanjutkan</span>
                 <ArrowRight className="w-3.5 h-3.5" />

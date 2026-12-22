@@ -169,7 +169,7 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
       </div>
 
       {/* ── Chapters Grid ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
         {filteredChapters.map((chapter) => {
           const wordsInBab = KOTOBA_DATA.filter((k) => k.bab === chapter.bab);
           const learnedCount = wordsInBab.filter((k) => learnedKotobaIds.includes(k.id)).length;
@@ -177,77 +177,54 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
           const isDone = pct === 100;
 
           return (
-            <div
+            <button
               key={chapter.bab}
+              type="button"
               onClick={() => { sound.playClick(); setSelectedBab(chapter.bab); }}
-              className={`group relative overflow-hidden rounded-2xl cursor-pointer border transition-all duration-200 hover:-translate-y-1 hover:shadow-[var(--card-hover-shadow)] p-4 flex flex-col justify-between ${
+              className={`group text-left rounded-2xl cursor-pointer border transition-all duration-200 hover:-translate-y-0.5 p-4 flex flex-col justify-between shadow-[var(--card-shadow)] ${
                 isDone
-                  ? 'bg-gradient-to-br from-[var(--bg-elevated)] to-[var(--bg-surface)] border-[var(--primary)]/60 shadow-sm'
-                  : 'bg-[var(--bg-surface)] border-[var(--primary)]/20 hover:border-[var(--primary)]/60 shadow-[var(--card-shadow)]'
+                  ? 'bg-[var(--bg-elevated)] border-[var(--accent)]/50'
+                  : 'bg-[var(--bg-surface)] border-[var(--border)] hover:border-[var(--accent)]/50 hover:bg-[var(--bg-elevated)]/70'
               }`}
             >
-              {/* Hover glow overlay */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none bg-gradient-to-br from-[var(--primary)]/15 to-[#69C9DF]/10 rounded-2xl" />
-
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-[var(--primary-deep)] uppercase tracking-wider font-mono">
-                    第{chapter.bab}課
+              <div className="w-full space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold font-mono">
+                    Bab {chapter.bab} · 第{chapter.bab}課
                   </span>
-                  {learnedCount > 0 && (
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                      isDone
-                        ? 'text-white bg-[var(--primary)] border border-[var(--primary-deep)] shadow-sm'
-                        : 'text-[var(--primary-deep)] bg-[var(--primary)]/15 border border-[var(--primary)]/30'
-                    }`}>
-                      <CheckCircle2 className="w-2.5 h-2.5" />
-                      {pct}%
-                    </span>
-                  )}
+                  <span className={`text-[11px] font-bold font-mono flex items-center gap-1 ${
+                    isDone ? 'text-[var(--success)]' : 'text-[var(--text-secondary)]'
+                  }`}>
+                    {isDone && <CheckCircle2 className="w-3.5 h-3.5" />}
+                    {pct}%
+                  </span>
                 </div>
 
-                <h3 className={`text-3xl sm:text-4xl font-black tracking-tight group-hover:text-[var(--primary-deep)] transition-colors font-['Manrope'] ${
-                  isDone ? 'text-[var(--secondary-accent)]' : 'text-[var(--text-primary)]'
-                }`}>
-                  {chapter.bab}
-                </h3>
-
-                <p className="text-xs font-semibold text-[var(--text-secondary)] mt-1">
-                  {chapter.totalKata} kata · {learnedCount} hafal
-                </p>
-
-                {/* Badge fitur materi di bab ini */}
-                <div className="flex flex-wrap gap-1.5 mt-2.5">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/35">
-                    文法 Bunpou
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[var(--bg-sidebar)] text-[var(--text-secondary)] border border-[var(--primary)]/25">
-                    会話 Kaiwa
-                  </span>
+                <div>
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope'] leading-snug line-clamp-2 group-hover:text-[var(--accent)] transition-colors">
+                    {chapter.title}
+                  </h3>
+                  <p className="text-xs text-[var(--text-secondary)] mt-1">
+                    {chapter.totalKata} kosakata · {learnedCount} dikuasai
+                  </p>
                 </div>
               </div>
 
-              {/* Progress bar */}
-              <div className="relative z-10 mt-4 pt-3 border-t border-[var(--primary)]/15">
-                <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--bg-sidebar)] flex">
-                  {chapter.categories.length > 0 ? (
-                    chapter.categories.map((c, i) => (
-                      <div
-                        key={i}
-                        style={{ width: `${(c.count / chapter.totalKata) * 100}%`, backgroundColor: c.color }}
-                        className="h-full opacity-70"
-                        title={`${c.name}: ${c.count} kata`}
-                      />
-                    ))
-                  ) : (
-                    <div
-                      className="h-full bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] rounded-full shadow-sm"
-                      style={{ width: `${Math.max(4, pct)}%` }}
-                    />
-                  )}
+              <div className="w-full mt-4 pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--bg-elevated)]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      isDone ? 'bg-[var(--success)]' : 'bg-[var(--accent)]'
+                    }`}
+                    style={{ width: `${pct === 0 ? 0 : Math.max(4, pct)}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                  <span>Bunpou · Bunkei · Kaiwa</span>
+                  <span className="font-semibold text-[var(--text-secondary)] group-hover:text-[var(--accent)]">Buka →</span>
                 </div>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

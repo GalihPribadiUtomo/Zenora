@@ -16,6 +16,7 @@ import { KanaDetailModal } from './KanaDetailModal';
 import { KanaPracticeModal } from './KanaPracticeModal';
 import { KanaEducationalGuides } from './KanaEducationalGuides';
 import { KanaComparisonDrill } from './KanaComparisonDrill';
+import { PageHeader } from './common/PageHeader';
 
 interface KanaSectionProps {
   learnedKanaChars: string[];
@@ -108,96 +109,60 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
   }, [currentDataset]);
 
   return (
-    <div className="space-y-8 text-left pb-16">
-      {/* 1. Header & Learning Stats Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/35 p-6 sm:p-8 shadow-[0_15px_45px_rgba(8,21,47,0.95)]">
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-sidebar)]/90 border border-[var(--primary)]/40 text-xs font-bold text-[var(--soft-sky)] shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--primary-deep)]" />
-              <span>Japanese Writing System · Modul Lengkap</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight">
-              Kuasai{' '}
-              <span className="bg-gradient-to-r from-white via-[#F2F6FC] to-[#83B7EE] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(57,120,214,0.4)]">
-                Hiragana & Katakana
-              </span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              Pelajari seluruh aksara bahasa Jepang mulai dari Gojuon 46 karakter dasar, Dakuten, Handakuten,
-              Youon (kombinasi), Kana Kecil, variasi pelafalan modern, hingga tanda ortografi resmi dengan animasi
-              urutan goresan dan latihan kanvas interaktif.
-            </p>
-          </div>
-
-          {/* Quick Mastery Status Widget */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 bg-[var(--bg-sidebar)]/90 p-4 sm:p-5 rounded-2xl border border-[var(--primary)]/35 shadow-md">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] border border-[var(--primary)]/40 flex items-center justify-center text-white font-black text-lg shadow-sm font-mono">
-                {progressPct}%
+    <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
+      <PageHeader
+        sectionLabel="Pembelajaran"
+        title="Hiragana & Katakana"
+        badge="312 Aksara"
+        description="Pelajari seluruh aksara bahasa Jepang mulai dari Gojuon 46 karakter dasar, Dakuten, Handakuten, Youon, hingga variasi modern lengkap dengan animasi urutan goresan dan latihan kanvas."
+        rightSlot={
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[var(--bg-elevated)] p-3.5 rounded-xl border border-[var(--border)]">
+            <div className="min-w-[140px]">
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                <span>{activeType === 'hiragana' ? 'Hiragana' : 'Katakana'}</span>
+                <span className="font-bold text-[var(--accent)]">{progressPct}%</span>
               </div>
-              <div>
-                <div className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Progress {activeType === 'hiragana' ? 'Hiragana' : 'Katakana'}</div>
-                <div className="text-lg font-black text-[var(--text-primary)] flex items-baseline gap-2">
-                  <span>{learnedCount}</span>
-                  <span className="text-xs font-bold text-[var(--text-secondary)]">/ {totalChars} Dikuasai</span>
-                </div>
-                <div className="text-xs font-semibold text-[var(--soft-sky)]">
-                  {unmasteredCount} karakter tersisa
-                </div>
+              <p className="text-sm font-black text-[var(--text-primary)] mt-0.5">
+                {learnedCount} / {totalChars} <span className="text-xs font-normal text-[var(--text-secondary)]">dikuasai</span>
+              </p>
+              <div className="mt-1.5 h-1.5 w-full rounded-full bg-[var(--bg-surface)] overflow-hidden">
+                <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${progressPct}%` }} />
               </div>
             </div>
-
-            <div className="h-px sm:h-12 w-full sm:w-px bg-[var(--primary)]/25" />
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  setIsPracticeModalOpen(true);
-                }}
-                className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] hover:brightness-110 text-white border border-[var(--primary)]/50 font-bold text-xs shadow-sm transition-all active:scale-95"
-              >
-                <Pencil className="w-3.5 h-3.5 text-[var(--text-primary)]" />
-                <span>Mode Latihan</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setIsPracticeModalOpen(true);
+              }}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-[#10151C] font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Mode Latihan</span>
+            </button>
           </div>
-        </div>
-
-        {/* Progress Bar Line */}
-        <div className="relative mt-6 pt-4 border-t border-[var(--primary)]/20">
-          <div className="w-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 h-2.5 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] rounded-full transition-all duration-500 shadow-sm"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* 2. Top Navigation Tabs: Hiragana vs Katakana & View Switcher */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         {/* Main Kana Switcher Tabs */}
-        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/35 shadow-md">
+        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-[var(--card-shadow)]">
           <button
             onClick={() => {
               sound.playClick();
               setActiveType('hiragana');
             }}
-            className={`flex items-center gap-2.5 px-6 py-2.5 rounded-xl text-sm font-black transition-all ${
+            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeType === 'hiragana'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/50 shadow-md'
+                ? 'bg-[var(--accent)] text-[#10151C] shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/70'
             }`}
           >
             <span className="text-base font-japanese">ひらがな</span>
             <span>Hiragana</span>
             <span className={`text-xs px-2 py-0.5 rounded-full font-mono ${
-              activeType === 'hiragana' ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/40' : 'bg-white/10 text-[var(--text-secondary)]'
+              activeType === 'hiragana' ? 'bg-[#10151C]/15 text-[#10151C]' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
             }`}>
               {HIRAGANA_DATA.length}
             </span>
@@ -208,16 +173,16 @@ export const KanaSection: React.FC<KanaSectionProps> = ({
               sound.playClick();
               setActiveType('katakana');
             }}
-            className={`flex items-center gap-2.5 px-6 py-2.5 rounded-xl text-sm font-black transition-all ${
+            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
               activeType === 'katakana'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/50 shadow-md'
+                ? 'bg-[var(--accent)] text-[#10151C] shadow-xs'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/70'
             }`}
           >
             <span className="text-base font-japanese">カタカナ</span>
             <span>Katakana</span>
             <span className={`text-xs px-2 py-0.5 rounded-full font-mono ${
-              activeType === 'katakana' ? 'bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/40' : 'bg-white/10 text-[var(--text-secondary)]'
+              activeType === 'katakana' ? 'bg-[#10151C]/15 text-[#10151C]' : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
             }`}>
               {KATAKANA_DATA.length}
             </span>
