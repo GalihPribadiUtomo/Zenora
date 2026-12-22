@@ -1,6 +1,25 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { RotateCcw, Play, Pause, SkipForward, SkipBack, Check } from 'lucide-react';
-import { KANJI_STROKE_DATA } from '../data/kanjiStrokeData';
+import { KANJI_STROKE_DATA, KanjiStrokeData } from '../data/kanjiStrokeData';
+
+const shardCache: Record<number, Record<string, KanjiStrokeData>> = {};
+
+export async function loadKanjiStrokeData(kanji: string): Promise<KanjiStrokeData | null> {
+  if (KANJI_STROKE_DATA[kanji]) return KANJI_STROKE_DATA[kanji];
+  const cp = kanji.codePointAt(0);
+  if (!cp) return null;
+  const shardId = cp % 16;
+  if (!shardCache[shardId]) {
+    try {
+      const res = await fetch(`/kanji-strokes/shard-${shardId}.json`);
+      if (!res.ok) return null;
+      shardCache[shardId] = (await res.json()) as Record<string, KanjiStrokeData>;
+    } catch {
+      return null;
+    }
+  }
+  return shardCache[shardId]?.[kanji] ?? null;
+}
 
 interface KanjiStrokeViewerProps {
   kanji: string;
@@ -8,8 +27,13 @@ interface KanjiStrokeViewerProps {
 }
 
 export const KanjiStrokeViewer: React.FC<KanjiStrokeViewerProps> = ({ kanji, strokeCount }) => {
-  const strokeData = KANJI_STROKE_DATA[kanji];
-  const [visibleStrokes, setVisibleStrokes] = useState<number>(strokeData ? strokeData.paths.length : 0);
+  const [strokeData, setStrokeData] = useState<KanjiStrokeData | null>(
+    () => KANJI_STROKE_DATA[kanji] ?? null
+  );
+  const [isLoadingStroke, setIsLoadingStroke] = useState<boolean>(!KANJI_STROKE_DATA[kanji]);
+  const [visibleStrokes, setVisibleStrokes] = useState<number>(
+    KANJI_STROKE_DATA[kanji] ? KANJI_STROKE_DATA[kanji].paths.length : 0
+  );
   const [isAnimating, setIsAnimating] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [activeStroke, setActiveStroke] = useState<number | null>(null);
@@ -18,6 +42,25 @@ export const KanjiStrokeViewer: React.FC<KanjiStrokeViewerProps> = ({ kanji, str
   const isPausedRef = useRef<boolean>(false);
   const isAnimatingRef = useRef<boolean>(false);
   const currentStepRef = useRef<number>(0);
+
+  useEffect(() => {
+    let active = true;
+    const immediate = KANJI_STROKE_DATA[kanji] ?? null;
+    if (immediate) {
+      setStrokeData(immediate);
+      setIsLoadingStroke(false);
+      return;
+    }
+    setIsLoadingStroke(true);
+    loadKanjiStrokeData(kanji).then((loaded) => {
+      if (!active) return;
+      setStrokeData(loaded);
+      setIsLoadingStroke(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [kanji]);
 
   const totalStrokes = strokeData ? strokeData.paths.length : strokeCount;
 
@@ -152,10 +195,25 @@ export const KanjiStrokeViewer: React.FC<KanjiStrokeViewerProps> = ({ kanji, str
     setActiveStroke(null);
   };
 
+  if (isLoadingStroke) {
+    return (
+      <div className="flex items-center justify-center h-64 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border)]">
+        <p className="text-xs text-[var(--text-secondary)] font-medium animate-pulse">
+          Memuat data goresan KanjiVG untuk {kanji}...
+        </p>
+      </div>
+    );
+  }
+
   if (!strokeData) {
     return (
-      <div className="flex items-center justify-center h-64 bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/20">
-        <p className="text-sm text-[var(--text-muted)] font-medium">Panduan data goresan tidak tersedia untuk kanji ini.</p>
+      <div className="flex flex-col items-center justify-center gap-2 h-64 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border)] p-4 text-center">
+        <span className="px-2.5 py-1 rounded-full bg-[var(--warning-bg)] text-[var(--warning)] text-[11px] font-mono font-bold">
+          DATA UNAVAILABLE
+        </span>
+        <p className="text-sm text-[var(--text-secondary)] font-medium">
+          Data urutan goresan KanjiVG belum tersedia untuk karakter ini.
+        </p>
       </div>
     );
   }

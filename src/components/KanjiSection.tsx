@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { 
   Search, 
   PenTool, 
@@ -9,6 +9,7 @@ import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
 import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KanjiItem, JLPTLevel, KanjiCategory } from '../types';
 import { sound } from '../utils/audio';
+import { getKanjiProgressSummary, loadKanjiProgressMap } from '../utils/kanjiProgressService';
 
 interface KanjiSectionProps {
   onSelectKanji: (kanji: KanjiItem, list?: KanjiItem[]) => void;
@@ -24,10 +25,17 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [selectedLevel, setSelectedLevel] = useState<JLPTLevel | 'ALL'>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const [selectedBab, setSelectedBab] = useState<number | 'ALL'>('ALL');
+  const [strokeFilter, setStrokeFilter] = useState<'ALL' | '1-4' | '5-8' | '9-12' | '13+'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'unlearned' | 'mastered' | 'review'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
 
-  const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1];
+  const allKanji = useMemo(() => [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1], []);
+  const progressMap = useMemo(() => loadKanjiProgressMap(), [learnedKanjiIds]);
+  const progressSummary = useMemo(
+    () => getKanjiProgressSummary(allKanji.length, learnedKanjiIds),
+    [allKanji.length, learnedKanjiIds]
+  );
 
   // JLPT Level cards data with Palet 04 Midnight Navy styling
   const levels = [
@@ -89,14 +97,40 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
     const matchesLevel = selectedLevel === 'ALL' || k.jlpt === selectedLevel;
     const matchesCat = selectedCategory === 'Semua' || k.category === selectedCategory;
     const matchesBab = selectedBab === 'ALL' || k.bab === selectedBab;
-    const q = searchQuery.toLowerCase();
-    const matchesSearch = 
+
+    const matchesStroke =
+      strokeFilter === 'ALL' ||
+      (strokeFilter === '1-4' && k.strokeCount <= 4) ||
+      (strokeFilter === '5-8' && k.strokeCount >= 5 && k.strokeCount <= 8) ||
+      (strokeFilter === '9-12' && k.strokeCount >= 9 && k.strokeCount <= 12) ||
+      (strokeFilter === '13+' && k.strokeCount >= 13);
+
+    const pEntry = progressMap[k.id];
+    const isLearnedItem = learnedKanjiIds.includes(k.id);
+    const matchesStatus =
+      statusFilter === 'ALL' ||
+      (statusFilter === 'unlearned' && !isLearnedItem) ||
+      (statusFilter === 'mastered' && (pEntry?.mastered || isLearnedItem)) ||
+      (statusFilter === 'review' && Boolean(pEntry?.needsReview));
+
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
       k.kanji.toLowerCase().includes(q) ||
       k.reading.toLowerCase().includes(q) ||
       k.meaning.toLowerCase().includes(q) ||
+      (k.meaningEn || '').toLowerCase().includes(q) ||
       k.onyomi.toLowerCase().includes(q) ||
-      k.kunyomi.toLowerCase().includes(q);
-    return matchesLevel && matchesCat && matchesBab && matchesSearch;
+      k.kunyomi.toLowerCase().includes(q) ||
+      (k.radicals || '').toLowerCase().includes(q) ||
+      String(k.strokeCount) === q ||
+      (k.examples || []).some(
+        (ex) =>
+          ex.word.toLowerCase().includes(q) ||
+          ex.reading.toLowerCase().includes(q) ||
+          ex.meaning.toLowerCase().includes(q)
+      );
+    return matchesLevel && matchesCat && matchesBab && matchesStroke && matchesStatus && matchesSearch;
   });
 
   return (
@@ -118,18 +152,88 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           </div>
 
           {/* Search */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari Kanji (karakter, On, Kun, arti)..."
+                placeholder="Cari Kanji, On/Kun, arti, jukugo, goresan..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition-all"
               />
             </div>
           </div>
+        </div>
+
+        {/* Kanji Learning Progress Strip */}
+        <div className="mt-5 pt-4 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border)]">
+            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Total Kanji</span>
+            <p className="text-lg font-black text-[var(--text-primary)]">{progressSummary.totalAvailable}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border)]">
+            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Dipelajari</span>
+            <p className="text-lg font-black text-[var(--accent)]">{progressSummary.learnedCount}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border)]">
+            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Dikuasai (SRS)</span>
+            <p className="text-lg font-black text-[var(--success)]">{progressSummary.masteredCount}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border)]">
+            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Perlu Diulang</span>
+            <p className="text-lg font-black text-[var(--warning)]">{progressSummary.needsReviewCount}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border)] col-span-2 sm:col-span-1">
+            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Akurasi Baca / Tulis</span>
+            <p className="text-sm font-black text-[var(--text-primary)] mt-1">
+              {progressSummary.readingAccuracy}% / {progressSummary.writingAccuracy}%
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* STROKE & STATUS FILTERS */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-bold text-[var(--text-muted)] mr-1">Goresan:</span>
+          {(['ALL', '1-4', '5-8', '9-12', '13+'] as const).map((rng) => (
+            <button
+              key={rng}
+              type="button"
+              onClick={() => setStrokeFilter(rng)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                strokeFilter === rng
+                  ? 'bg-[var(--accent)] text-[#10151C] font-bold'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {rng === 'ALL' ? 'Semua' : `${rng} Goresan`}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-bold text-[var(--text-muted)] mr-1">Status:</span>
+          {([
+            { id: 'ALL', label: 'Semua' },
+            { id: 'unlearned', label: 'Belum Dipelajari' },
+            { id: 'mastered', label: 'Sudah Dikuasai' },
+            { id: 'review', label: 'Perlu Diulang' },
+          ] as const).map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStatusFilter(st.id)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                statusFilter === st.id
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -468,6 +572,17 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           })}
         </div>
       </div>
+
+      {/* CREDITS & DATA SOURCES */}
+      <footer className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-5 space-y-2 text-xs text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="font-bold text-[var(--text-primary)]">Credits &amp; Sumber Data Kanji</h4>
+          <span className="text-[11px] font-mono text-[var(--accent)]">KANJIDIC2 · JMdict · KanjiVG</span>
+        </div>
+        <p className="leading-relaxed">
+          Data karakter, bacaan Onyomi/Kunyomi, grade, frekuensi, dan jukugo bersumber dari <strong>KANJIDIC2</strong> &amp; <strong>JMdict</strong> (Electronic Dictionary Research and Development Group, CC BY-SA 4.0). Data urutan goresan SVG bersumber dari <strong>KanjiVG</strong> (Ulrich Apel, CC BY-SA 3.0). Klasifikasi level JLPT N5–N1 bersifat estimasi pedagogis dan bukan daftar resmi JLPT pasca-2010.
+        </p>
+      </footer>
 
     </div>
   );

@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { CheckCircle2, AlertTriangle, Database, BookOpen } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { CheckCircle2, AlertTriangle, Database, BookOpen, Download } from 'lucide-react';
 import { KANJI_DATA } from '../../data/kanjiData';
 import { KOTOBA_DATA } from '../../data/kotobaData';
 import { GRAMMAR_DATA } from '../../data/grammarData';
@@ -40,6 +40,13 @@ export const AdminContentAuditPanel: React.FC = () => {
     });
 
     const missingStrokeCount = allKanji.filter((k) => !k.strokeCount || k.strokeCount <= 0).length;
+    const missingOnyomi = allKanji.filter((k) => !k.onyomi || k.onyomi === '-' || k.onyomi === '—');
+    const missingKunyomi = allKanji.filter((k) => !k.kunyomi || k.kunyomi === '-' || k.kunyomi === '—');
+    const missingExamples = allKanji.filter((k) => !k.examples || k.examples.length === 0);
+    const missingRadicals = allKanji.filter((k) => !k.radicals);
+    const completeReadings = allKanji.filter(
+      (k) => k.onyomi && k.onyomi !== '-' && k.kunyomi && k.kunyomi !== '-'
+    ).length;
     const missingJukugoFurigana = allJukugo.filter((j) => !j.furigana || !j.hiragana).length;
     const dupKanji = allKanji.length - new Set(allKanji.map((k) => k.kanji)).size;
     const dupJukugo = allJukugo.length - new Set(allJukugo.map((j) => j.word)).size;
@@ -56,6 +63,15 @@ export const AdminContentAuditPanel: React.FC = () => {
         listening: LISTENING_EXERCISES.length,
         bank: QUESTION_BANK_DATA.length,
       },
+      kanjiAudit: {
+        completeReadings,
+        missingOnyomiCount: missingOnyomi.length,
+        missingKunyomiCount: missingKunyomi.length,
+        missingExamplesCount: missingExamples.length,
+        missingRadicalsCount: missingRadicals.length,
+        sampleMissingExamples: missingExamples.slice(0, 24).map((k) => ({ kanji: k.kanji, jlpt: k.jlpt, meaning: k.meaning })),
+        sampleMissingOnyomi: missingOnyomi.slice(0, 24).map((k) => ({ kanji: k.kanji, jlpt: k.jlpt, meaning: k.meaning })),
+      },
       integrity: {
         missingStrokeCount,
         missingJukugoFurigana,
@@ -69,6 +85,18 @@ export const AdminContentAuditPanel: React.FC = () => {
       },
     };
   }, []);
+
+  const [auditFilter, setAuditFilter] = useState<'none' | 'missing-examples' | 'missing-onyomi'>('none');
+
+  const handleExportAuditJson = () => {
+    const blob = new Blob([JSON.stringify(audit, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zenora-kanji-audit-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6 text-left animate-fade-in">
@@ -111,6 +139,84 @@ export const AdminContentAuditPanel: React.FC = () => {
               <p className="text-xl font-black text-[var(--text-primary)] mt-0.5">{c.value}</p>
             </div>
           ))}
+        </div>
+
+        {/* Detailed Kanji Audit Diagnostics */}
+        <div className="pt-3 border-t border-[var(--border)] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
+              Diagnostik Kelengkapan Database Kanji
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAuditFilter(auditFilter === 'missing-examples' ? 'none' : 'missing-examples')}
+                className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                Tanpa Jukugo ({audit.kanjiAudit.missingExamplesCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuditFilter(auditFilter === 'missing-onyomi' ? 'none' : 'missing-onyomi')}
+                className="px-3 py-1 rounded-lg text-[11px] font-semibold bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                Tanpa Onyomi ({audit.kanjiAudit.missingOnyomiCount})
+              </button>
+              <button
+                type="button"
+                onClick={handleExportAuditJson}
+                className="px-3 py-1 rounded-lg text-[11px] font-bold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/40 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3 h-3" />
+                <span>Export Audit JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+            <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <span className="text-[10px] text-[var(--text-secondary)] block">Bacaan Lengkap</span>
+              <strong className="text-sm text-[var(--success)]">{audit.kanjiAudit.completeReadings}</strong>
+            </div>
+            <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <span className="text-[10px] text-[var(--text-secondary)] block">Tanpa Onyomi</span>
+              <strong className="text-sm text-[var(--text-primary)]">{audit.kanjiAudit.missingOnyomiCount}</strong>
+            </div>
+            <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <span className="text-[10px] text-[var(--text-secondary)] block">Tanpa Kunyomi</span>
+              <strong className="text-sm text-[var(--text-primary)]">{audit.kanjiAudit.missingKunyomiCount}</strong>
+            </div>
+            <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <span className="text-[10px] text-[var(--text-secondary)] block">Tanpa Jukugo</span>
+              <strong className="text-sm text-[var(--warning)]">{audit.kanjiAudit.missingExamplesCount}</strong>
+            </div>
+            <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <span className="text-[10px] text-[var(--text-secondary)] block">Duplikat Kanji</span>
+              <strong className="text-sm text-[var(--success)]">{audit.integrity.dupKanji}</strong>
+            </div>
+          </div>
+
+          {auditFilter !== 'none' && (
+            <div className="p-3 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <p className="text-[11px] font-bold text-[var(--text-secondary)] mb-2">
+                Sampel Karakter ({auditFilter === 'missing-examples' ? 'Tanpa Contoh Jukugo' : 'Tanpa Onyomi'}):
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {(auditFilter === 'missing-examples'
+                  ? audit.kanjiAudit.sampleMissingExamples
+                  : audit.kanjiAudit.sampleMissingOnyomi
+                ).map((item) => (
+                  <span
+                    key={item.kanji}
+                    className="px-2 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+                    title={`${item.jlpt}: ${item.meaning}`}
+                  >
+                    <span className="kanji-font font-bold">{item.kanji}</span> ({item.jlpt})
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

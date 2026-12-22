@@ -57,6 +57,10 @@ export interface KanjiItem {
   jlpt: JLPTLevel;
   category: KanjiCategory;
   bab?: number;
+  grade?: number;
+  freq?: number;
+  nameReadings?: string[];
+  sourceStatus?: 'VERIFIED' | 'COMPLETE' | 'PARTIAL' | 'NEEDS REVIEW' | 'DATA UNAVAILABLE';
   strokeRules?: string;
   strokeOrderGuide?: string[];
   radicals?: string;

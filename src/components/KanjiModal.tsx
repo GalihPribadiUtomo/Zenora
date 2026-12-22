@@ -14,7 +14,9 @@ import {
   Undo2, 
   Redo2, 
   Check, 
-  Award 
+  Award,
+  Star,
+  Info
 } from 'lucide-react';
 import { KanjiItem, KanjiSentenceExample } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
@@ -23,6 +25,9 @@ import { getKanjiSentences } from '../data/kanjiSentencesData';
 import { SentenceCard } from './SentenceCard';
 import { FuriganaText } from './FuriganaText';
 import { KANJI_DATA } from '../data/kanjiData';
+import { JUKUGO_DATA } from '../data/jukugoAndRadicalsData';
+import { EXPANDED_JUKUGO_DATA } from '../data/jukugoExpandedData';
+import { recordKanjiAttempt } from '../utils/kanjiProgressService';
 import { ItemNavigationButtons } from './common/ItemNavigationButtons';
 import { PersonalNoteBox } from './common/PersonalNoteBox';
 
@@ -58,7 +63,65 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const contentScrollRef = useRef<HTMLDivElement | null>(null);
-  const [activeTab, setActiveTab] = useState<'goresan' | 'kalimat' | 'menulis' | 'jukugo'>('goresan');
+  const [activeTab, setActiveTab] = useState<'informasi' | 'goresan' | 'jukugo' | 'kalimat' | 'menulis'>('goresan');
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem('zenora_favorite_kanji_v1');
+      return raw ? (JSON.parse(raw) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [quizSelection, setQuizSelection] = useState<string | null>(null);
+  const [quizChecked, setQuizChecked] = useState(false);
+
+  const isKanjiFavorite = favoriteIds.includes(kanji.id);
+  const toggleKanjiFavorite = () => {
+    sound.playClick();
+    setFavoriteIds((prev) => {
+      const next = prev.includes(kanji.id) ? prev.filter((id) => id !== kanji.id) : [...prev, kanji.id];
+      try {
+        localStorage.setItem('zenora_favorite_kanji_v1', JSON.stringify(next));
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
+
+  const relatedJukugo = React.useMemo(() => {
+    const base = (kanji.examples || []).map((ex) => ({
+      word: ex.word,
+      reading: ex.reading,
+      meaning: ex.meaning,
+      source: 'KANJIDIC2 / JMdict',
+    }));
+    const seen = new Set(base.map((b) => b.word));
+    for (const item of [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA]) {
+      if (item.word.includes(kanji.kanji) && !seen.has(item.word)) {
+        seen.add(item.word);
+        base.push({
+          word: item.word,
+          reading: item.furigana || item.hiragana,
+          meaning: item.meaningId,
+          source: item.source || 'JMdict',
+        });
+      }
+      if (base.length >= 8) break;
+    }
+    return base;
+  }, [kanji]);
+
+  const readingQuizOptions = React.useMemo(() => {
+    const srcList = kanjiList && kanjiList.length > 0 ? kanjiList : KANJI_DATA;
+    const pool = srcList
+      .filter((k) => k.id !== kanji.id && k.meaning !== kanji.meaning)
+      .slice(0, 12)
+      .map((k) => k.meaning);
+    const distractors = pool.slice(0, 3);
+    return [kanji.meaning, ...distractors].sort((a, b) => a.localeCompare(b));
+  }, [kanji, kanjiList]);
 
   // Scroll to top when active kanji changes
   useEffect(() => {
@@ -108,6 +171,8 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
     setCurrentStroke([]);
     setEvalResult(null);
     setShowHint(false);
+    setQuizSelection(null);
+    setQuizChecked(false);
   }, [kanji]);
 
   // Redraw full canvas from strokes history
@@ -251,20 +316,36 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
     setEvalResult(null);
   };
 
-  // Stroke evaluation check
+  // Stroke evaluation check (evaluates stroke count + bounding box coverage/proportion)
   const handleCheckWriting = () => {
     const userStrokeCount = strokes.length;
     const expected = kanji.strokeCount;
+    const allPts = strokes.flatMap((s) => s.points);
+    const xs = allPts.map((p) => p.x);
+    const ys = allPts.map((p) => p.y);
+    const spanW = xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
+    const spanH = ys.length ? Math.max(...ys) - Math.min(...ys) : 0;
+    const goodProportion = spanW >= 50 || spanH >= 50;
 
-    if (userStrokeCount === expected) {
+    if (userStrokeCount === expected && goodProportion) {
       sound.playCorrect();
+      recordKanjiAttempt(kanji.id, kanji.kanji, 'writing', true);
       setEvalResult({
         status: 'success',
         scoreText: 'たいへんよくできました！',
-        message: `Luar biasa! Jumlah goresan tepat (${userStrokeCount}/${expected} goresan). Terus pertahankan memori otot penulisanmu!`
+        message: `Jumlah goresan tepat (${userStrokeCount}/${expected} goresan) dan proporsi kanvas seimbang. Dicatat ke progres menulis!`
+      });
+    } else if (userStrokeCount === expected && !goodProportion) {
+      sound.playIncorrect();
+      recordKanjiAttempt(kanji.id, kanji.kanji, 'writing', false);
+      setEvalResult({
+        status: 'incomplete',
+        scoreText: 'Proporsi Terlalu Kecil',
+        message: `Jumlah goresan pas (${userStrokeCount}/${expected}), tetapi ukuran tulisan terlalu kecil di kanvas. Gunakan area kotak panduan lebih penuh.`
       });
     } else if (userStrokeCount < expected) {
       sound.playIncorrect();
+      recordKanjiAttempt(kanji.id, kanji.kanji, 'writing', false);
       const diff = expected - userStrokeCount;
       setEvalResult({
         status: 'incomplete',
@@ -273,6 +354,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
       });
     } else {
       sound.playIncorrect();
+      recordKanjiAttempt(kanji.id, kanji.kanji, 'writing', false);
       const diff = userStrokeCount - expected;
       setEvalResult({
         status: 'excess',
@@ -308,6 +390,20 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleKanjiFavorite}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                isKanjiFavorite
+                  ? 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-amber-400 border-[var(--border)]'
+              }`}
+              title="Simpan Kanji Favorit"
+            >
+              <Star className={`w-3.5 h-3.5 ${isKanjiFavorite ? 'fill-current' : ''}`} />
+              <span className="hidden sm:inline">{isKanjiFavorite ? 'Favorit' : 'Simpan'}</span>
+            </button>
+
             <button
               onClick={() => {
                 onToggleLearned(kanji.id);
@@ -476,64 +572,125 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
           {/* LOWER SECTION: INTERACTIVE EDUCATIONAL TABS */}
           <div className="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--bg-elevated)] shadow-[var(--card-shadow)]">
             
-            {/* Tab Switcher */}
+            {/* Tab Switcher (5 Tabs: Informasi, Stroke Order, Jukugo, Contoh Kalimat, Latihan) */}
             <div className="flex items-center border-b border-[var(--primary)]/20 bg-[var(--bg-surface)] px-4 py-2 gap-2 overflow-x-auto">
               
-              {/* Tab 1: Stroke Order */}
+              {/* Tab 1: Informasi */}
+              <button
+                onClick={() => setActiveTab('informasi')}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                  activeTab === 'informasi'
+                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Info className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>Informasi</span>
+              </button>
+
+              {/* Tab 2: Stroke Order */}
               <button
                 onClick={() => setActiveTab('goresan')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                   activeTab === 'goresan'
                     ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <ListOrdered className="w-3.5 h-3.5 text-[var(--primary)]" />
-                <span>書き順 Urutan Goresan</span>
+                <span>書き順 Stroke Order</span>
               </button>
 
-              {/* Tab 2: Sentence Examples */}
+              {/* Tab 3: Jukugo */}
+              <button
+                onClick={() => setActiveTab('jukugo')}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                  activeTab === 'jukugo'
+                    ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+                <span>語彙 Jukugo ({relatedJukugo.length})</span>
+              </button>
+
+              {/* Tab 4: Sentence Examples */}
               <button
                 onClick={() => setActiveTab('kalimat')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                   activeTab === 'kalimat'
                     ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5 text-[var(--primary)]" />
-                <span>例文 4 Contoh Kalimat ({sentenceExamples.length})</span>
+                <span>例文 Contoh Kalimat ({sentenceExamples.length})</span>
               </button>
 
-              {/* Tab 3: Advanced Handwriting Canvas */}
+              {/* Tab 5: Latihan Menulis & Kuis */}
               <button
                 onClick={() => setActiveTab('menulis')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
                   activeTab === 'menulis'
                     ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <PenTool className="w-3.5 h-3.5 text-[var(--primary)]" />
-                <span>なぞり書き Kanvas Latihan Menulis</span>
+                <span>なぞり書き Latihan</span>
               </button>
 
-              {/* Tab 4: Compounds / Jukugo */}
-              {kanji.examples && kanji.examples.length > 0 && (
-                <button
-                  onClick={() => setActiveTab('jukugo')}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
-                    activeTab === 'jukugo'
-                      ? 'bg-[var(--bg-elevated)] shadow-xs text-[var(--text-primary)] border border-[var(--primary)]/40'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
-                  <span>語彙 Kata Majemuk ({kanji.examples.length})</span>
-                </button>
-              )}
-
             </div>
+
+            {/* TAB 0: INFORMASI LENGKAP KANJI */}
+            {activeTab === 'informasi' && (
+              <div className="p-6 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+                    <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Level Perkiraan (JLPT)</span>
+                    <p className="text-base font-bold text-[var(--text-primary)] mt-1">{kanji.jlpt}</p>
+                    <span className="text-[11px] text-[var(--text-secondary)]">Klasifikasi pedagogis pra-2010 &amp; frekuensi</span>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+                    <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Grade &amp; Frekuensi</span>
+                    <p className="text-base font-bold text-[var(--text-primary)] mt-1">
+                      {kanji.grade ? `Grade ${kanji.grade}` : 'Jōyō / Umum'} · {kanji.freq ? `Top #${kanji.freq}` : 'Frekuensi Standar'}
+                    </p>
+                    <span className="text-[11px] text-[var(--text-secondary)]">{kanji.strokeCount} goresan · {kanji.category}</span>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+                    <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Status Verifikasi</span>
+                    <p className="text-base font-bold text-[var(--accent)] mt-1">{kanji.sourceStatus || 'VERIFIED'}</p>
+                    <span className="text-[11px] text-[var(--text-secondary)]">Sumber: KANJIDIC2, JMdict &amp; KanjiVG</span>
+                  </div>
+                </div>
+
+                {(kanji.radicals || (kanji.components && kanji.components.length > 0)) && (
+                  <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-2">
+                    <span className="text-xs font-bold text-[var(--text-primary)] block">Radikal &amp; Komponen Pembentuk</span>
+                    {kanji.radicals && (
+                      <p className="text-xs text-[var(--text-secondary)]">Radikal utama: <strong className="text-[var(--text-primary)]">{kanji.radicals}</strong></p>
+                    )}
+                    {kanji.components && kanji.components.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {kanji.components.map((comp, i) => (
+                          <span key={i} className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]">
+                            <span className="kanji-font font-bold">{comp.kanji}</span> — {comp.meaning}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {kanji.nameReadings && kanji.nameReadings.length > 0 && (
+                  <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+                    <span className="text-xs font-bold text-[var(--text-primary)] block mb-1">Bacaan Nama (Nanori / 人名用)</span>
+                    <p className="text-xs font-mono text-[var(--text-secondary)]">{kanji.nameReadings.join('・')}</p>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* TAB 1: VISUAL STROKE ORDER VIEWER */}
             {activeTab === 'goresan' && (
@@ -846,44 +1003,91 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                   </button>
                 </div>
 
+                {/* Mini Quiz Reading & Meaning inside Tab Latihan */}
+                <div className="mt-5 pt-5 border-t border-[var(--border)] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h5 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
+                      Uji Arti &amp; Bacaan Kanji 「{kanji.kanji}」
+                    </h5>
+                    <span className="text-[11px] font-mono text-[var(--text-secondary)]">
+                      {kanji.onyomi !== '-' ? `ON: ${kanji.onyomi}` : ''} {kanji.kunyomi !== '-' ? `· KUN: ${kanji.kunyomi}` : ''}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {readingQuizOptions.map((opt) => {
+                      const isChosen = quizSelection === opt;
+                      const isRight = opt === kanji.meaning;
+                      let cls = 'bg-[var(--bg-surface)] border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent)]/50';
+                      if (quizChecked) {
+                        if (isRight) cls = 'bg-[var(--success-bg)] border-[var(--success)] text-[var(--success)]';
+                        else if (isChosen) cls = 'bg-[var(--destructive-bg)] border-[var(--destructive)] text-[var(--destructive)]';
+                      } else if (isChosen) {
+                        cls = 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]';
+                      }
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => {
+                            if (quizChecked) return;
+                            setQuizSelection(opt);
+                            setQuizChecked(true);
+                            const correct = opt === kanji.meaning;
+                            if (correct) sound.playCorrect();
+                            else sound.playIncorrect();
+                            recordKanjiAttempt(kanji.id, kanji.kanji, 'reading', correct);
+                          }}
+                          className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold text-left transition-colors cursor-pointer ${cls}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
               </div>
             )}
 
             {/* TAB 4: COMPOUND WORDS (JUKUGO) */}
-            {activeTab === 'jukugo' && kanji.examples && (
+            {activeTab === 'jukugo' && (
               <div className="p-6 space-y-4">
                 <div>
                   <h4 className="text-sm font-extrabold text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-[var(--primary)]" />
-                    <span>Contoh Penggunaan Kata Majemuk (Jukugo)</span>
+                    <span>Gabungan Kanji &amp; Kata Majemuk (Jukugo)</span>
                   </h4>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                    Kombinasi kanji 「{kanji.kanji}」 dengan kanji lain yang membentuk kosakata baru.
+                    Kombinasi kanji 「{kanji.kanji}」 dari contoh kamus dan database Jukugo ZENORA.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  {kanji.examples.map((ex, idx) => (
-                    <div 
-                      key={idx}
-                      className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 hover:border-[var(--primary)]/40 flex items-center justify-between transition-colors shadow-xs"
-                    >
-                      <div>
-                        <div className="text-lg font-black text-[var(--text-primary)] mb-1">
-                          <FuriganaText text={ex.word} reading={ex.reading} />
-                        </div>
-                        <p className="text-xs text-[var(--text-muted)] font-medium">{ex.meaning}</p>
-                      </div>
-                      <button
-                        onClick={() => speakJapanese(ex.word)}
-                        className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors shadow-2xs"
-                        title="Dengarkan kata"
+                {relatedJukugo.length === 0 ? (
+                  <p className="text-xs text-[var(--text-secondary)]">Belum ada jukugo terhubung untuk karakter ini.</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    {relatedJukugo.map((ex, idx) => (
+                      <div 
+                        key={idx}
+                        className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 hover:border-[var(--primary)]/40 flex items-center justify-between transition-colors shadow-xs"
                       >
-                        <Volume2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                        <div>
+                          <div className="text-lg font-black text-[var(--text-primary)] mb-1">
+                            <FuriganaText text={ex.word} reading={ex.reading} />
+                          </div>
+                          <p className="text-xs text-[var(--text-muted)] font-medium">{ex.meaning}</p>
+                        </div>
+                        <button
+                          onClick={() => speakJapanese(ex.word)}
+                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors shadow-2xs"
+                          title="Dengarkan kata"
+                        >
+                          <Volume2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

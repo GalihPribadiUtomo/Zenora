@@ -1,29 +1,37 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const kd = require('kanji-data');
 
 const existingKanji = new Set();
+const allKanjiChars = new Set();
 for (const file of ['src/data/kanjiDataN5.ts', 'src/data/kanjiDataN4A.ts', 'src/data/kanjiDataN4B.ts']) {
   const txt = fs.readFileSync(file, 'utf8');
-  for (const m of txt.matchAll(/"kanji":\s*"([^"]+)"/g)) existingKanji.add(m[1]);
+  for (const m of txt.matchAll(/"kanji":\s*"([^"]+)"/g)) {
+    existingKanji.add(m[1]);
+    allKanjiChars.add(m[1]);
+  }
 }
 const advTxt = fs.readFileSync('src/data/jlptN3toN1Data.ts', 'utf8');
-for (const m of advTxt.matchAll(/kanji:\s*'([^']+)'/g)) existingKanji.add(m[1]);
+for (const m of advTxt.matchAll(/kanji:\s*'([^']+)'/g)) {
+  existingKanji.add(m[1]);
+  allKanjiChars.add(m[1]);
+}
 
 const existingJukugo = new Set();
 const jkTxt = fs.readFileSync('src/data/jukugoAndRadicalsData.ts', 'utf8');
 for (const m of jkTxt.matchAll(/word:\s*'([^']+)'/g)) existingJukugo.add(m[1]);
 
-function pickPriorityWords(ch, max = 2) {
+function pickWords(ch, max = 2, requirePriority = true) {
   const raw = kd.getWords(ch) || [];
   const out = [];
   for (const w of raw) {
     const v = w.variants?.[0];
     if (!v || !v.written || !v.pronounced) continue;
-    if (!v.priorities || v.priorities.length === 0) continue;
-    if (v.written.length < 2 || v.written.length > 4) continue;
+    if (requirePriority && (!v.priorities || v.priorities.length === 0)) continue;
+    if (v.written.length < 2 || v.written.length > 5) continue;
     if (/[\u3040-\u309F\u30A0-\u30FF]/.test(v.written)) continue;
     const gloss = w.meanings?.[0]?.glosses?.[0];
     if (!gloss) continue;
@@ -31,6 +39,20 @@ function pickPriorityWords(ch, max = 2) {
     if (out.length >= max) break;
   }
   return out;
+}
+
+function pickPriorityWords(ch, max = 2) {
+  const preferred = pickWords(ch, max, true);
+  if (preferred.length >= max) return preferred;
+  const fallback = pickWords(ch, max, false);
+  const seen = new Set(preferred.map((p) => p.word));
+  for (const item of fallback) {
+    if (seen.has(item.word)) continue;
+    preferred.push(item);
+    seen.add(item.word);
+    if (preferred.length >= max) break;
+  }
+  return preferred;
 }
 
 const expandedKanji = [];
@@ -46,6 +68,7 @@ for (const lvlNum of [3, 2, 1]) {
   for (const info of chars) {
     if (existingKanji.has(info.kanji)) continue;
     existingKanji.add(info.kanji);
+    allKanjiChars.add(info.kanji);
 
     const on = (info.on_readings || []).join('・') || '-';
     const kun = (info.kun_readings || []).join('・') || '-';
@@ -65,6 +88,10 @@ for (const lvlNum of [3, 2, 1]) {
       jlpt: `N${lvlNum}`,
       category: 'Sifat & Keadaan',
       bab: lvlNum === 3 ? 51 : lvlNum === 2 ? 52 : 53,
+      ...(info.grade ? { grade: info.grade } : {}),
+      ...(info.freq_mainichi_shinbun ? { freq: info.freq_mainichi_shinbun } : {}),
+      ...(info.name_readings?.length ? { nameReadings: info.name_readings.slice(0, 5) } : {}),
+      sourceStatus: examples.length > 0 && on !== '-' ? 'VERIFIED' : 'PARTIAL',
       strokeRules: `Referensi KANJIDIC2 & KanjiVG (${info.stroke_count || 1} goresan).`,
       examples,
     });
@@ -140,9 +167,45 @@ fs.writeFileSync(
   `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_DATA: JukugoItem[] = ${JSON.stringify(expandedJukugo)};\n`
 );
 
+// Generate 16 KanjiVG stroke order shards in public/kanji-strokes/ for all 2,218 Kanji
+const strokeOutDir = 'public/kanji-strokes';
+fs.mkdirSync(strokeOutDir, { recursive: true });
+const shards = Array.from({ length: 16 }, () => ({}));
+let strokeCountFound = 0;
+
+for (const ch of allKanjiChars) {
+  const cp = ch.codePointAt(0);
+  if (!cp) continue;
+  const hex = cp.toString(16).padStart(5, '0');
+  const svgPath = path.join('node_modules/@madcat/kanjivg/dist/main', `${hex}.svg`);
+  const jsonPath = path.join('node_modules/@madcat/kanjivg/dist/main', `${hex}.json`);
+  if (!fs.existsSync(svgPath)) continue;
+
+  const svg = fs.readFileSync(svgPath, 'utf8');
+  const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]);
+  if (paths.length === 0) continue;
+
+  let starts = [];
+  if (fs.existsSync(jsonPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      starts = parsed.map((item) => item.start).filter(Boolean);
+    } catch {
+      starts = [];
+    }
+  }
+  shards[cp % 16][ch] = { paths, starts, viewBox: '0 0 109 109' };
+  strokeCountFound++;
+}
+
+for (let i = 0; i < 16; i++) {
+  fs.writeFileSync(path.join(strokeOutDir, `shard-${i}.json`), JSON.stringify(shards[i]));
+}
+
 console.log({
   expandedKanjiCount: expandedKanji.length,
   n3n2Count: n3n2Kanji.length,
   n1Count: n1Kanji.length,
   expandedJukugoCount: expandedJukugo.length,
+  strokeShardsGenerated: strokeCountFound,
 });
