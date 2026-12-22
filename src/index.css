@@ -5,47 +5,47 @@
   :root,
   [data-theme="dark"] {
     /* Primary Graphite Noir Palette */
-    --color-midnight-navy: #101418;
-    --color-deep-ocean:    #181E24;
-    --color-royal-blue:    #DCE4EB;
-    --color-sapphire-blue: #A6B2BE;
-    --color-soft-sky:      #45B1D1;
-    --color-ice-blue:      #EDF2F6;
+    --color-midnight-navy: #10151C;
+    --color-deep-ocean:    #1B2531;
+    --color-royal-blue:    #DCE5EF;
+    --color-sapphire-blue: #91A0B1;
+    --color-soft-sky:      #38A6C8;
+    --color-ice-blue:      #EDF2F7;
 
     /* Core Dual-Theme Tokens (Graphite Noir) */
-    --bg-base:             #101418;
-    --bg-sidebar:          #141A20;
-    --bg-header:           #141A20;
-    --bg-surface:          #181E24;
-    --bg-card:             #181E24;
-    --surface-secondary:   #141A20;
-    --bg-elevated:         #222A32;
-    --border:              #2A343E;
-    --border-subtle:       #252F38;
-    --divider:             #252F38;
-    --border-glow:         rgba(69, 177, 209, 0.28);
+    --bg-base:             #10151C;
+    --bg-sidebar:          #151D27;
+    --bg-header:           #151D27;
+    --bg-surface:          #1B2531;
+    --bg-card:             #1B2531;
+    --surface-secondary:   #151D27;
+    --bg-elevated:         #222E3B;
+    --border:              #354252;
+    --border-subtle:       #263241;
+    --divider:             #263241;
+    --border-glow:         rgba(56, 166, 200, 0.28);
 
-    --sidebar-text:        #A1ACB7;
-    --sidebar-muted:       #7D8996;
+    --sidebar-text:        #A5B1BF;
+    --sidebar-muted:       #7D8B9B;
 
-    --primary:             #DCE4EB;
-    --primary-foreground:  #101418;
-    --primary-hover:       #EDF2F6;
-    --primary-deep:        #A6B2BE;
-    --primary-soft:        #19313B;
-    --secondary:           #A6B2BE;
-    --accent-soft:         #19313B;
-    --secondary-accent:    #45B1D1;
+    --primary:             #DCE5EF;
+    --primary-foreground:  #10151C;
+    --primary-hover:       #EDF2F7;
+    --primary-deep:        #91A0B1;
+    --primary-soft:        #193B49;
+    --secondary:           #91A0B1;
+    --accent-soft:         #193B49;
+    --secondary-accent:    #38A6C8;
 
     /* Standardized Semantic & UI Tokens */
-    --background:          #101418;
-    --surface:             #181E24;
-    --card:                #181E24;
-    --foreground:          #EDF2F6;
-    --muted-foreground:    #A1ACB7;
-    --input:               #141A20;
-    --ring:                rgba(69, 177, 209, 0.40);
-    --accent:              #45B1D1;
+    --background:          #10151C;
+    --surface:             #1B2531;
+    --card:                #1B2531;
+    --foreground:          #EDF2F7;
+    --muted-foreground:    #A5B1BF;
+    --input:               #151D27;
+    --ring:                rgba(56, 166, 200, 0.36);
+    --accent:              #38A6C8;
     --destructive:         #E37A83;
     --danger:              #E37A83;
     --destructive-bg:      rgba(227, 122, 131, 0.14);
@@ -55,22 +55,22 @@
     --success-border:      rgba(67, 184, 149, 0.40);
     --warning:             #E0B35D;
     --warning-bg:          rgba(224, 179, 93, 0.14);
-    --info:                #45B1D1;
-    --info-bg:             #19313B;
+    --info:                #38A6C8;
+    --info-bg:             #193B49;
     --achievement:         #E0B35D;
 
     /* Typography */
-    --text-primary:        #EDF2F6;
-    --text-secondary:      #A1ACB7;
-    --text-muted:          #7D8996;
-    --text-dim:            #7D8996;
-    --furigana-color:      #45B1D1;
+    --text-primary:        #EDF2F7;
+    --text-secondary:      #A5B1BF;
+    --text-muted:          #7D8B9B;
+    --text-dim:            #7D8B9B;
+    --furigana-color:      #38A6C8;
 
     /* Accent (Graphite, Silver, Cyan, Emerald — Zero Purple/Violet/Pink) */
-    --accent-cyan:         #45B1D1;
-    --accent-violet:       #45B1D1;
-    --accent-lavender:     #A6B2BE;
-    --accent-violet-soft:  #19313B;
+    --accent-cyan:         #38A6C8;
+    --accent-violet:       #38A6C8;
+    --accent-lavender:     #91A0B1;
+    --accent-violet-soft:  #193B49;
     --accent-emerald:      #43B895;
     --accent-gold:         #E0B35D;
 

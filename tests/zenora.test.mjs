@@ -40,7 +40,7 @@ test('adminAuth.ts enforces backend-only RBAC with no hardcoded secrets', () => 
 
 test('index.css defines Graphite Noir Dark and Silver Mist Light tokens', () => {
   const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
-  for (const token of ['#101418', '#141A20', '#181E24', '#222A32', '#DCE4EB', '#45B1D1', '#EDF2F6', '#2A343E', '#F4F6F8', '#EEF1F4', '#303B49', '#38A6C8', '#202A35', '#E0E5EA']) {
+  for (const token of ['#10151C', '#151D27', '#1B2531', '#222E3B', '#DCE5EF', '#38A6C8', '#EDF2F7', '#354252', '#F4F6F8', '#EEF1F4', '#303B49', '#202A35', '#E0E5EA']) {
     assert.ok(css.includes(token), `Missing expected theme token ${token}`);
   }
 });

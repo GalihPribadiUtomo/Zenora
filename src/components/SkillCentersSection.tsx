@@ -31,6 +31,7 @@ import {
 } from '../data/questionBankData';
 import { speakJapanese, sound } from '../utils/audio';
 import { FuriganaText } from './FuriganaText';
+import { PageHeader } from './common/PageHeader';
 
 type SkillTab = 'center' | 'listening' | 'speaking' | 'reading' | 'writing' | 'bank';
 
@@ -221,21 +222,16 @@ export const SkillCentersSection: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-16 max-w-6xl mx-auto text-left">
-      {/* Header */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-sm">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--primary)] text-xs font-bold mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Pusat Keterampilan Terpadu ZENORA</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)]">
-          Listening, Speaking, Reading, Writing & Bank Soal JLPT
-        </h1>
-        <p className="text-sm text-[var(--text-secondary)] mt-2 max-w-2xl">
-          Latih empat keterampilan utama bahasa Jepang dan uji pemahaman Anda melalui Bank Soal terpusat dari level N5 hingga N1.
-        </p>
+      <PageHeader
+        sectionLabel="JLPT & Karier"
+        title="Skill & Bank JLPT"
+        badge="N5 – N1"
+        description="Latih empat keterampilan utama bahasa Jepang (Listening, Speaking, Reading, Writing) serta uji kesiapan ujian melalui Bank Soal terpusat dari level N5 hingga N1."
+      />
 
-        {/* Sub-navigation */}
-        <div className="flex flex-wrap gap-2 mt-5">
+      {/* Sub-navigation */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-2 shadow-[var(--card-shadow)]">
+        <div className="flex flex-wrap gap-1.5">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -246,8 +242,8 @@ export const SkillCentersSection: React.FC = () => {
               }}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === t.id
-                  ? 'bg-[var(--primary)] text-white shadow-sm'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                  ? 'bg-[var(--accent)] text-[#10151C] shadow-xs'
+                  : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
               }`}
             >
               {t.icon}

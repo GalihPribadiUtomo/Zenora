@@ -13,6 +13,7 @@ import { GRAMMAR_DATA, GrammarLevel, GrammarPoint } from '../data/grammarData';
 import { FuriganaText } from './FuriganaText';
 import { speakJapanese, sound } from '../utils/audio';
 import { ZBadge } from './ui/DesignSystem';
+import { PageHeader } from './common/PageHeader';
 
 interface GrammarCenterSectionProps {
   onNavigateChapter?: (bab: number) => void;
@@ -64,32 +65,25 @@ export const GrammarCenterSection: React.FC<GrammarCenterSectionProps> = ({
   const levels: (GrammarLevel | 'ALL')[] = ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'];
 
   return (
-    <div className="space-y-6 animate-fade-in text-left">
-      {/* Header */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <ZBadge variant="violet">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Grammar Learning Center • JLPT N5–N1</span>
-            </ZBadge>
-            <h1 className="text-2xl sm:text-3xl font-black font-['Manrope'] text-[var(--text-primary)]">
-              Pusat Tata Bahasa (Bunpou)
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
-              Pelajari pola kalimat terstruktur berdasarkan level JLPT lengkap dengan aturan konjugasi, perbandingan pola mirip, kesalahan umum, dan audio contoh kalimat.
-            </p>
-          </div>
-          <div className="px-4 py-3 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border)] text-center shrink-0">
-            <div className="text-xl font-black text-[var(--primary)] font-['Manrope']">
+    <div className="space-y-6 animate-fade-in text-left max-w-6xl mx-auto pb-16">
+      <PageHeader
+        sectionLabel="Pembelajaran"
+        title="Tata Bahasa (Bunpou)"
+        badge="JLPT N5–N1"
+        description="Pelajari pola kalimat terstruktur berdasarkan level JLPT lengkap dengan aturan pembentukan, nuansa penggunaan, kesalahan umum, dan audio contoh kalimat."
+        rightSlot={
+          <div className="px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-center shrink-0">
+            <div className="text-lg font-black text-[var(--accent)] font-['Manrope']">
               {masteredIds.length} / {GRAMMAR_DATA.length}
             </div>
-            <div className="text-[11px] font-bold text-[var(--text-muted)]">Pola Dikuasai</div>
+            <div className="text-[11px] font-semibold text-[var(--text-secondary)]">Pola Dikuasai</div>
           </div>
-        </div>
+        }
+      />
 
-        {/* Filters */}
-        <div className="flex flex-col md:flex-row gap-3 pt-2">
+      {/* Filters */}
+      <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-[var(--card-shadow)]">
+        <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -111,7 +105,7 @@ export const GrammarCenterSection: React.FC<GrammarCenterSectionProps> = ({
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   selectedLevel === lvl
-                    ? 'bg-gradient-to-r from-[#205FB8] to-[#4B91F1] text-white shadow-sm'
+                    ? 'bg-[var(--accent)] text-[#10151C] shadow-xs'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
                 }`}
               >

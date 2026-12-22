@@ -17,6 +17,7 @@ import { GRAMMAR_DATA } from '../data/grammarData';
 import { computeGamificationSummary } from '../utils/gamificationEngine';
 import { getStoredWeeklyGoals } from '../utils/weeklyGoalService';
 import type { UserStats } from '../types';
+import { PageHeader } from './common/PageHeader';
 
 interface QuizRecord {
   date: string;
@@ -319,31 +320,62 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
     },
   ];
 
-  return (
-    <div className="space-y-6 text-left animate-fade-in pb-10">
-      {/* Compact Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope'] tracking-tight">
-            Progress Belajar
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-            Ringkasan perkembangan penguasaan materi, akurasi latihan, dan riwayat aktivitasmu.
-          </p>
-        </div>
+  const weakestArea = useMemo(() => {
+    const sorted = [...masteryCategories].sort((a, b) => a.pct - b.pct);
+    return sorted[0] || masteryCategories[0];
+  }, [masteryCategories]);
 
-        <button
-          type="button"
-          onClick={() => {
-            sound.playClick();
-            onNavigate('latihan');
-          }}
-          className="self-start sm:self-auto px-4 py-2 rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <span>Mulai Latihan</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
+  return (
+    <div className="space-y-6 text-left animate-fade-in pb-10 max-w-6xl mx-auto">
+      <PageHeader
+        sectionLabel="Analitik"
+        title="Learning Intelligence & Progress"
+        badge={gamification.rankTitle}
+        description="Analisis perkembangan penguasaan materi, akurasi latihan, tren mingguan, serta fokus pembelajaran yang direkomendasikan."
+        onNavigateHome={() => onNavigate('beranda')}
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onNavigate('latihan');
+            }}
+            className="px-4 py-2.5 rounded-full bg-[var(--accent)] hover:brightness-110 text-[#10151C] text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+          >
+            <span>Mulai Latihan</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        }
+      />
+
+      {/* Learning Intelligence Insight Banner */}
+      {weakestArea && (
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--card-shadow)]">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[var(--text-primary)]">
+                Rekomendasi Fokus Berikutnya: <span className="text-[var(--accent)]">{weakestArea.label}</span>
+              </p>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                Penguasaan {weakestArea.label} saat ini {weakestArea.pct}% ({weakestArea.mastered} / {weakestArea.total}). Tingkatkan konsistensi di area ini untuk menaikkan kesiapan JLPT.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onNavigate(weakestArea.tab);
+            }}
+            className="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--accent-soft)] text-xs font-bold text-[var(--text-primary)] hover:text-[var(--accent)] border border-[var(--border)] transition-colors shrink-0 cursor-pointer"
+          >
+            Buka {weakestArea.label}
+          </button>
+        </div>
+      )}
 
       {/* 4 Compact Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

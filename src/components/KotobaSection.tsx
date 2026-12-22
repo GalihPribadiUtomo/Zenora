@@ -5,6 +5,7 @@ import { KOTOBA_DATA } from '../data/kotobaData';
 import { KanjiItem } from '../types';
 import { ChapterDetail } from './ChapterDetail';
 import { sound } from '../utils/audio';
+import { PageHeader } from './common/PageHeader';
 
 interface KotobaSectionProps {
   selectedBab: number | null;
@@ -96,72 +97,49 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
   };
 
   return (
-    <div className="space-y-8 text-left pb-16">
+    <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
 
-      {/* ── Hero Header ── */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--card-shadow)] bg-[var(--bg-card)]">
-        {/* Glow blobs */}
-
-        <div className="relative z-10 p-6 sm:p-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3">
-              {/* Pill badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-elevated)]/80 border border-[var(--primary)]/35 text-[var(--text-primary)] text-xs font-black tracking-wider uppercase font-mono shadow-sm">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
-                Minna no Nihongo I & II · Materi Lengkap Bab 1–50
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight font-['Manrope'] flex items-center gap-3">
-                <BookOpen className="w-8 h-8 text-[var(--primary)]" />
-                Materi & Pelajaran Bab 1–50
-              </h1>
-
-              <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed max-w-xl">
-                Akses lengkap pembelajaran Minna no Nihongo Bab 1–50: <span className="text-[var(--primary-deep)] font-bold">Tata Bahasa (Bunpou)</span>, <span className="text-[var(--secondary-accent)] font-bold">Pola Kalimat (Bunkei)</span>, <span className="text-[var(--primary-deep)] font-bold">Percakapan Interaktif (Kaiwa)</span>, <span className="text-[var(--secondary-accent)] font-bold">2.910 Kosakata</span>, dan <span className="text-[var(--text-primary)] font-bold">Kanji</span> terkait. Pilih nomor bab untuk mulai belajar!
-              </p>
-
-              {/* Progress bar */}
-              <div className="max-w-xs">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-[var(--text-muted)] font-semibold">Progress Hafalan</span>
-                  <span className="text-xs text-[var(--primary-deep)] font-bold">
-                    {totalLearned} / {totalWords}
-                  </span>
-                </div>
-                <div className="h-2 bg-[var(--bg-sidebar)] rounded-full overflow-hidden border border-[var(--primary)]/20">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[#69C9DF] shadow-sm transition-all duration-700"
-                    style={{ width: `${Math.max(1, Math.round((totalLearned / totalWords) * 100))}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Search input */}
-            <div className="relative w-full md:w-72 shrink-0">
-              <Search className="w-4 h-4 text-[var(--primary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <PageHeader
+        sectionLabel="Pembelajaran"
+        title="Minna no Nihongo Bab 1–50"
+        badge="2.910 Kosakata"
+        description="Pelajari Tata Bahasa (Bunpou), Pola Kalimat (Bunkei), Percakapan (Kaiwa), Kosakata, dan Kanji terkait secara bertahap dari Bab 1 hingga Bab 50."
+        rightSlot={
+          <div className="w-full lg:w-72 space-y-2">
+            <div className="relative">
+              <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari bab atau kata..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40 focus:border-[var(--primary)] transition-all"
+                placeholder="Cari bab atau topik..."
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] transition-all"
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+              <span>Progress Hafalan</span>
+              <span className="font-bold text-[var(--accent)]">{totalLearned} / {totalWords}</span>
+            </div>
+            <div className="h-1.5 bg-[var(--bg-elevated)] rounded-full overflow-hidden border border-[var(--border-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
+                style={{ width: `${Math.max(1, Math.round((totalLearned / totalWords) * 100))}%` }}
               />
             </div>
           </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* ── Book Tabs & Export Actions ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/25 max-w-xl flex-1 shadow-[var(--card-shadow)]">
+        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border)] max-w-xl flex-1 shadow-[var(--card-shadow)]">
           {(['I', 'II'] as const).map((book) => (
             <button
               key={book}
               onClick={() => { sound.playClick(); setActiveBook(book); }}
-              className={`flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all text-center ${
+              className={`flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all text-center cursor-pointer ${
                 activeBook === book
-                  ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-sm'
+                  ? 'bg-[var(--accent)] text-[#10151C] shadow-xs'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
               }`}
             >
