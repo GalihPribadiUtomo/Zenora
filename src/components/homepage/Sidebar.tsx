@@ -235,7 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       data-collapsed={isCollapsed}
       className={`${
-        isCollapsed ? 'w-[72px]' : 'w-[248px]'
+        isCollapsed ? 'w-[72px]' : 'w-[236px]'
       } shrink-0 h-screen sticky top-0 flex flex-col justify-between bg-[var(--bg-sidebar)] border-r border-[var(--border)] px-3 py-4 z-40 select-none overflow-y-auto transition-all duration-200`}
     >
       {/* Top Section: Brand + Navigation */}

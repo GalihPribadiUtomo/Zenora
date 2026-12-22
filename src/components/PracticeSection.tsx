@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Award, 
   Layers, 
@@ -14,7 +14,12 @@ import {
   CheckSquare,
   Play,
   Zap,
-  BookX
+  BookX,
+  Home,
+  ChevronRight,
+  ChevronLeft,
+  BarChart2,
+  Headphones
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { KOTOBA_DATA } from '../data/kotobaData';
@@ -33,13 +38,15 @@ interface PracticeSectionProps {
   onRecordResult?: (score: number, total: number, mode: QuizMode, subject: QuizSubject) => void;
   initialPracticeType?: '18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder';
   initialExamPackageId?: string;
+  onNavigateHome?: () => void;
 }
 
 export const PracticeSection: React.FC<PracticeSectionProps> = ({
   initialBab,
   onRecordResult,
   initialPracticeType = '18-modes',
-  initialExamPackageId
+  initialExamPackageId,
+  onNavigateHome
 }) => {
   // Setup state
   const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder'>(initialPracticeType);
@@ -47,6 +54,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const [activeExerciseBab, setActiveExerciseBab] = useState<number>(initialBab || 1);
   const [exerciseLesson, setExerciseLesson] = useState<ChapterLesson | null>(null);
   const [examPackageId, setExamPackageId] = useState<string | undefined>(initialExamPackageId);
+  const babScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (initialPracticeType) {
@@ -295,112 +303,182 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
   const currentQ = questions[currentIdx];
 
-  return (
-    <div className="space-y-8 text-left pb-16 max-w-5xl mx-auto">
+  const scrollBabList = (direction: 'left' | 'right') => {
+    if (!babScrollRef.current) return;
+    const offset = direction === 'left' ? -280 : 280;
+    babScrollRef.current.scrollBy({ left: offset, behavior: 'smooth' });
+  };
 
-      {/* Main Mode Switcher: 18 Modes vs Partikel & Konjugasi vs JLPT/JFT vs Classic */}
-      <div className="flex justify-center">
-        <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--primary)]/25 max-w-4xl w-full shadow-[var(--card-shadow)]">
+  return (
+    <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
+
+      {/* ── PAGE HEADER WITH SUBTLE MOUNT FUJI & SAKURA ── */}
+      <header className="relative overflow-hidden rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--border)] px-5 py-5 sm:px-7 sm:py-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full sm:w-3/5 opacity-30"
+          style={{
+            backgroundImage: 'url(/assets/homepage/zenora-hero-japan.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'right center',
+            maskImage: 'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 48%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 48%, transparent 100%)',
+          }}
+        />
+        <div className="relative z-10 space-y-3">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+            <button
+              type="button"
+              onClick={() => {
+                if (onNavigateHome) {
+                  sound.playClick();
+                  onNavigateHome();
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 transition-colors ${
+                onNavigateHome ? 'hover:text-[var(--text-primary)] cursor-pointer' : 'cursor-default'
+              }`}
+            >
+              <Home className="w-3.5 h-3.5" />
+              <span>Beranda</span>
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+            <span>Aktivitas</span>
+            <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+            <span className="font-semibold text-[var(--text-primary)]">Latihan</span>
+          </nav>
+
+          <div className="flex items-start gap-3.5">
+            <span className="mt-1 w-1.5 h-8 rounded-full bg-[var(--accent)] shrink-0" />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
+                Latihan
+              </h1>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
+                Tingkatkan kemampuan bahasa Jepang dengan berbagai latihan interaktif.
+              </p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* ── TOP PRACTICE NAVIGATION ── */}
+      <nav aria-label="Navigasi Mode Latihan" className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-1.5 shadow-[var(--card-shadow)]">
+        <div className="flex items-stretch gap-1.5 overflow-x-auto lg:grid lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:overflow-visible">
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               setPracticeType('18-modes');
               setIsQuizActive(false);
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-w-[144px] lg:min-w-0 px-3 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
               practiceType === '18-modes'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm border border-[var(--primary)]/40'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
             }`}
           >
-            <Sparkles className={`w-4 h-4 ${practiceType === '18-modes' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
-            <span>18 Mode (Bab 1–50)</span>
+            <BarChart2 className={`w-4 h-4 ${practiceType === '18-modes' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
+            <span className="text-xs font-bold leading-tight">
+              18 Mode
+              <span className="block text-[11px] font-medium text-[var(--text-muted)]">(Bab 1–50)</span>
+            </span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               setPracticeType('particle-conj');
               setIsQuizActive(false);
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-w-[144px] lg:min-w-0 px-3 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
               practiceType === 'particle-conj'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm border border-[var(--primary)]/40'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
             }`}
           >
-            <Zap className={`w-4 h-4 ${practiceType === 'particle-conj' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
-            <span>Partikel & Konjugasi</span>
+            <Zap className={`w-4 h-4 ${practiceType === 'particle-conj' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
+            <span className="text-xs font-bold leading-tight">
+              Partikel &amp;
+              <span className="block font-semibold">Konjugasi</span>
+            </span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               setPracticeType('jlpt-jft');
               setIsQuizActive(false);
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-w-[144px] lg:min-w-0 px-3 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
               practiceType === 'jlpt-jft'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm border border-[var(--primary)]/40'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
             }`}
           >
-            <Award className={`w-4 h-4 ${practiceType === 'jlpt-jft' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
-            <span className="flex items-center gap-1">
-              Simulasi JLPT & JFT
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
-                practiceType === 'jlpt-jft' 
-                  ? 'bg-white/20 text-[var(--text-primary)] border border-white/30' 
-                  : 'bg-[var(--primary)]/20 text-[var(--text-primary)] border border-[var(--primary)]/40'
-              }`}>
-                N5・N4・A2
-              </span>
+            <Award className={`w-4 h-4 ${practiceType === 'jlpt-jft' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
+            <span className="text-xs font-bold leading-tight">
+              Simulasi
+              <span className="block font-semibold">JLPT &amp; JFT</span>
             </span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               setPracticeType('classic');
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-w-[144px] lg:min-w-0 px-3 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
               practiceType === 'classic'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm border border-[var(--primary)]/40'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
             }`}
           >
-            <Layers className={`w-4 h-4 ${practiceType === 'classic' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
-            <span>Flashcard & Ketik</span>
+            <Layers className={`w-4 h-4 ${practiceType === 'classic' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
+            <span className="text-xs font-bold leading-tight">
+              Flashcard &amp;
+              <span className="block font-semibold">Ketik</span>
+            </span>
           </button>
 
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               setPracticeType('dictation-builder');
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 ${
+            className={`min-w-[144px] lg:min-w-0 px-3 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
               practiceType === 'dictation-builder'
-                ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white shadow-sm border border-[var(--primary)]/40'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
             }`}
           >
-            <Keyboard className={`w-4 h-4 ${practiceType === 'dictation-builder' ? 'text-[var(--text-primary)]' : 'text-[var(--primary)]'}`} />
-            <span>Dictation &amp; Kalimat</span>
+            <Headphones className={`w-4 h-4 ${practiceType === 'dictation-builder' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
+            <span className="text-xs font-bold leading-tight">
+              Dictation &amp;
+              <span className="block font-semibold">Kalimat</span>
+            </span>
           </button>
 
-          <button
-            onClick={() => {
-              sound.playClick();
-              setMistakeModalOpen(true);
-            }}
-            className="py-2.5 px-3.5 rounded-xl text-xs font-bold bg-[var(--destructive-bg)] hover:opacity-90 text-[var(--destructive)] border border-[var(--destructive-border)] flex items-center justify-center gap-1.5 transition-all"
-            title="Buka Buku Catatan Kesalahan"
-          >
-            <BookX className="w-4 h-4" />
-            <span className="hidden sm:inline">Catatan Salah</span>
-          </button>
+          <div className="flex items-center pl-1.5 border-l border-[var(--border)] shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setMistakeModalOpen(true);
+              }}
+              className="h-full px-4 py-2.5 rounded-xl text-xs font-bold bg-[var(--bg-elevated)] hover:bg-[var(--accent-soft)] text-[var(--text-primary)] hover:text-[var(--accent)] border border-[var(--border)] hover:border-[var(--accent)]/40 flex items-center justify-center gap-2 transition-all whitespace-nowrap cursor-pointer"
+              title="Buka Buku Catatan Kesalahan"
+            >
+              <BookX className="w-4 h-4 text-[var(--accent)]" />
+              <span>Catatan Salah</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </nav>
 
       {/* ── VIEW: PARTIKEL & KONJUGASI ── */}
       {practiceType === 'particle-conj' && (
@@ -437,35 +515,77 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
       {practiceType === '18-modes' && (
         <div className="space-y-6">
           {/* Chapter Quick Picker Bar */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 space-y-3 shadow-xs">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-xs font-bold text-[var(--primary)] uppercase tracking-wider font-mono flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4" />
-                Pilih Bab Latihan:
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs sm:text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[var(--accent)]" />
+                <span>Pilih Bab Latihan:</span>
               </span>
-              <span className="text-xs font-bold text-[var(--text-primary)] bg-[var(--bg-sidebar)] px-3 py-1 rounded-xl border border-[var(--primary)]/30">
-                Sedang Dipilih: 第{activeExerciseBab}課 (Bab {activeExerciseBab})
-              </span>
+
+              <div className="flex items-center gap-2">
+                <div className="relative inline-flex items-center">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent)] absolute left-3 pointer-events-none" />
+                  <select
+                    aria-label="Pilih Bab Cepat"
+                    value={activeExerciseBab}
+                    onChange={(e) => {
+                      sound.playClick();
+                      setActiveExerciseBab(Number(e.target.value));
+                    }}
+                    className="pl-8 pr-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] focus:outline-hidden focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                  >
+                    {Array.from({ length: 50 }, (_, i) => i + 1).map((b) => (
+                      <option key={b} value={b}>
+                        Sedang Dipilih: 第{b}課 (Bab {b})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
             </div>
 
             {/* Horizontal Scrollable Bab Buttons 1..50 */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
-              {Array.from({ length: 50 }, (_, i) => i + 1).map((b) => (
-                <button
-                  key={b}
-                  onClick={() => {
-                    sound.playClick();
-                    setActiveExerciseBab(b);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
-                    activeExerciseBab === b
-                      ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white border border-[var(--primary)]/40 shadow-md font-black scale-105'
-                      : 'bg-[var(--bg-sidebar)]/60 hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/15'
-                  }`}
-                >
-                  Bab {b}
-                </button>
-              ))}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollBabList('left')}
+                aria-label="Geser daftar bab ke kiri"
+                className="hidden sm:flex w-8 h-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              <div
+                ref={babScrollRef}
+                className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-thin flex-1"
+              >
+                {Array.from({ length: 50 }, (_, i) => i + 1).map((b) => (
+                  <button
+                    key={b}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setActiveExerciseBab(b);
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer border ${
+                      activeExerciseBab === b
+                        ? 'bg-[var(--accent)] text-[#10151C] border-[var(--accent)] font-bold shadow-xs'
+                        : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border)]'
+                    }`}
+                  >
+                    Bab {b}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollBabList('right')}
+                aria-label="Geser daftar bab ke kanan"
+                className="hidden sm:flex w-8 h-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
 

@@ -911,122 +911,140 @@ export const ChapterExerciseSection: React.FC<ChapterExerciseSectionProps> = ({
   // ─────────────────────────────────────────────────────────────
   // RENDER: EXERCISE HUB (Grid 18 Modes for this Chapter)
   // ─────────────────────────────────────────────────────────────
+  const primaryStartMode = filteredModes[0]?.id ?? 'multiple-choice';
+
   return (
     <div className="space-y-6 text-left">
-      {/* Hero Header */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/25 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-black uppercase font-mono mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
-              <span>Pusat Latihan Interaktif · 第{bab}課</span>
+      {/* Main Practice Hero Card */}
+      <div className="relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-6 sm:p-8 shadow-[var(--card-shadow)]">
+        {/* Right-side Japanese Illustration (Mount Fuji, Pagoda, Sakura) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[52%] opacity-75"
+          style={{
+            backgroundImage: 'url(/assets/homepage/zenora-hero-japan.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'right center',
+            maskImage: 'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.65) 45%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.65) 45%, transparent 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-surface)] via-[var(--bg-surface)]/90 md:via-[var(--bg-surface)]/75 to-transparent"
+        />
+
+        <div className="relative z-10 max-w-2xl space-y-5">
+          <div className="space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-elevated)]/90 border border-[var(--border)] text-[var(--text-secondary)] text-[11px] font-bold uppercase tracking-wider font-mono">
+              <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>PUSAT LATIHAN INTERAKTIF · 第{bab}課</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope']">
-              18 Mode Latihan & Ujian Bab {bab}
+
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight font-['Manrope']">
+              18 Mode Latihan &amp; Ujian Bab {bab}
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-xl mt-1 leading-relaxed">
+
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
               Uji dan kuasai kosakata, pola kalimat, kanji, pendengaran, terjemahan, dan percakapan Bab {bab} dengan 18 format latihan interaktif.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="px-3.5 py-2 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-bold font-mono">
-              18 Mode Lengkap
-            </span>
-          </div>
-        </div>
+          {/* Primary CTA + Category Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => handleStartMode(primaryStartMode)}
+              className="px-5 py-2.5 rounded-full bg-[var(--accent)] hover:brightness-110 text-[#10151C] font-bold text-xs sm:text-sm shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer active:scale-95"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Mulai Latihan</span>
+            </button>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-[var(--primary)]/20">
-          {categories.map((cat) => {
-            const getFilterIcon = () => {
-              if (cat === 'Semua') return Layers;
-              if (cat === 'Dasar') return Sparkles;
-              if (cat === 'Tata Bahasa') return BookOpen;
-              if (cat === 'Keterampilan') return PenTool;
-              return Award;
-            };
-            const FilterIcon = getFilterIcon();
-            return (
+            {categories
+              .filter((cat) => cat !== 'Semua')
+              .map((cat) => {
+                const getFilterIcon = () => {
+                  if (cat === 'Dasar') return Sparkles;
+                  if (cat === 'Tata Bahasa') return BookOpen;
+                  if (cat === 'Keterampilan') return Headphones;
+                  return Award;
+                };
+                const FilterIcon = getFilterIcon();
+                const isSelected = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setSelectedCategory(isSelected ? 'Semua' : cat);
+                    }}
+                    className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all inline-flex items-center gap-1.5 cursor-pointer border ${
+                      isSelected
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/50'
+                        : 'bg-[var(--bg-elevated)]/85 hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border)]'
+                    }`}
+                  >
+                    <FilterIcon className="w-3.5 h-3.5" />
+                    <span>{cat}</span>
+                  </button>
+                );
+              })}
+
+            {selectedCategory !== 'Semua' && (
               <button
-                key={cat}
+                type="button"
                 onClick={() => {
                   sound.playClick();
-                  setSelectedCategory(cat);
+                  setSelectedCategory('Semua');
                 }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-gradient-to-r from-[var(--primary-deep)] to-[var(--accent)] text-white shadow-md'
-                    : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] border border-[var(--border)]'
-                }`}
+                className="px-3 py-2 rounded-full text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
-                <FilterIcon className="w-3.5 h-3.5" />
-                <span>{cat}</span>
+                Reset Filter
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
       </div>
 
       {/* Grid 18 Modes */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filteredModes.map((meta) => {
           const IconComp = ICON_COMPONENTS[meta.icon] || Sparkles;
-          const catMeta = getCategoryMeta(meta.category);
-          const CatIcon = catMeta.pillIcon;
 
           return (
-            <div
+            <button
               key={meta.id}
+              type="button"
               onClick={() => handleStartMode(meta.id)}
-              className={`group relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/25 ${catMeta.hoverBorder} p-5 sm:p-6 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_36px_rgba(8,21,47,0.7)] flex flex-col justify-between`}
+              className="group text-left rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/85 border border-[var(--border)] hover:border-[var(--accent)]/50 p-5 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 shadow-[var(--card-shadow)] flex flex-col justify-between h-full"
             >
-              {/* Top ambient glow on hover */}
-              <div className={`absolute top-0 right-0 w-36 h-36 ${catMeta.badgeBg} opacity-5 blur-2xl pointer-events-none group-hover:opacity-20 transition-opacity`} />
-
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  {/* High-contrast crisp icon badge */}
-                  <div className={`w-12 h-12 rounded-2xl ${catMeta.badgeBg} ${catMeta.badgeShadow} border ${catMeta.badgeBorder} flex items-center justify-center text-white group-hover:scale-110 group-hover:rotate-3 transition-transform duration-200`}>
-                    <IconComp className="w-6 h-6 text-white stroke-[2.2]" />
+              <div className="w-full">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/25 flex items-center justify-center text-[var(--accent)] group-hover:scale-105 transition-transform">
+                    <IconComp className="w-5 h-5 stroke-[2]" />
                   </div>
 
-                  {/* Category Pill with Icon */}
-                  <span className={`text-[11px] font-mono font-bold px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${catMeta.pillBg}`}>
-                    <CatIcon className="w-3 h-3" />
-                    <span>{meta.category}</span>
+                  <span className="px-3.5 py-1.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] group-hover:bg-[var(--accent)] group-hover:text-[#10151C] group-hover:border-[var(--accent)] transition-colors">
+                    Mulai
                   </span>
                 </div>
 
-                {/* Japanese title tag */}
-                <div className="text-xs font-mono font-black text-[var(--primary-deep)] tracking-wider uppercase mb-1">
-                  {meta.jpName}
-                </div>
-
-                {/* Mode name */}
-                <h3 className="text-base sm:text-lg font-black text-[var(--text-primary)] group-hover:text-[var(--text-primary)] transition-colors font-['Manrope']">
+                <h3 className="text-base font-bold text-[var(--text-primary)] font-['Manrope'] leading-snug">
                   {meta.name}
                 </h3>
 
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed line-clamp-2">
                   {meta.description}
                 </p>
               </div>
 
-              {/* Action Footer with Icons */}
-              <div className="mt-5 pt-3.5 border-t border-[var(--primary)]/15 flex items-center justify-between">
-                <span className="text-xs font-black text-[var(--text-primary)] group-hover:text-[var(--text-primary)] group-hover:translate-x-1 transition-all flex items-center gap-1.5">
-                  <Play className="w-3.5 h-3.5 fill-current text-[var(--primary)] group-hover:text-[var(--text-primary)] transition-colors" />
-                  <span>Mulai Latihan</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[var(--primary)] group-hover:text-[var(--text-primary)] group-hover:translate-x-0.5 transition-all" />
-                </span>
-                <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1">
-                  <HelpCircle className="w-3 h-3 text-[var(--primary)]/70" />
-                  <span>10 Soal</span>
-                </span>
+              <div className="w-full mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <span className="font-medium truncate">{meta.category}</span>
+                <span className="font-mono shrink-0">10 Soal</span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

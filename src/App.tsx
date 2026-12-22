@@ -839,6 +839,7 @@ export function App() {
               initialPracticeType={practiceType}
               initialExamPackageId={practiceExamPackageId}
               onRecordResult={handleRecordQuizResult}
+              onNavigateHome={() => setActiveTab('beranda')}
             />
           )}
 
