@@ -1,0 +1,180 @@
+import React, { useMemo } from 'react';
+import { CheckCircle2, AlertTriangle, Database, BookOpen } from 'lucide-react';
+import { KANJI_DATA } from '../../data/kanjiData';
+import { KOTOBA_DATA } from '../../data/kotobaData';
+import { GRAMMAR_DATA } from '../../data/grammarData';
+import { LISTENING_EXERCISES, READING_PASSAGES } from '../../data/skillCentersData';
+import { QUESTION_BANK_DATA } from '../../data/questionBankData';
+import {
+  ADVANCED_KANJI_ITEMS,
+  JLPT_ADVANCED_VOCAB,
+  JlptCurriculumLevel,
+} from '../../data/jlptN3toN1Data';
+import { JUKUGO_DATA, RADICAL_DATA, SOURCE_ATTRIBUTIONS } from '../../data/jukugoAndRadicalsData';
+
+export const AdminContentAuditPanel: React.FC = () => {
+  const audit = useMemo(() => {
+    const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS];
+    const levels: JlptCurriculumLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1'];
+
+    const byLevel = levels.map((lvl) => {
+      const kanji = allKanji.filter((k) => k.jlpt === lvl).length;
+      const jukugo = JUKUGO_DATA.filter((j) => j.level === lvl).length;
+      const vocab =
+        lvl === 'N5'
+          ? KOTOBA_DATA.filter((w) => w.bab <= 25).length
+          : lvl === 'N4'
+          ? KOTOBA_DATA.filter((w) => w.bab > 25).length
+          : JLPT_ADVANCED_VOCAB.filter((v) => v.level === lvl).length;
+      const grammar = GRAMMAR_DATA.filter((g) => g.level === lvl).length;
+      const reading = READING_PASSAGES.filter((r) => r.level === lvl).length;
+      const listening = LISTENING_EXERCISES.filter((l) => l.level === lvl).length;
+      const bank = QUESTION_BANK_DATA.filter((q) => q.level === lvl).length;
+
+      const checks = [kanji > 0, jukugo > 0, vocab > 0, grammar > 0, reading > 0, listening > 0, bank > 0];
+      const pct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
+      return { lvl, kanji, jukugo, vocab, grammar, reading, listening, bank, pct };
+    });
+
+    const missingStrokeCount = allKanji.filter((k) => !k.strokeCount || k.strokeCount <= 0).length;
+    const missingJukugoFurigana = JUKUGO_DATA.filter((j) => !j.furigana || !j.hiragana).length;
+    const dupKanji = allKanji.length - new Set(allKanji.map((k) => k.kanji)).size;
+    const dupJukugo = JUKUGO_DATA.length - new Set(JUKUGO_DATA.map((j) => j.word)).size;
+
+    return {
+      byLevel,
+      totals: {
+        kanji: allKanji.length,
+        jukugo: JUKUGO_DATA.length,
+        radicals: RADICAL_DATA.length,
+        vocab: KOTOBA_DATA.length + JLPT_ADVANCED_VOCAB.length,
+        grammar: GRAMMAR_DATA.length,
+        reading: READING_PASSAGES.length,
+        listening: LISTENING_EXERCISES.length,
+        bank: QUESTION_BANK_DATA.length,
+      },
+      integrity: {
+        missingStrokeCount,
+        missingJukugoFurigana,
+        dupKanji,
+        dupJukugo,
+        allVerified:
+          missingStrokeCount === 0 &&
+          missingJukugoFurigana === 0 &&
+          dupKanji === 0 &&
+          dupJukugo === 0,
+      },
+    };
+  }, []);
+
+  return (
+    <div className="space-y-6 text-left animate-fade-in">
+      <section className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg sm:text-xl font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2">
+              <Database className="w-5 h-5 text-[var(--accent)]" />
+              <span>Automated Content Audit (N5–N1)</span>
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              Perhitungan langsung dari dataset produksi aktual ZENORA tanpa angka simulasi.
+            </p>
+          </div>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 ${
+              audit.integrity.allVerified
+                ? 'bg-[var(--success-bg)] text-[var(--success)]'
+                : 'bg-[var(--warning-bg)] text-[var(--warning)]'
+            }`}
+          >
+            {audit.integrity.allVerified ? (
+              <CheckCircle2 className="w-3.5 h-3.5" />
+            ) : (
+              <AlertTriangle className="w-3.5 h-3.5" />
+            )}
+            <span>{audit.integrity.allVerified ? 'VERIFIED' : 'NEEDS REVIEW'}</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: 'Total Kanji (N5–N1)', value: audit.totals.kanji },
+            { label: 'Total Jukugo', value: audit.totals.jukugo },
+            { label: 'Total Kosakata', value: audit.totals.vocab },
+            { label: 'Tata Bahasa / Soal', value: `${audit.totals.grammar} / ${audit.totals.bank}` },
+          ].map((c) => (
+            <div key={c.label} className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <p className="text-[11px] text-[var(--text-secondary)]">{c.label}</p>
+              <p className="text-xl font-black text-[var(--text-primary)] mt-0.5">{c.value}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Matrix Table per Level */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-3">
+        <h3 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
+          Cakupan Materi per Level JLPT
+        </h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--border)] text-[var(--text-secondary)]">
+                <th className="py-2 px-3">Level</th>
+                <th className="py-2 px-3">Kanji</th>
+                <th className="py-2 px-3">Jukugo</th>
+                <th className="py-2 px-3">Kosakata</th>
+                <th className="py-2 px-3">Grammar</th>
+                <th className="py-2 px-3">Reading</th>
+                <th className="py-2 px-3">Listening</th>
+                <th className="py-2 px-3">Soal</th>
+                <th className="py-2 px-3">Cakupan Kategori</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--divider)]">
+              {audit.byLevel.map((row) => (
+                <tr key={row.lvl}>
+                  <td className="py-2.5 px-3 font-black text-[var(--text-primary)]">{row.lvl}</td>
+                  <td className="py-2.5 px-3">{row.kanji}</td>
+                  <td className="py-2.5 px-3">{row.jukugo}</td>
+                  <td className="py-2.5 px-3">{row.vocab}</td>
+                  <td className="py-2.5 px-3">{row.grammar}</td>
+                  <td className="py-2.5 px-3">{row.reading}</td>
+                  <td className="py-2.5 px-3">{row.listening}</td>
+                  <td className="py-2.5 px-3">{row.bank}</td>
+                  <td className="py-2.5 px-3 font-bold text-[var(--accent)]">{row.pct}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Quality & Source Attribution */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-2.5 text-xs">
+          <h3 className="text-sm font-bold text-[var(--text-primary)]">Pemeriksaan Integritas Data</h3>
+          <p className="text-[var(--text-secondary)]">Kanji tanpa strokeCount: <strong>{audit.integrity.missingStrokeCount}</strong></p>
+          <p className="text-[var(--text-secondary)]">Jukugo tanpa furigana: <strong>{audit.integrity.missingJukugoFurigana}</strong></p>
+          <p className="text-[var(--text-secondary)]">Duplikat karakter Kanji: <strong>{audit.integrity.dupKanji}</strong></p>
+          <p className="text-[var(--text-secondary)]">Duplikat Jukugo: <strong>{audit.integrity.dupJukugo}</strong></p>
+        </div>
+
+        <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-2.5 text-xs">
+          <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-[var(--accent)]" />
+            <span>Referensi &amp; Lisensi Sumber</span>
+          </h3>
+          {SOURCE_ATTRIBUTIONS.map((src) => (
+            <div key={src.name} className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+              <p className="font-bold text-[var(--text-primary)]">
+                {src.name} <span className="text-[var(--accent)]">({src.license})</span>
+              </p>
+              <p className="text-[11px] text-[var(--text-secondary)]">{src.role}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

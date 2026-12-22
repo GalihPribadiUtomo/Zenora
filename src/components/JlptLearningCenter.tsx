@@ -23,6 +23,7 @@ import {
 import { KANJI_DATA } from '../data/kanjiData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
+import { JUKUGO_DATA, RADICAL_DATA } from '../data/jukugoAndRadicalsData';
 import { LISTENING_EXERCISES, READING_PASSAGES } from '../data/skillCentersData';
 import { QUESTION_BANK_DATA } from '../data/questionBankData';
 import { speakJapanese, sound } from '../utils/audio';
@@ -35,6 +36,7 @@ const KanjiStrokeViewer = lazy(() =>
 type LevelCategoryTab =
   | 'overview'
   | 'kanji'
+  | 'jukugo'
   | 'vocab'
   | 'grammar'
   | 'reading'
@@ -268,6 +270,7 @@ export const JlptLearningCenter: React.FC = () => {
         }));
 
   const levelGrammar = GRAMMAR_DATA.filter((g) => g.level === selectedLevel);
+  const levelJukugo = JUKUGO_DATA.filter((j) => j.level === selectedLevel);
   const levelReading = READING_PASSAGES.filter((r) => r.level === selectedLevel);
   const levelListening = LISTENING_EXERCISES.filter((l) => l.level === selectedLevel);
   const levelPractice = QUESTION_BANK_DATA.filter((q) => q.level === selectedLevel);
@@ -275,6 +278,7 @@ export const JlptLearningCenter: React.FC = () => {
   const tabs: Array<{ id: LevelCategoryTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'overview', label: 'Ringkasan', icon: Layers },
     { id: 'kanji', label: 'Kanji', icon: PenTool },
+    { id: 'jukugo', label: 'Jukugo & Radikal', icon: Layers },
     { id: 'vocab', label: 'Kosakata', icon: BookOpen },
     { id: 'grammar', label: 'Tata Bahasa', icon: Sparkles },
     { id: 'reading', label: 'Membaca', icon: BookOpen },
@@ -460,6 +464,83 @@ export const JlptLearningCenter: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* 2B. JUKUGO & RADIKAL */}
+      {categoryTab === 'jukugo' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {levelJukugo.map((jk) => (
+              <div
+                key={jk.id}
+                className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl font-black text-[var(--text-primary)] japanese-text">{jk.word}</span>
+                      <span className="text-xs font-semibold text-[var(--accent)]">({jk.furigana})</span>
+                    </div>
+                    <p className="text-xs font-bold text-[var(--text-primary)] mt-0.5">
+                      {jk.meaningId} · <span className="font-normal text-[var(--text-secondary)]">{jk.meaningEn}</span>
+                    </p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      {jk.type} · {jk.partOfSpeech} · Sumber: {jk.source}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => speakJapanese(jk.hiragana)}
+                    className="p-1.5 rounded-lg bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--text-primary)] cursor-pointer shrink-0"
+                    aria-label={`Putar audio ${jk.word}`}
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] text-xs space-y-1">
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    <strong>Komponen Kanji ({jk.constituentKanji.join(' + ')}):</strong> {jk.constituentNote}
+                  </p>
+                  <p className="japanese-text font-semibold text-[var(--text-primary)] pt-1">{jk.exampleJp}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">{jk.exampleId}</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">{jk.usageNote}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+            <h3 className="text-sm font-black text-[var(--text-primary)] font-['Manrope']">
+              Panduan Radikal Inti (部首 · Bushu)
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {RADICAL_DATA.map((rad) => (
+                <div
+                  key={rad.id}
+                  className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-1 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-lg font-black text-[var(--text-primary)]">
+                      {rad.radical}{' '}
+                      <span className="text-xs font-normal text-[var(--accent)]">
+                        ({rad.variants.join(', ')})
+                      </span>
+                    </span>
+                    <span className="text-[10px] font-bold text-[var(--text-secondary)]">
+                      {rad.strokeCount} goresan
+                    </span>
+                  </div>
+                  <p className="font-bold text-[var(--text-primary)]">{rad.nameId} · {rad.nameJp}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">{rad.meaningId} ({rad.position})</p>
+                  <p className="text-[11px] text-[var(--accent)] font-semibold">
+                    Contoh Kanji: {rad.exampleKanji.join(' · ')}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

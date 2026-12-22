@@ -345,3 +345,19 @@ test('JLPT Learning Center (N5-N1) provides all 5 levels, expanded N3-N1 Kanji/V
   const skills = fs.readFileSync(path.join(root, 'src/components/SkillCentersSection.tsx'), 'utf8');
   assert.match(skills, /JLPT Center \(N5–N1\)/);
 });
+
+test('Jukugo, Radicals, and Automated Content Audit Dashboard cover N5-N1 with source attributions', () => {
+  const jukugo = fs.readFileSync(path.join(root, 'src/data/jukugoAndRadicalsData.ts'), 'utf8');
+  assert.match(jukugo, /JUKUGO_DATA/);
+  assert.match(jukugo, /RADICAL_DATA/);
+  assert.match(jukugo, /KANJIDIC2/);
+  assert.match(jukugo, /JMdict/);
+  assert.match(jukugo, /KanjiVG/);
+
+  const audit = fs.readFileSync(path.join(root, 'src/components/admin/AdminContentAuditPanel.tsx'), 'utf8');
+  assert.match(audit, /Automated Content Audit/);
+  assert.match(audit, /VERIFIED/);
+
+  const admin = fs.readFileSync(path.join(root, 'src/components/admin/AdminSection.tsx'), 'utf8');
+  assert.match(admin, /AdminContentAuditPanel/);
+});

@@ -48,6 +48,7 @@ import { clearLessonCache } from '../../data/materi';
 import { AdminMateriManager } from './AdminMateriManager';
 import { AdminAnalyticsDashboard } from './AdminAnalyticsDashboard';
 import { AdminAllowlistManager } from './AdminAllowlistManager';
+import { AdminContentAuditPanel } from './AdminContentAuditPanel';
 import { sound } from '../../utils/audio';
 import type { KotobaItem, KotobaCategory, AdminAnnouncement } from '../../types';
 import { 
@@ -69,7 +70,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
   onSyncCloud,
   isSyncing = false
 }) => {
-  const [activeAdminTab, setActiveAdminTab] = useState<'overview' | 'analytics' | 'allowlist' | 'materi' | 'kotoba' | 'ssw' | 'cbt' | 'announcements' | 'database'>('overview');
+  const [activeAdminTab, setActiveAdminTab] = useState<'overview' | 'analytics' | 'allowlist' | 'materi' | 'kotoba' | 'ssw' | 'cbt' | 'announcements' | 'database' | 'audit'>('overview');
 
   // Admin Announcements State
   const [announcements, setAnnouncements] = useState<AdminAnnouncement[]>(() => getAdminAnnouncements());
@@ -291,6 +292,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
             { id: 'ssw', label: 'Kurikulum SSW (6 Sektor)', icon: Briefcase },
             { id: 'cbt', label: 'Bank Soal Ujian CBT', icon: FileCheck },
             { id: 'announcements', label: 'Pusat Pengumuman & Notifikasi', icon: Megaphone },
+            { id: 'audit', label: 'Audit Konten N5–N1', icon: FileCheck },
             { id: 'database', label: 'Database & Cadangan', icon: HardDrive }
           ].map((tab) => {
             const Icon = tab.icon;
@@ -338,6 +340,8 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
           onShowToast={showToast}
         />
       )}
+
+      {activeAdminTab === 'audit' && <AdminContentAuditPanel />}
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           TAB 1: OVERVIEW & PLATFORM METRICS

@@ -15,6 +15,7 @@ import { KANJI_DATA } from '../data/kanjiData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { ALL_KANA_DATA } from '../data/kanaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
+import { JUKUGO_DATA } from '../data/jukugoAndRadicalsData';
 import { applyCustomKotoba } from '../utils/kotobaStorage';
 import { KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
@@ -215,12 +216,26 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     );
   }, [q]);
 
+  const jukugoMatches = useMemo(() => {
+    if (!q) return [];
+    return JUKUGO_DATA.filter(
+      (j) =>
+        j.word.toLowerCase().includes(q) ||
+        j.hiragana.toLowerCase().includes(q) ||
+        j.romaji.toLowerCase().includes(q) ||
+        j.meaningId.toLowerCase().includes(q) ||
+        j.meaningEn.toLowerCase().includes(q) ||
+        j.level.toLowerCase() === q
+    );
+  }, [q]);
+
   const totalResults =
     pageMatches.length +
     kanjiMatches.length +
     kotobaMatches.length +
     kanaMatches.length +
-    grammarMatches.length;
+    grammarMatches.length +
+    jukugoMatches.length;
 
   const handlePlayAudio = (e: React.MouseEvent, text: string) => {
     e.stopPropagation();
@@ -728,6 +743,41 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {g.pattern} <span className="text-[var(--accent)]">· {g.level}</span>
                       </p>
                       <p className="text-[11px] text-[var(--text-secondary)] truncate">{g.meaning}</p>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SECTION 5: JUKUGO RESULTS */}
+          {activeTab === 'semua' && jukugoMatches.length > 0 && onNavigate && (
+            <div className="space-y-2.5">
+              <span className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>Jukugo (Gabungan Kanji) ({jukugoMatches.length})</span>
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {jukugoMatches.slice(0, 4).map((jk) => (
+                  <button
+                    key={jk.id}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      saveRecentSearch(query);
+                      onNavigate('skills');
+                      onClose();
+                    }}
+                    className="p-3 rounded-xl border border-[var(--border)] hover:border-[var(--accent)] bg-[var(--bg-sidebar)]/70 hover:bg-[var(--bg-elevated)] text-left flex items-center justify-between gap-2 transition-all cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[var(--text-primary)] truncate">
+                        {jk.word} ({jk.hiragana}) <span className="text-[var(--accent)]">· {jk.level}</span>
+                      </p>
+                      <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                        {jk.meaningId} · {jk.meaningEn}
+                      </p>
                     </div>
                     <ArrowRight className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
                   </button>
