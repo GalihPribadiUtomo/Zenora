@@ -39,7 +39,14 @@ for (const file of ['src/data/kanjiDataN5.ts', 'src/data/kanjiDataN4A.ts', 'src/
   arr.forEach(checkKanjiRecord);
 }
 
-for (const file of ['src/data/kanjiExpandedN3N2.ts', 'src/data/kanjiExpandedN1A.ts', 'src/data/kanjiExpandedN1B.ts']) {
+for (const file of [
+  'src/data/kanjiExpandedN3N2.ts',
+  'src/data/kanjiExpandedN2B.ts',
+  'src/data/kanjiExpandedN1A.ts',
+  'src/data/kanjiExpandedN1B.ts',
+  'src/data/kanjiExpandedN1C.ts',
+  'src/data/kanjiExpandedN1D.ts',
+]) {
   const txt = fs.readFileSync(file, 'utf8');
   const start = txt.indexOf('= [') + 2;
   const end = txt.lastIndexOf(']');

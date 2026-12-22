@@ -109,6 +109,17 @@ function buildKanjiEntry(info, jlptLevel) {
   };
 }
 
+const allVerifiedPool = kd
+  .getAll()
+  .map((c) => kd.get(c))
+  .filter((info) => {
+    if (!info) return false;
+    const hasReading = (info.on_readings?.length || 0) > 0 || (info.kun_readings?.length || 0) > 0;
+    const hasMeaning = (info.meanings?.length || 0) > 0 || Boolean(info.heisig_en);
+    return hasReading && hasMeaning && getKvgStrokeCount(info.kanji) !== null;
+  })
+  .sort((a, b) => (a.freq_mainichi_shinbun || 99999) - (b.freq_mainichi_shinbun || 99999));
+
 let n3Count = 0;
 for (const info of [...jlpt3Chars, ...jouyouChars.filter((c) => (c.grade || 9) <= 4)]) {
   if (n3Count >= 365) break;
@@ -120,8 +131,8 @@ for (const info of [...jlpt3Chars, ...jouyouChars.filter((c) => (c.grade || 9) <
 }
 
 let n2Count = 0;
-for (const info of [...jlpt2Chars, ...jouyouChars.filter((c) => (c.grade || 9) <= 6)]) {
-  if (n2Count >= 420) break;
+for (const info of [...jlpt2Chars, ...jouyouChars, ...allVerifiedPool]) {
+  if (n2Count >= 1020) break;
   if (existingKanji.has(info.kanji)) continue;
   existingKanji.add(info.kanji);
   allKanjiChars.add(info.kanji);
@@ -129,11 +140,14 @@ for (const info of [...jlpt2Chars, ...jouyouChars.filter((c) => (c.grade || 9) <
   n2Count++;
 }
 
-for (const info of [...jlpt1Chars, ...jouyouChars]) {
+let n1Count = 0;
+for (const info of [...jlpt1Chars, ...jouyouChars, ...allVerifiedPool]) {
+  if (n1Count >= 2050) break;
   if (existingKanji.has(info.kanji)) continue;
   existingKanji.add(info.kanji);
   allKanjiChars.add(info.kanji);
   expandedKanji.push(buildKanjiEntry(info, 'N1'));
+  n1Count++;
 }
 
 const expandedJukugo = [];
@@ -187,26 +201,44 @@ for (const lvlNum of [5, 4, 3, 2, 1]) {
 }
 
 const n3n2Kanji = expandedKanji.filter((k) => k.jlpt === 'N3' || k.jlpt === 'N2');
+const n3n2Half = Math.ceil(n3n2Kanji.length / 2);
+const n3n2Part1 = n3n2Kanji.slice(0, n3n2Half);
+const n3n2Part2 = n3n2Kanji.slice(n3n2Half);
+
 const n1Kanji = expandedKanji.filter((k) => k.jlpt === 'N1');
-const n1Half = Math.ceil(n1Kanji.length / 2);
-const n1AKanji = n1Kanji.slice(0, n1Half);
-const n1BKanji = n1Kanji.slice(n1Half);
+const n1Quarter = Math.ceil(n1Kanji.length / 4);
+const n1Part1 = n1Kanji.slice(0, n1Quarter);
+const n1Part2 = n1Kanji.slice(n1Quarter, n1Quarter * 2);
+const n1Part3 = n1Kanji.slice(n1Quarter * 2, n1Quarter * 3);
+const n1Part4 = n1Kanji.slice(n1Quarter * 3);
 
 fs.writeFileSync(
   'src/data/kanjiExpandedN3N2.ts',
-  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N3_N2: KanjiItem[] = ${JSON.stringify(n3n2Kanji)};\n`
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N3_N2: KanjiItem[] = ${JSON.stringify(n3n2Part1)};\n`
+);
+fs.writeFileSync(
+  'src/data/kanjiExpandedN2B.ts',
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N2_B: KanjiItem[] = ${JSON.stringify(n3n2Part2)};\n`
 );
 fs.writeFileSync(
   'src/data/kanjiExpandedN1A.ts',
-  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_A: KanjiItem[] = ${JSON.stringify(n1AKanji)};\n`
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_A: KanjiItem[] = ${JSON.stringify(n1Part1)};\n`
 );
 fs.writeFileSync(
   'src/data/kanjiExpandedN1B.ts',
-  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_B: KanjiItem[] = ${JSON.stringify(n1BKanji)};\n`
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_B: KanjiItem[] = ${JSON.stringify(n1Part2)};\n`
+);
+fs.writeFileSync(
+  'src/data/kanjiExpandedN1C.ts',
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_C: KanjiItem[] = ${JSON.stringify(n1Part3)};\n`
+);
+fs.writeFileSync(
+  'src/data/kanjiExpandedN1D.ts',
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_D: KanjiItem[] = ${JSON.stringify(n1Part4)};\n`
 );
 fs.writeFileSync(
   'src/data/kanjiExpandedN3toN1.ts',
-  `import type { KanjiItem } from '../types';\nimport { EXPANDED_KANJI_N3_N2 } from './kanjiExpandedN3N2';\nimport { EXPANDED_KANJI_N1_A } from './kanjiExpandedN1A';\nimport { EXPANDED_KANJI_N1_B } from './kanjiExpandedN1B';\n\nexport const EXPANDED_KANJI_N3_N1: KanjiItem[] = [\n  ...EXPANDED_KANJI_N3_N2,\n  ...EXPANDED_KANJI_N1_A,\n  ...EXPANDED_KANJI_N1_B,\n];\n`
+  `import type { KanjiItem } from '../types';\nimport { EXPANDED_KANJI_N3_N2 } from './kanjiExpandedN3N2';\nimport { EXPANDED_KANJI_N2_B } from './kanjiExpandedN2B';\nimport { EXPANDED_KANJI_N1_A } from './kanjiExpandedN1A';\nimport { EXPANDED_KANJI_N1_B } from './kanjiExpandedN1B';\nimport { EXPANDED_KANJI_N1_C } from './kanjiExpandedN1C';\nimport { EXPANDED_KANJI_N1_D } from './kanjiExpandedN1D';\n\nexport const EXPANDED_KANJI_N3_N1: KanjiItem[] = [\n  ...EXPANDED_KANJI_N3_N2,\n  ...EXPANDED_KANJI_N2_B,\n  ...EXPANDED_KANJI_N1_A,\n  ...EXPANDED_KANJI_N1_B,\n  ...EXPANDED_KANJI_N1_C,\n  ...EXPANDED_KANJI_N1_D,\n];\n`
 );
 const jkThird = Math.ceil(expandedJukugo.length / 3);
 const jkPart1 = expandedJukugo.slice(0, jkThird);

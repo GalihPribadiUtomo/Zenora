@@ -36,11 +36,20 @@ export default defineConfig({
           if (id.includes('kanjiExpandedN3N2')) {
             return 'data-kanji-n3-n2';
           }
+          if (id.includes('kanjiExpandedN2B')) {
+            return 'data-kanji-n2-b';
+          }
           if (id.includes('kanjiExpandedN1A')) {
             return 'data-kanji-n1-a';
           }
           if (id.includes('kanjiExpandedN1B')) {
             return 'data-kanji-n1-b';
+          }
+          if (id.includes('kanjiExpandedN1C')) {
+            return 'data-kanji-n1-c';
+          }
+          if (id.includes('kanjiExpandedN1D')) {
+            return 'data-kanji-n1-d';
           }
           if (id.includes('kanjiExpandedN3toN1')) {
             return 'data-kanji-n3-n1';
