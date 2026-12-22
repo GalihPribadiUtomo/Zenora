@@ -181,7 +181,7 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
           exampleId: item.exampleId,
         });
       }
-      if (base.length >= 10) break;
+      if (base.length >= 24) break;
     }
     return base;
   }, [kanji]);

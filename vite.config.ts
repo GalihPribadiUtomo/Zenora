@@ -63,6 +63,12 @@ export default defineConfig({
           if (id.includes('jukugoExpandedPart3')) {
             return 'data-jukugo-3';
           }
+          if (id.includes('jukugoExpandedPart4')) {
+            return 'data-jukugo-4';
+          }
+          if (id.includes('jukugoExpandedPart5')) {
+            return 'data-jukugo-5';
+          }
           if (id.includes('jukugoExpandedData')) {
             return 'data-jukugo';
           }

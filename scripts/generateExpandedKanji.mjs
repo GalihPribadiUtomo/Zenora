@@ -78,15 +78,54 @@ function getKvgStrokeCount(ch) {
   return paths.length > 0 ? paths.length : null;
 }
 
+function inferKanjiCategory(meanings, heisigEn) {
+  const text = `${(meanings || []).join(' ')} ${heisigEn || ''}`.toLowerCase();
+  if (/\b(one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|number|time|hour|minute|second|day|week|month|year|season|spring|summer|autumn|winter|morning|noon|evening|night|today|tomorrow|yesterday|age|era|clock|calendar)\b/.test(text)) {
+    return 'Angka & Waktu';
+  }
+  if (/\b(sun|moon|star|sky|heaven|cloud|rain|snow|wind|storm|thunder|lightning|water|river|sea|ocean|lake|pond|mountain|hill|valley|earth|ground|soil|sand|stone|rock|fire|flame|ice|frost|fog|mist|weather|climate|wave|tide|island|coast)\b/.test(text)) {
+    return 'Alam & Cuaca';
+  }
+  if (/\b(person|people|man|woman|male|female|child|boy|girl|father|mother|parent|son|daughter|brother|sister|family|friend|guest|king|emperor|queen|prince|master|teacher|student|doctor|soldier|samurai|clan|ancestor|husband|wife|baby|human)\b/.test(text)) {
+    return 'Manusia & Keluarga';
+  }
+  if (/\b(house|home|building|room|hall|temple|shrine|palace|castle|tower|gate|door|window|wall|roof|floor|bridge|road|street|path|town|city|village|country|nation|capital|prefecture|station|school|shop|store|factory|port|harbor|garden|park|bridge)\b/.test(text)) {
+    return 'Tempat & Bangunan';
+  }
+  if (/\b(food|eat|drink|meal|rice|bread|meat|fish|vegetable|fruit|tea|coffee|sake|wine|milk|water|salt|sugar|oil|soup|noodle|cake|sweet|bitter|sour|spicy|cook|boil|bake|roast|dish|bowl|cup|plate|hungry|thirsty|feast)\b/.test(text)) {
+    return 'Makanan & Minuman';
+  }
+  if (/\b(go|come|walk|run|jump|fly|swim|enter|exit|rise|fall|stand|sit|sleep|wake|speak|say|talk|tell|ask|answer|read|write|draw|look|see|watch|hear|listen|think|know|learn|study|teach|work|make|build|buy|sell|give|take|hold|carry|send|open|close|cut|break|hit|push|pull|turn|move|stop|start|end|play|sing|dance|laugh|cry|help|save|protect|attack|fight|win|lose)\b/.test(text)) {
+    return 'Aktivitas & Kata Kerja';
+  }
+  if (/\b(head|face|eye|ear|nose|mouth|tooth|tongue|neck|throat|shoulder|arm|hand|finger|chest|heart|belly|stomach|back|waist|leg|foot|bone|blood|skin|hair|body|brain|nerve|sweat|tear|voice|breath)\b/.test(text)) {
+    return 'Tubuh';
+  }
+  if (/\b(up|above|over|down|below|under|left|right|front|behind|back|inside|outside|center|middle|north|south|east|west|direction|side|edge|corner|top|bottom|near|far|high|low|deep|shallow|wide|narrow)\b/.test(text)) {
+    return 'Arah & Posisi';
+  }
+  if (/\b(white|black|red|blue|green|yellow|purple|gold|silver|color|hue|dye|paint|paper|book|pen|ink|sword|knife|bow|arrow|hat|clothes|robe|shirt|shoe|bag|box|bell|mirror|coin|money|jewel|gem|jade|iron|metal|copper|wood|board|thread|cloth|silk|wheel|car|ship|boat|train|lamp|light)\b/.test(text)) {
+    return 'Warna & Benda';
+  }
+  if (/\b(flower|blossom|tree|wood|forest|woods|grass|leaf|branch|root|seed|bamboo|pine|plum|cherry|lotus|rice plant|wheat|grain|reed|moss|vine|bud|bloom|herb|plant)\b/.test(text)) {
+    return 'Bunga & Tumbuhan';
+  }
+  if (/\b(dog|cat|bird|horse|cow|ox|bull|sheep|goat|pig|boar|deer|bear|wolf|fox|tiger|lion|dragon|snake|fish|whale|insect|bug|butterfly|bee|ant|frog|turtle|crane|crow|hawk|eagle|chicken|duck|monkey|rabbit|mouse|rat|elephant|animal|beast|wing|feather|horn|tail)\b/.test(text)) {
+    return 'Hewan';
+  }
+  return 'Sifat & Keadaan';
+}
+
 function buildKanjiEntry(info, jlptLevel) {
   const on = (info.on_readings || []).join('・') || '-';
   const kun = (info.kun_readings || []).join('・') || '-';
   const meaningEn = (info.meanings || []).slice(0, 3).join(', ') || info.heisig_en || '-';
-  const examples = pickPriorityWords(info.kanji, 2);
+  const examples = pickPriorityWords(info.kanji, 4);
   const primaryReading = (info.kun_readings?.[0] || info.on_readings?.[0] || '').replace(/\./g, '');
   const lvlNum = Number(jlptLevel.replace('N', ''));
   const kvgCount = getKvgStrokeCount(info.kanji);
   const finalStrokeCount = kvgCount || info.stroke_count || 1;
+  const category = inferKanjiCategory(info.meanings, info.heisig_en);
 
   return {
     id: nextId++,
@@ -98,7 +137,7 @@ function buildKanjiEntry(info, jlptLevel) {
     onyomi: on,
     kunyomi: kun,
     jlpt: jlptLevel,
-    category: 'Sifat & Keadaan',
+    category,
     bab: lvlNum === 3 ? 51 : lvlNum === 2 ? 52 : 53,
     ...(info.grade ? { grade: info.grade } : {}),
     ...(info.freq_mainichi_shinbun ? { freq: info.freq_mainichi_shinbun } : {}),
@@ -152,11 +191,11 @@ for (const info of [...jlpt1Chars, ...jouyouChars, ...allVerifiedPool]) {
 
 const expandedJukugo = [];
 let jkIdx = 1;
-const jukugoTargetPerLevel = 500;
+const jukugoTargetPerLevel = 900;
 const levelPools = {
   5: kd.getJlpt(5),
   4: kd.getJlpt(4),
-  3: [...kd.getJlpt(3), ...kd.getGrade(3)],
+  3: [...kd.getJlpt(3), ...kd.getGrade(3), ...kd.getGrade(4)],
   2: [...kd.getJlpt(2), ...kd.getGrade(5), ...kd.getGrade(6)],
   1: [...kd.getJlpt(1), ...kd.getGrade(8)],
 };
@@ -170,7 +209,7 @@ for (const lvlNum of [5, 4, 3, 2, 1]) {
   let lvlCount = 0;
   for (const info of chars) {
     if (lvlCount >= jukugoTargetPerLevel) break;
-    const words = pickPriorityWords(info.kanji, 4);
+    const words = pickPriorityWords(info.kanji, 6);
     for (const w of words) {
       if (lvlCount >= jukugoTargetPerLevel) break;
       if (existingJukugo.has(w.word)) continue;
@@ -240,10 +279,12 @@ fs.writeFileSync(
   'src/data/kanjiExpandedN3toN1.ts',
   `import type { KanjiItem } from '../types';\nimport { EXPANDED_KANJI_N3_N2 } from './kanjiExpandedN3N2';\nimport { EXPANDED_KANJI_N2_B } from './kanjiExpandedN2B';\nimport { EXPANDED_KANJI_N1_A } from './kanjiExpandedN1A';\nimport { EXPANDED_KANJI_N1_B } from './kanjiExpandedN1B';\nimport { EXPANDED_KANJI_N1_C } from './kanjiExpandedN1C';\nimport { EXPANDED_KANJI_N1_D } from './kanjiExpandedN1D';\n\nexport const EXPANDED_KANJI_N3_N1: KanjiItem[] = [\n  ...EXPANDED_KANJI_N3_N2,\n  ...EXPANDED_KANJI_N2_B,\n  ...EXPANDED_KANJI_N1_A,\n  ...EXPANDED_KANJI_N1_B,\n  ...EXPANDED_KANJI_N1_C,\n  ...EXPANDED_KANJI_N1_D,\n];\n`
 );
-const jkThird = Math.ceil(expandedJukugo.length / 3);
-const jkPart1 = expandedJukugo.slice(0, jkThird);
-const jkPart2 = expandedJukugo.slice(jkThird, jkThird * 2);
-const jkPart3 = expandedJukugo.slice(jkThird * 2);
+const jkChunkSize = Math.ceil(expandedJukugo.length / 5);
+const jkPart1 = expandedJukugo.slice(0, jkChunkSize);
+const jkPart2 = expandedJukugo.slice(jkChunkSize, jkChunkSize * 2);
+const jkPart3 = expandedJukugo.slice(jkChunkSize * 2, jkChunkSize * 3);
+const jkPart4 = expandedJukugo.slice(jkChunkSize * 3, jkChunkSize * 4);
+const jkPart5 = expandedJukugo.slice(jkChunkSize * 4);
 
 fs.writeFileSync(
   'src/data/jukugoExpandedPart1.ts',
@@ -258,8 +299,16 @@ fs.writeFileSync(
   `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_PART3: JukugoItem[] = ${JSON.stringify(jkPart3)};\n`
 );
 fs.writeFileSync(
+  'src/data/jukugoExpandedPart4.ts',
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_PART4: JukugoItem[] = ${JSON.stringify(jkPart4)};\n`
+);
+fs.writeFileSync(
+  'src/data/jukugoExpandedPart5.ts',
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_PART5: JukugoItem[] = ${JSON.stringify(jkPart5)};\n`
+);
+fs.writeFileSync(
   'src/data/jukugoExpandedData.ts',
-  `import type { JukugoItem } from './jukugoAndRadicalsData';\nimport { EXPANDED_JUKUGO_PART1 } from './jukugoExpandedPart1';\nimport { EXPANDED_JUKUGO_PART2 } from './jukugoExpandedPart2';\nimport { EXPANDED_JUKUGO_PART3 } from './jukugoExpandedPart3';\n\nexport const EXPANDED_JUKUGO_DATA: JukugoItem[] = [\n  ...EXPANDED_JUKUGO_PART1,\n  ...EXPANDED_JUKUGO_PART2,\n  ...EXPANDED_JUKUGO_PART3,\n];\n`
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\nimport { EXPANDED_JUKUGO_PART1 } from './jukugoExpandedPart1';\nimport { EXPANDED_JUKUGO_PART2 } from './jukugoExpandedPart2';\nimport { EXPANDED_JUKUGO_PART3 } from './jukugoExpandedPart3';\nimport { EXPANDED_JUKUGO_PART4 } from './jukugoExpandedPart4';\nimport { EXPANDED_JUKUGO_PART5 } from './jukugoExpandedPart5';\n\nexport const EXPANDED_JUKUGO_DATA: JukugoItem[] = [\n  ...EXPANDED_JUKUGO_PART1,\n  ...EXPANDED_JUKUGO_PART2,\n  ...EXPANDED_JUKUGO_PART3,\n  ...EXPANDED_JUKUGO_PART4,\n  ...EXPANDED_JUKUGO_PART5,\n];\n`
 );
 
 // Generate 16 KanjiVG stroke order shards in public/kanji-strokes/ for all 2,218 Kanji
