@@ -1,5 +1,5 @@
-import React from 'react';
-import { Volume2, Info, AlertCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Volume2, Info, AlertCircle, Copy, Check } from 'lucide-react';
 import { speakJapanese } from '../utils/audio';
 import { FuriganaText } from './FuriganaText';
 
@@ -27,6 +27,15 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
   isPlaceholder = false
 }) => {
   const numberStr = String(index + 1).padStart(2, '0');
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(sentence).catch(() => {});
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }
+  };
 
   // Split sentence to highlight target kanji/kotoba
   const renderHighlightedSentence = () => {
@@ -64,7 +73,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
       {/* Top Bar: Number Badge + Status / Audio */}
       <div className="flex items-center justify-between mb-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/30 font-mono font-black text-xs shadow-xs tracking-wider">
+          <span className="flex items-center justify-center w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 font-mono font-black text-xs tracking-wider">
             {numberStr}
           </span>
           <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
@@ -78,15 +87,28 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
             <span>Data Belum Tersedia</span>
           </span>
         ) : (
-          <button
-            onClick={() => speakJapanese(sentence)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--primary)]/25 hover:border-[var(--primary)]/50 shadow-2xs transition-all active:scale-95"
-            title="Dengarkan pelafalan kalimat bahasa Jepang"
-            aria-label="Putar audio kalimat"
-          >
-            <Volume2 className="w-4 h-4 text-[var(--primary)]" />
-            <span className="text-xs font-bold hidden sm:inline">Audio</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] transition-all cursor-pointer"
+              title="Salin kalimat Jepang"
+              aria-label="Salin kalimat"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-[var(--success)]" /> : <Copy className="w-3.5 h-3.5" />}
+              <span className="text-xs font-semibold hidden sm:inline">{copied ? 'Disalin' : 'Salin'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => speakJapanese(sentence)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border)] hover:border-[var(--accent)]/50 transition-all active:scale-95 cursor-pointer"
+              title="Dengarkan pelafalan kalimat bahasa Jepang"
+              aria-label="Putar audio kalimat"
+            >
+              <Volume2 className="w-4 h-4 text-[var(--accent)]" />
+              <span className="text-xs font-bold hidden sm:inline">Audio</span>
+            </button>
+          </div>
         )}
       </div>
 

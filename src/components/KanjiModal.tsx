@@ -16,7 +16,8 @@ import {
   Check, 
   Award,
   Star,
-  Info
+  Info,
+  Languages
 } from 'lucide-react';
 import { KanjiItem, KanjiSentenceExample } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
@@ -29,7 +30,14 @@ import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
 import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { JUKUGO_DATA } from '../data/jukugoAndRadicalsData';
 import { EXPANDED_JUKUGO_DATA } from '../data/jukugoExpandedData';
+import { KOTOBA_DATA } from '../data/kotobaData';
 import { recordKanjiAttempt } from '../utils/kanjiProgressService';
+import { kanaToRomaji } from '../utils/kanaToRomaji';
+import {
+  applyFuriganaPreference,
+  FURIGANA_CHANGED_EVENT,
+  getStoredFuriganaPreference,
+} from '../utils/furiganaService';
 import { ItemNavigationButtons } from './common/ItemNavigationButtons';
 import { PersonalNoteBox } from './common/PersonalNoteBox';
 
@@ -77,6 +85,20 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
   });
   const [quizSelection, setQuizSelection] = useState<string | null>(null);
   const [quizChecked, setQuizChecked] = useState(false);
+  const [showFurigana, setShowFurigana] = useState<boolean>(() => getStoredFuriganaPreference());
+
+  useEffect(() => {
+    const sync = () => setShowFurigana(getStoredFuriganaPreference());
+    window.addEventListener(FURIGANA_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(FURIGANA_CHANGED_EVENT, sync);
+  }, []);
+
+  const handleToggleFurigana = () => {
+    sound.playClick();
+    const next = !showFurigana;
+    setShowFurigana(next);
+    applyFuriganaPreference(next);
+  };
 
   const isKanjiFavorite = favoriteIds.includes(kanji.id);
   const toggleKanjiFavorite = () => {
@@ -93,24 +115,73 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
   };
 
   const relatedJukugo = React.useMemo(() => {
-    const base = (kanji.examples || []).map((ex) => ({
-      word: ex.word,
-      reading: ex.reading,
-      meaning: ex.meaning,
-      source: 'KANJIDIC2 / JMdict',
-    }));
-    const seen = new Set(base.map((b) => b.word));
+    const kotobaMap = new Map<string, string>();
+    for (const w of KOTOBA_DATA) {
+      if (w.kanji && w.arti && !kotobaMap.has(w.kanji)) kotobaMap.set(w.kanji, w.arti);
+    }
+    const jukugoMap = new Map<string, { meaningId: string; meaningEn: string; exampleJp?: string; exampleId?: string; level?: string; type?: string }>();
+    for (const j of [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA]) {
+      if (!jukugoMap.has(j.word)) {
+        jukugoMap.set(j.word, {
+          meaningId: j.meaningId,
+          meaningEn: j.meaningEn,
+          exampleJp: j.exampleJp,
+          exampleId: j.exampleId,
+          level: j.level,
+          type: j.type,
+        });
+      }
+    }
+
+    const base: Array<{
+      word: string;
+      reading: string;
+      romaji: string;
+      meaningId: string;
+      meaningEn: string;
+      level?: string;
+      type?: string;
+      exampleJp?: string;
+      exampleId?: string;
+    }> = [];
+    const seen = new Set<string>();
+
+    for (const ex of kanji.examples || []) {
+      if (seen.has(ex.word)) continue;
+      seen.add(ex.word);
+      const extra = jukugoMap.get(ex.word);
+      const idMeaning = kotobaMap.get(ex.word) || (extra?.meaningId && extra.meaningId !== extra.meaningEn ? extra.meaningId : '');
+      base.push({
+        word: ex.word,
+        reading: ex.reading,
+        romaji: kanaToRomaji(ex.reading),
+        meaningId: idMeaning || ex.meaning,
+        meaningEn: extra?.meaningEn || ex.meaning,
+        level: extra?.level || kanji.jlpt,
+        type: extra?.type,
+        exampleJp: extra?.exampleJp,
+        exampleId: extra?.exampleId,
+      });
+    }
+
     for (const item of [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA]) {
       if (item.word.includes(kanji.kanji) && !seen.has(item.word)) {
         seen.add(item.word);
+        const reading = item.furigana || item.hiragana;
+        const idMeaning = kotobaMap.get(item.word) || item.meaningId;
         base.push({
           word: item.word,
-          reading: item.furigana || item.hiragana,
-          meaning: item.meaningId,
-          source: item.source || 'JMdict',
+          reading,
+          romaji: kanaToRomaji(reading),
+          meaningId: idMeaning,
+          meaningEn: item.meaningEn,
+          level: item.level,
+          type: item.type,
+          exampleJp: item.exampleJp,
+          exampleId: item.exampleId,
         });
       }
-      if (base.length >= 8) break;
+      if (base.length >= 10) break;
     }
     return base;
   }, [kanji]);
@@ -384,17 +455,31 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
         <div className="h-1.5 w-full bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--bg-elevated)] to-[var(--primary)]"></div>
 
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--primary)]/20 bg-[var(--bg-sidebar)]/80">
-          <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/30 text-xs font-black uppercase tracking-wider shadow-xs font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 py-3.5 border-b border-[var(--border)] bg-[var(--bg-sidebar)]">
+          <div className="flex items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/35 text-xs font-bold uppercase tracking-wider font-mono">
               {kanji.jlpt} · #{kanji.id}
             </span>
-            <span className="text-xs font-bold text-[var(--text-muted)]">
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">
               Kategori: {kanji.category}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleFurigana}
+              aria-pressed={showFurigana}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                showFurigana
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-[var(--border)]'
+              }`}
+              title="Tampilkan atau sembunyikan Furigana"
+            >
+              <Languages className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Furigana {showFurigana ? 'ON' : 'OFF'}</span>
+            </button>
             <button
               type="button"
               onClick={toggleKanjiFavorite}
@@ -519,6 +604,11 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                     <p className="font-mono text-lg font-black text-[var(--text-primary)] tracking-wider mt-0.5">
                       {kanji.onyomi || '—'}
                     </p>
+                    {kanji.onyomi && kanji.onyomi !== '-' && kanji.onyomi !== '—' && (
+                      <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">
+                        Romaji: {kanaToRomaji(kanji.onyomi)}
+                      </p>
+                    )}
                   </div>
 
                   {kanji.onyomi && kanji.onyomi !== '—' && (
@@ -542,6 +632,11 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                     <p className="font-mono text-lg font-black text-[var(--text-primary)] tracking-wider mt-0.5">
                       {kanji.kunyomi || '—'}
                     </p>
+                    {kanji.kunyomi && kanji.kunyomi !== '-' && kanji.kunyomi !== '—' && (
+                      <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">
+                        Romaji: {kanaToRomaji(kanji.kunyomi)}
+                      </p>
+                    )}
                   </div>
 
                   {kanji.kunyomi && kanji.kunyomi !== '—' && (
@@ -1070,25 +1165,61 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
                 {relatedJukugo.length === 0 ? (
                   <p className="text-xs text-[var(--text-secondary)]">Belum ada jukugo terhubung untuk karakter ini.</p>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
                     {relatedJukugo.map((ex, idx) => (
                       <div 
                         key={idx}
-                        className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 hover:border-[var(--primary)]/40 flex items-center justify-between transition-colors shadow-xs"
+                        className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/50 flex flex-col justify-between gap-3 transition-colors shadow-xs"
                       >
-                        <div>
-                          <div className="text-lg font-black text-[var(--text-primary)] mb-1">
-                            <FuriganaText text={ex.word} reading={ex.reading} />
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="text-xl sm:text-2xl font-black text-[var(--text-primary)] leading-snug">
+                              <FuriganaText text={ex.word} reading={ex.reading} />
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[var(--text-secondary)]">
+                              <span className="font-japanese">{ex.reading}</span>
+                              {ex.romaji && (
+                                <span className="font-mono text-[var(--text-muted)]">· {ex.romaji}</span>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-xs text-[var(--text-muted)] font-medium">{ex.meaning}</p>
+
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(ex.word)}
+                            className="p-2.5 rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border)] transition-colors shrink-0 cursor-pointer"
+                            title="Dengarkan kata"
+                            aria-label={`Dengarkan ${ex.word}`}
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
                         </div>
-                        <button
-                          onClick={() => speakJapanese(ex.word)}
-                          className="p-2 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/20 transition-colors shadow-2xs"
-                          title="Dengarkan kata"
-                        >
-                          <Volume2 className="w-4 h-4" />
-                        </button>
+
+                        <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-1 text-xs">
+                          <p className="text-[var(--text-primary)] leading-relaxed">
+                            <span className="font-bold text-[var(--accent)] mr-1.5">ID:</span>
+                            <span>{ex.meaningId}</span>
+                          </p>
+                          <p className="text-[var(--text-secondary)] leading-relaxed">
+                            <span className="font-bold text-[var(--text-muted)] mr-1.5">EN:</span>
+                            <span>{ex.meaningEn}</span>
+                          </p>
+                        </div>
+
+                        {(ex.level || ex.type) && (
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-[var(--text-muted)]">
+                            {ex.level && (
+                              <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)]">
+                                {ex.level}
+                              </span>
+                            )}
+                            {ex.type && (
+                              <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)]">
+                                {ex.type}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
