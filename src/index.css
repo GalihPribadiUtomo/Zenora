@@ -831,9 +831,9 @@ html.hide-furigana ruby rt {
 /* ========== JAPANESE TEXT SIZE PREFERENCE ========== */
 html[data-jp-size="large"] .kanji-font,
 html[data-jp-size="large"] .japanese-text {
-  font-size: 1.12em;
+  zoom: 1.12;
 }
 html[data-jp-size="xlarge"] .kanji-font,
 html[data-jp-size="xlarge"] .japanese-text {
-  font-size: 1.25em;
+  zoom: 1.24;
 }
