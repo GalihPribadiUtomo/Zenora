@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   PenTool,
   Sparkles,
   Volume2,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -26,6 +27,10 @@ import { LISTENING_EXERCISES, READING_PASSAGES } from '../data/skillCentersData'
 import { QUESTION_BANK_DATA } from '../data/questionBankData';
 import { speakJapanese, sound } from '../utils/audio';
 import { FuriganaText } from './FuriganaText';
+
+const KanjiStrokeViewer = lazy(() =>
+  import('./KanjiStrokeViewer').then((m) => ({ default: m.KanjiStrokeViewer }))
+);
 
 type LevelCategoryTab =
   | 'overview'
@@ -56,6 +61,12 @@ export const JlptLearningCenter: React.FC = () => {
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [showReadingTranslation, setShowReadingTranslation] = useState<Record<string, boolean>>({});
   const [showListeningTranscript, setShowListeningTranscript] = useState<Record<string, boolean>>({});
+  const [activeStrokeKanji, setActiveStrokeKanji] = useState<{
+    kanji: string;
+    strokeCount: number;
+    meaningId: string;
+    strokeOrderGuide: string[];
+  } | null>(null);
 
   const toggleCompleted = (itemId: string) => {
     sound.playClick();
@@ -425,6 +436,27 @@ export const JlptLearningCenter: React.FC = () => {
                   )}
                   <p className="text-[11px] text-[var(--text-muted)] pt-1">{k.usageNote}</p>
                 </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setActiveStrokeKanji({
+                        kanji: k.kanji,
+                        strokeCount: k.strokeCount,
+                        meaningId: k.meaningId,
+                        strokeOrderGuide: (k.strokeOrderGuide ?? [])
+                          .map((s) => s ?? '')
+                          .filter((s) => s.length > 0),
+                      });
+                    }}
+                    className="px-3 py-1.5 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] border border-[var(--border)] text-[11px] font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <PenTool className="w-3 h-3 text-[var(--accent)]" />
+                    <span>Cara Nulis &amp; Goresan</span>
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -719,6 +751,63 @@ export const JlptLearningCenter: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Stroke Order & Cara Nulis Modal */}
+      {activeStrokeKanji && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Cara Nulis Kanji ${activeStrokeKanji.kanji}`}
+          onClick={() => setActiveStrokeKanji(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-hover-shadow)] p-5 sm:p-6 space-y-4 text-left animate-modal-pop max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-black text-[var(--text-primary)] font-['Manrope']">
+                  Cara Nulis Kanji 「{activeStrokeKanji.kanji}」 ({activeStrokeKanji.strokeCount} Goresan)
+                </h3>
+                <p className="text-xs text-[var(--text-secondary)]">{activeStrokeKanji.meaningId}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveStrokeKanji(null)}
+                className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-secondary)] cursor-pointer"
+                aria-label="Tutup"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <Suspense
+              fallback={
+                <div className="p-6 text-center text-xs text-[var(--text-secondary)]">
+                  Memuat animasi urutan goresan...
+                </div>
+              }
+            >
+              <KanjiStrokeViewer
+                kanji={activeStrokeKanji.kanji}
+                strokeCount={activeStrokeKanji.strokeCount}
+              />
+            </Suspense>
+
+            {activeStrokeKanji.strokeOrderGuide.length > 0 && (
+              <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-1 text-xs">
+                <p className="font-bold text-[var(--text-primary)]">Langkah Penulisan:</p>
+                {activeStrokeKanji.strokeOrderGuide.map((step, i) => (
+                  <p key={i} className="text-[var(--text-secondary)]">
+                    • {step}
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

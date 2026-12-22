@@ -339,6 +339,9 @@ test('JLPT Learning Center (N5-N1) provides all 5 levels, expanded N3-N1 Kanji/V
   assert.match(center, /zenora_jlpt_completed_v1/);
   assert.match(center, /Panduan Urutan Goresan/);
 
+  const kanjiSec = fs.readFileSync(path.join(root, 'src/components/KanjiSection.tsx'), 'utf8');
+  assert.match(kanjiSec, /ADVANCED_KANJI_ITEMS/);
+
   const skills = fs.readFileSync(path.join(root, 'src/components/SkillCentersSection.tsx'), 'utf8');
   assert.match(skills, /JLPT Center \(N5–N1\)/);
 });

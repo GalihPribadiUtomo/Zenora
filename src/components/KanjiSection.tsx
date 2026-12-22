@@ -5,6 +5,7 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
+import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
 import { KanjiItem, JLPTLevel, KanjiCategory } from '../types';
 import { sound } from '../utils/audio';
 
@@ -25,40 +26,42 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
 
+  const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS];
+
   // JLPT Level cards data with Palet 04 Midnight Navy styling
   const levels = [
     { 
       level: 'N5', 
       name: 'Pemula', 
-      count: KANJI_DATA.filter(k => k.jlpt === 'N5').length, 
+      count: allKanji.filter(k => k.jlpt === 'N5').length, 
       color: 'from-[var(--bg-surface)] to-[var(--bg-elevated)]', 
       bg: 'bg-[var(--bg-elevated)] text-[var(--primary)]' 
     },
     { 
       level: 'N4', 
       name: 'Dasar', 
-      count: KANJI_DATA.filter(k => k.jlpt === 'N4').length, 
+      count: allKanji.filter(k => k.jlpt === 'N4').length, 
       color: 'from-[var(--primary-deep)] to-[var(--primary)]', 
       bg: 'bg-[var(--bg-surface)] text-[var(--primary)]' 
     },
     { 
       level: 'N3', 
       name: 'Menengah', 
-      count: KANJI_DATA.filter(k => k.jlpt === 'N3').length, 
+      count: allKanji.filter(k => k.jlpt === 'N3').length, 
       color: 'from-[var(--bg-elevated)] to-[var(--primary)]', 
       bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]' 
     },
     { 
       level: 'N2', 
       name: 'Menengah Atas', 
-      count: KANJI_DATA.filter(k => k.jlpt === 'N2').length, 
+      count: allKanji.filter(k => k.jlpt === 'N2').length, 
       color: 'from-[var(--bg-surface)] to-[var(--bg-elevated)]', 
       bg: 'bg-[var(--bg-sidebar)] text-[var(--text-primary)]' 
     },
     { 
       level: 'N1', 
       name: 'Mahir', 
-      count: KANJI_DATA.filter(k => k.jlpt === 'N1').length, 
+      count: allKanji.filter(k => k.jlpt === 'N1').length, 
       color: 'from-[var(--bg-surface)] via-[var(--bg-elevated)] to-[var(--primary)]', 
       bg: 'bg-[var(--bg-elevated)] text-[var(--primary)]' 
     },
@@ -81,7 +84,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   ];
 
   // Filter Kanji
-  const filteredKanji = KANJI_DATA.filter((k) => {
+  const filteredKanji = allKanji.filter((k) => {
     const matchesLevel = selectedLevel === 'ALL' || k.jlpt === selectedLevel;
     const matchesCat = selectedCategory === 'Semua' || k.category === selectedCategory;
     const matchesBab = selectedBab === 'ALL' || k.bab === selectedBab;
@@ -103,13 +106,13 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-black uppercase tracking-wider mb-2 font-mono">
-              Kanji Hub · {KANJI_DATA.length} Kanji Lengkap N5 & N4
+              Kanji Hub · {allKanji.length} Kanji N5 – N1
             </div>
             <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight flex items-center gap-3 font-['Manrope']">
               Kanji · 漢字
             </h1>
             <p className="text-[var(--text-muted)] text-sm mt-1">
-              Pelajari {KANJI_DATA.length} Kanji dengan panduan cara nulis berurutan, sistem bacaan lengkap Onyomi & Kunyomi, dan kanvas jiplak interaktif.
+              Pelajari {allKanji.length} Kanji (N5–N1) dengan panduan cara nulis berurutan, sistem bacaan lengkap Onyomi & Kunyomi, dan kanvas jiplak interaktif.
             </p>
           </div>
 
@@ -140,7 +143,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
               onClick={() => setSelectedLevel('ALL')}
               className="text-xs font-bold text-[var(--primary)] hover:text-[var(--text-primary)] transition-colors"
             >
-              Lihat Semua Level ({KANJI_DATA.length} Kanji)
+              Lihat Semua Level ({allKanji.length} Kanji)
             </button>
           )}
         </div>
@@ -148,7 +151,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
           {levels.map((lvl) => {
             const isSelected = selectedLevel === lvl.level;
-            const learnedInLevel = KANJI_DATA.filter(k => k.jlpt === lvl.level && learnedKanjiIds.includes(k.id)).length;
+            const learnedInLevel = allKanji.filter(k => k.jlpt === lvl.level && learnedKanjiIds.includes(k.id)).length;
             const totalInLevel = lvl.count;
 
             return (
