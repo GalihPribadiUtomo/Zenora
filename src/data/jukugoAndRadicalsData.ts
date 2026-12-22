@@ -1,4 +1,4 @@
-export type JukugoType = 'Nijijukugo (2 Kanji)' | 'Sanjijukugo (3 Kanji)' | 'Yojijukugo (4 Kanji)' | 'Okurigana / Khusus';
+export type JukugoType = 'Nijijukugo (2 Kanji)' | 'Sanjijukugo (3 Kanji)' | 'Yojijukugo (4 Kanji)' | 'Jukugo (5+ Kanji)' | 'Okurigana / Khusus';
 
 export interface JukugoItem {
   id: string;

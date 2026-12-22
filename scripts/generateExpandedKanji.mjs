@@ -58,61 +58,94 @@ function pickPriorityWords(ch, max = 2) {
 const expandedKanji = [];
 let nextId = 2001;
 
-for (const lvlNum of [3, 2, 1]) {
-  const chars = kd
-    .getJlpt(lvlNum)
-    .map((c) => kd.get(c))
-    .filter(Boolean)
-    .sort((a, b) => (a.freq_mainichi_shinbun || 9999) - (b.freq_mainichi_shinbun || 9999));
+const jlpt3Chars = kd.getJlpt(3).map((c) => kd.get(c)).filter(Boolean);
+const jlpt2Chars = kd.getJlpt(2).map((c) => kd.get(c)).filter(Boolean);
+const jlpt1Chars = kd.getJlpt(1).map((c) => kd.get(c)).filter(Boolean);
+const jouyouChars = [1, 2, 3, 4, 5, 6, 8]
+  .flatMap((g) => kd.getGrade(g))
+  .map((c) => kd.get(c))
+  .filter(Boolean)
+  .sort((a, b) => (a.freq_mainichi_shinbun || 9999) - (b.freq_mainichi_shinbun || 9999));
 
-  for (const info of chars) {
-    if (existingKanji.has(info.kanji)) continue;
-    existingKanji.add(info.kanji);
-    allKanjiChars.add(info.kanji);
+function buildKanjiEntry(info, jlptLevel) {
+  const on = (info.on_readings || []).join('・') || '-';
+  const kun = (info.kun_readings || []).join('・') || '-';
+  const meaningEn = (info.meanings || []).slice(0, 3).join(', ') || info.heisig_en || '-';
+  const examples = pickPriorityWords(info.kanji, 2);
+  const primaryReading = (info.kun_readings?.[0] || info.on_readings?.[0] || '').replace(/\./g, '');
+  const lvlNum = Number(jlptLevel.replace('N', ''));
 
-    const on = (info.on_readings || []).join('・') || '-';
-    const kun = (info.kun_readings || []).join('・') || '-';
-    const meaningEn = (info.meanings || []).slice(0, 3).join(', ') || info.heisig_en || '-';
-    const examples = pickPriorityWords(info.kanji, 2);
-    const primaryReading = (info.kun_readings?.[0] || info.on_readings?.[0] || '').replace(/\./g, '');
+  return {
+    id: nextId++,
+    kanji: info.kanji,
+    reading: primaryReading,
+    meaning: meaningEn,
+    meaningEn,
+    strokeCount: info.stroke_count || 1,
+    onyomi: on,
+    kunyomi: kun,
+    jlpt: jlptLevel,
+    category: 'Sifat & Keadaan',
+    bab: lvlNum === 3 ? 51 : lvlNum === 2 ? 52 : 53,
+    ...(info.grade ? { grade: info.grade } : {}),
+    ...(info.freq_mainichi_shinbun ? { freq: info.freq_mainichi_shinbun } : {}),
+    ...(info.name_readings?.length ? { nameReadings: info.name_readings.slice(0, 5) } : {}),
+    sourceStatus: examples.length > 0 && on !== '-' ? 'VERIFIED' : 'PARTIAL',
+    strokeRules: `Referensi KANJIDIC2 & KanjiVG (${info.stroke_count || 1} goresan).`,
+    examples,
+  };
+}
 
-    expandedKanji.push({
-      id: nextId++,
-      kanji: info.kanji,
-      reading: primaryReading,
-      meaning: meaningEn,
-      meaningEn,
-      strokeCount: info.stroke_count || 1,
-      onyomi: on,
-      kunyomi: kun,
-      jlpt: `N${lvlNum}`,
-      category: 'Sifat & Keadaan',
-      bab: lvlNum === 3 ? 51 : lvlNum === 2 ? 52 : 53,
-      ...(info.grade ? { grade: info.grade } : {}),
-      ...(info.freq_mainichi_shinbun ? { freq: info.freq_mainichi_shinbun } : {}),
-      ...(info.name_readings?.length ? { nameReadings: info.name_readings.slice(0, 5) } : {}),
-      sourceStatus: examples.length > 0 && on !== '-' ? 'VERIFIED' : 'PARTIAL',
-      strokeRules: `Referensi KANJIDIC2 & KanjiVG (${info.stroke_count || 1} goresan).`,
-      examples,
-    });
-  }
+let n3Count = 0;
+for (const info of [...jlpt3Chars, ...jouyouChars.filter((c) => (c.grade || 9) <= 4)]) {
+  if (n3Count >= 365) break;
+  if (existingKanji.has(info.kanji)) continue;
+  existingKanji.add(info.kanji);
+  allKanjiChars.add(info.kanji);
+  expandedKanji.push(buildKanjiEntry(info, 'N3'));
+  n3Count++;
+}
+
+let n2Count = 0;
+for (const info of [...jlpt2Chars, ...jouyouChars.filter((c) => (c.grade || 9) <= 6)]) {
+  if (n2Count >= 420) break;
+  if (existingKanji.has(info.kanji)) continue;
+  existingKanji.add(info.kanji);
+  allKanjiChars.add(info.kanji);
+  expandedKanji.push(buildKanjiEntry(info, 'N2'));
+  n2Count++;
+}
+
+for (const info of [...jlpt1Chars, ...jouyouChars]) {
+  if (existingKanji.has(info.kanji)) continue;
+  existingKanji.add(info.kanji);
+  allKanjiChars.add(info.kanji);
+  expandedKanji.push(buildKanjiEntry(info, 'N1'));
 }
 
 const expandedJukugo = [];
 let jkIdx = 1;
+const jukugoTargetPerLevel = 500;
+const levelPools = {
+  5: kd.getJlpt(5),
+  4: kd.getJlpt(4),
+  3: [...kd.getJlpt(3), ...kd.getGrade(3)],
+  2: [...kd.getJlpt(2), ...kd.getGrade(5), ...kd.getGrade(6)],
+  1: [...kd.getJlpt(1), ...kd.getGrade(8)],
+};
+
 for (const lvlNum of [5, 4, 3, 2, 1]) {
-  const chars = kd
-    .getJlpt(lvlNum)
+  const chars = [...new Set(levelPools[lvlNum])]
     .map((c) => kd.get(c))
     .filter(Boolean)
     .sort((a, b) => (a.freq_mainichi_shinbun || 9999) - (b.freq_mainichi_shinbun || 9999));
 
   let lvlCount = 0;
   for (const info of chars) {
-    if (lvlCount >= 120) break;
-    const words = pickPriorityWords(info.kanji, 2);
+    if (lvlCount >= jukugoTargetPerLevel) break;
+    const words = pickPriorityWords(info.kanji, 4);
     for (const w of words) {
-      if (lvlCount >= 120) break;
+      if (lvlCount >= jukugoTargetPerLevel) break;
       if (existingJukugo.has(w.word)) continue;
       existingJukugo.add(w.word);
       const len = [...w.word].length;
@@ -123,7 +156,7 @@ for (const lvlNum of [5, 4, 3, 2, 1]) {
         hiragana: w.reading,
         romaji: w.reading,
         level: `N${lvlNum}`,
-        type: len === 2 ? 'Nijijukugo (2 Kanji)' : len === 3 ? 'Sanjijukugo (3 Kanji)' : 'Yojijukugo (4 Kanji)',
+        type: len === 2 ? 'Nijijukugo (2 Kanji)' : len === 3 ? 'Sanjijukugo (3 Kanji)' : len === 4 ? 'Yojijukugo (4 Kanji)' : 'Jukugo (5+ Kanji)',
         partOfSpeech: 'Kata Benda / Umum',
         meaningId: w.meaning,
         meaningEn: w.meaning,
@@ -131,7 +164,7 @@ for (const lvlNum of [5, 4, 3, 2, 1]) {
         constituentNote: `Gabungan karakter ${[...w.word].join(' + ')}.`,
         exampleJp: `${w.word}（${w.reading}）`,
         exampleId: w.meaning,
-        usageNote: 'Kosakata gabungan terverifikasi JMdict (prioritas umum).',
+        usageNote: 'Kosakata gabungan terverifikasi JMdict.',
         source: 'JMdict / KANJIDIC2',
         status: 'VERIFIED',
       });
@@ -162,9 +195,26 @@ fs.writeFileSync(
   'src/data/kanjiExpandedN3toN1.ts',
   `import type { KanjiItem } from '../types';\nimport { EXPANDED_KANJI_N3_N2 } from './kanjiExpandedN3N2';\nimport { EXPANDED_KANJI_N1_A } from './kanjiExpandedN1A';\nimport { EXPANDED_KANJI_N1_B } from './kanjiExpandedN1B';\n\nexport const EXPANDED_KANJI_N3_N1: KanjiItem[] = [\n  ...EXPANDED_KANJI_N3_N2,\n  ...EXPANDED_KANJI_N1_A,\n  ...EXPANDED_KANJI_N1_B,\n];\n`
 );
+const jkThird = Math.ceil(expandedJukugo.length / 3);
+const jkPart1 = expandedJukugo.slice(0, jkThird);
+const jkPart2 = expandedJukugo.slice(jkThird, jkThird * 2);
+const jkPart3 = expandedJukugo.slice(jkThird * 2);
+
+fs.writeFileSync(
+  'src/data/jukugoExpandedPart1.ts',
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_PART1: JukugoItem[] = ${JSON.stringify(jkPart1)};\n`
+);
+fs.writeFileSync(
+  'src/data/jukugoExpandedPart2.ts',
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_PART2: JukugoItem[] = ${JSON.stringify(jkPart2)};\n`
+);
+fs.writeFileSync(
+  'src/data/jukugoExpandedPart3.ts',
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_PART3: JukugoItem[] = ${JSON.stringify(jkPart3)};\n`
+);
 fs.writeFileSync(
   'src/data/jukugoExpandedData.ts',
-  `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_DATA: JukugoItem[] = ${JSON.stringify(expandedJukugo)};\n`
+  `import type { JukugoItem } from './jukugoAndRadicalsData';\nimport { EXPANDED_JUKUGO_PART1 } from './jukugoExpandedPart1';\nimport { EXPANDED_JUKUGO_PART2 } from './jukugoExpandedPart2';\nimport { EXPANDED_JUKUGO_PART3 } from './jukugoExpandedPart3';\n\nexport const EXPANDED_JUKUGO_DATA: JukugoItem[] = [\n  ...EXPANDED_JUKUGO_PART1,\n  ...EXPANDED_JUKUGO_PART2,\n  ...EXPANDED_JUKUGO_PART3,\n];\n`
 );
 
 // Generate 16 KanjiVG stroke order shards in public/kanji-strokes/ for all 2,218 Kanji

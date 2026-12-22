@@ -45,6 +45,15 @@ export default defineConfig({
           if (id.includes('kanjiExpandedN3toN1')) {
             return 'data-kanji-n3-n1';
           }
+          if (id.includes('jukugoExpandedPart1')) {
+            return 'data-jukugo-1';
+          }
+          if (id.includes('jukugoExpandedPart2')) {
+            return 'data-jukugo-2';
+          }
+          if (id.includes('jukugoExpandedPart3')) {
+            return 'data-jukugo-3';
+          }
           if (id.includes('jukugoExpandedData')) {
             return 'data-jukugo';
           }
