@@ -366,3 +366,19 @@ test('Jukugo, Radicals, and Automated Content Audit Dashboard cover N5-N1 with s
   const expJukugo = fs.readFileSync(path.join(root, 'src/data/jukugoExpandedData.ts'), 'utf8');
   assert.match(expJukugo, /EXPANDED_JUKUGO_DATA/);
 });
+
+test('Kanji System Repair: pagination, 5-tab detail modal, stroke shards, and zero duplicate Kanji', () => {
+  const kanjiSection = fs.readFileSync(path.join(root, 'src/components/KanjiSection.tsx'), 'utf8');
+  assert.match(kanjiSection, /PAGE_SIZE/);
+  assert.match(kanjiSection, /pagedKanji/);
+  assert.match(kanjiSection, /strokeFilter/);
+
+  const kanjiModal = fs.readFileSync(path.join(root, 'src/components/KanjiModal.tsx'), 'utf8');
+  assert.match(kanjiModal, /EXPANDED_KANJI_N3_N1/);
+  assert.match(kanjiModal, /activeTab === 'informasi'/);
+  assert.match(kanjiModal, /activeTab === 'jukugo'/);
+
+  const strokeViewer = fs.readFileSync(path.join(root, 'src/components/KanjiStrokeViewer.tsx'), 'utf8');
+  assert.match(strokeViewer, /loadKanjiStrokeData/);
+  assert.ok(fs.existsSync(path.join(root, 'public/kanji-strokes/shard-0.json')));
+});

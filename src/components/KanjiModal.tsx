@@ -25,6 +25,8 @@ import { getKanjiSentences } from '../data/kanjiSentencesData';
 import { SentenceCard } from './SentenceCard';
 import { FuriganaText } from './FuriganaText';
 import { KANJI_DATA } from '../data/kanjiData';
+import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
+import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { JUKUGO_DATA } from '../data/jukugoAndRadicalsData';
 import { EXPANDED_JUKUGO_DATA } from '../data/jukugoExpandedData';
 import { recordKanjiAttempt } from '../utils/kanjiProgressService';
@@ -131,7 +133,10 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
   }, [kanji?.id]);
 
   // Navigation context
-  const activeKanjiList = (kanjiList && kanjiList.length > 0) ? kanjiList : KANJI_DATA;
+  const activeKanjiList =
+    kanjiList && kanjiList.length > 0
+      ? kanjiList
+      : [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1];
   const currentIndex = activeKanjiList.findIndex(k => k.id === kanji.id);
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex !== -1 && currentIndex < activeKanjiList.length - 1;

@@ -67,6 +67,17 @@ const jouyouChars = [1, 2, 3, 4, 5, 6, 8]
   .filter(Boolean)
   .sort((a, b) => (a.freq_mainichi_shinbun || 9999) - (b.freq_mainichi_shinbun || 9999));
 
+function getKvgStrokeCount(ch) {
+  const cp = ch.codePointAt(0);
+  if (!cp) return null;
+  const hex = cp.toString(16).padStart(5, '0');
+  const svgPath = path.join('node_modules/@madcat/kanjivg/dist/main', `${hex}.svg`);
+  if (!fs.existsSync(svgPath)) return null;
+  const svg = fs.readFileSync(svgPath, 'utf8');
+  const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)];
+  return paths.length > 0 ? paths.length : null;
+}
+
 function buildKanjiEntry(info, jlptLevel) {
   const on = (info.on_readings || []).join('・') || '-';
   const kun = (info.kun_readings || []).join('・') || '-';
@@ -74,6 +85,8 @@ function buildKanjiEntry(info, jlptLevel) {
   const examples = pickPriorityWords(info.kanji, 2);
   const primaryReading = (info.kun_readings?.[0] || info.on_readings?.[0] || '').replace(/\./g, '');
   const lvlNum = Number(jlptLevel.replace('N', ''));
+  const kvgCount = getKvgStrokeCount(info.kanji);
+  const finalStrokeCount = kvgCount || info.stroke_count || 1;
 
   return {
     id: nextId++,
@@ -81,7 +94,7 @@ function buildKanjiEntry(info, jlptLevel) {
     reading: primaryReading,
     meaning: meaningEn,
     meaningEn,
-    strokeCount: info.stroke_count || 1,
+    strokeCount: finalStrokeCount,
     onyomi: on,
     kunyomi: kun,
     jlpt: jlptLevel,
@@ -91,7 +104,7 @@ function buildKanjiEntry(info, jlptLevel) {
     ...(info.freq_mainichi_shinbun ? { freq: info.freq_mainichi_shinbun } : {}),
     ...(info.name_readings?.length ? { nameReadings: info.name_readings.slice(0, 5) } : {}),
     sourceStatus: examples.length > 0 && on !== '-' ? 'VERIFIED' : 'PARTIAL',
-    strokeRules: `Referensi KANJIDIC2 & KanjiVG (${info.stroke_count || 1} goresan).`,
+    strokeRules: `Referensi KANJIDIC2 & KanjiVG (${finalStrokeCount} goresan).`,
     examples,
   };
 }

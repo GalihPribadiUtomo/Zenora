@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   Search, 
   PenTool, 
-  CheckCircle2
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
@@ -29,8 +31,18 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'unlearned' | 'mastered' | 'review'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const PAGE_SIZE = 60;
 
-  const allKanji = useMemo(() => [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1], []);
+  const allKanji = useMemo(() => {
+    const merged = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1];
+    const seen = new Set<string>();
+    return merged.filter((item) => {
+      if (seen.has(item.kanji)) return false;
+      seen.add(item.kanji);
+      return true;
+    });
+  }, []);
   const progressMap = useMemo(() => loadKanjiProgressMap(), [learnedKanjiIds]);
   const progressSummary = useMemo(
     () => getKanjiProgressSummary(allKanji.length, learnedKanjiIds),
@@ -132,6 +144,14 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
       );
     return matchesLevel && matchesCat && matchesBab && matchesStroke && matchesStatus && matchesSearch;
   });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedLevel, selectedCategory, selectedBab, strokeFilter, statusFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredKanji.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedKanji = filteredKanji.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
     <div className="space-y-8 text-left pb-16">
@@ -335,7 +355,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           </button>
 
           {categories.map((cat) => {
-            const count = KANJI_DATA.filter(k => k.category === cat && (selectedLevel === 'ALL' || k.jlpt === selectedLevel)).length;
+            const count = allKanji.filter(k => k.category === cat && (selectedLevel === 'ALL' || k.jlpt === selectedLevel)).length;
             if (count === 0 && selectedLevel !== 'ALL') return null;
 
             return (
@@ -475,8 +495,28 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           </div>
         </div>
 
+        {filteredKanji.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] text-center space-y-3">
+            <p className="text-sm font-bold text-[var(--text-primary)]">Tidak ada Kanji yang cocok dengan filter saat ini.</p>
+            <p className="text-xs text-[var(--text-secondary)]">Coba ubah kata kunci pencarian, level JLPT, atau rentang goresan.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedLevel('ALL');
+                setSelectedCategory('Semua');
+                setSelectedBab('ALL');
+                setStrokeFilter('ALL');
+                setStatusFilter('ALL');
+                setSearchQuery('');
+              }}
+              className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-bold cursor-pointer"
+            >
+              Reset Semua Filter
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
-          {filteredKanji.map((kanji) => {
+          {pagedKanji.map((kanji) => {
             const isLearned = learnedKanjiIds.includes(kanji.id);
 
             return (
@@ -571,6 +611,37 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
             );
           })}
         </div>
+        )}
+
+        {/* Pagination Controls */}
+        {filteredKanji.length > PAGE_SIZE && (
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <span className="text-xs text-[var(--text-secondary)]">
+              Halaman <strong className="text-[var(--text-primary)]">{safePage}</strong> dari{' '}
+              <strong className="text-[var(--text-primary)]">{totalPages}</strong> ({filteredKanji.length} Kanji)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Sebelumnya</span>
+              </button>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] disabled:opacity-40 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Berikutnya</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* CREDITS & DATA SOURCES */}
