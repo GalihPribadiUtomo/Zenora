@@ -20,10 +20,12 @@ import {
   JLPT_LEVEL_META,
   JlptCurriculumLevel,
 } from '../data/jlptN3toN1Data';
+import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KANJI_DATA } from '../data/kanjiData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { JUKUGO_DATA, RADICAL_DATA } from '../data/jukugoAndRadicalsData';
+import { EXPANDED_JUKUGO_DATA } from '../data/jukugoExpandedData';
 import { LISTENING_EXERCISES, READING_PASSAGES } from '../data/skillCentersData';
 import { QUESTION_BANK_DATA } from '../data/questionBankData';
 import { speakJapanese, sound } from '../utils/audio';
@@ -82,13 +84,16 @@ export const JlptLearningCenter: React.FC = () => {
   };
 
   // Compute real counts per level from actual datasets
+  const allJukugo = useMemo(() => [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA], []);
+
   const levelSummaries = useMemo(() => {
     return JLPT_LEVEL_META.map((meta) => {
       const lvl = meta.level;
       const kanjiCount =
         lvl === 'N5' || lvl === 'N4'
           ? KANJI_DATA.filter((k) => k.jlpt === lvl).length
-          : JLPT_ADVANCED_KANJI.filter((k) => k.level === lvl).length;
+          : JLPT_ADVANCED_KANJI.filter((k) => k.level === lvl).length +
+            EXPANDED_KANJI_N3_N1.filter((k) => k.jlpt === lvl).length;
 
       const vocabCount =
         lvl === 'N5'
@@ -119,7 +124,7 @@ export const JlptLearningCenter: React.FC = () => {
         pct,
       };
     });
-  }, [completedIds]);
+  }, [completedIds, allJukugo]);
 
   // =========================================================================
   // LEVEL OVERVIEW HUB (N5 – N1)
@@ -241,10 +246,33 @@ export const JlptLearningCenter: React.FC = () => {
           exampleId: k.sentences?.[0]?.indonesian || k.meaning,
           usageNote: k.strokeRules || `Kanji kurikulum ${selectedLevel} (${k.strokeCount} goresan).`,
         }))
-      : JLPT_ADVANCED_KANJI.filter((k) => k.level === selectedLevel).map((k) => ({
-          ...k,
-          id: `${selectedLevel}:kanji:${k.id}`,
-        }));
+      : [
+          ...JLPT_ADVANCED_KANJI.filter((k) => k.level === selectedLevel).map((k) => ({
+            ...k,
+            id: `${selectedLevel}:kanji:${k.id}`,
+          })),
+          ...EXPANDED_KANJI_N3_N1.filter((k) => k.jlpt === selectedLevel)
+            .slice(0, 48)
+            .map((k) => ({
+              id: `${selectedLevel}:kanji:${k.id}`,
+              kanji: k.kanji,
+              theme: k.category,
+              strokeCount: k.strokeCount,
+              strokeOrderGuide: [k.strokeRules],
+              onyomi: k.onyomi,
+              kunyomi: k.kunyomi,
+              meaningId: k.meaning,
+              contextWord: k.examples?.[0]?.word || k.kanji,
+              contextReading: k.examples?.[0]?.reading || k.reading,
+              contextMeaningId: k.examples?.[0]?.meaning || k.meaning,
+              exampleJp: k.examples?.[0]
+                ? `${k.examples[0].word}（${k.examples[0].reading}）`
+                : `${k.kanji}（${k.reading}）`,
+              exampleReadingJp: k.examples?.[0]?.reading || k.reading,
+              exampleId: k.examples?.[0]?.meaning || k.meaning,
+              usageNote: k.strokeRules,
+            })),
+        ];
 
   const levelVocab =
     selectedLevel === 'N5' || selectedLevel === 'N4'
@@ -270,7 +298,7 @@ export const JlptLearningCenter: React.FC = () => {
         }));
 
   const levelGrammar = GRAMMAR_DATA.filter((g) => g.level === selectedLevel);
-  const levelJukugo = JUKUGO_DATA.filter((j) => j.level === selectedLevel);
+  const levelJukugo = allJukugo.filter((j) => j.level === selectedLevel).slice(0, 40);
   const levelReading = READING_PASSAGES.filter((r) => r.level === selectedLevel);
   const levelListening = LISTENING_EXERCISES.filter((l) => l.level === selectedLevel);
   const levelPractice = QUESTION_BANK_DATA.filter((q) => q.level === selectedLevel);

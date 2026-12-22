@@ -12,10 +12,13 @@ import {
   Compass,
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
+import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
+import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { ALL_KANA_DATA } from '../data/kanaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { JUKUGO_DATA } from '../data/jukugoAndRadicalsData';
+import { EXPANDED_JUKUGO_DATA } from '../data/jukugoExpandedData';
 import { applyCustomKotoba } from '../utils/kotobaStorage';
 import { KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
@@ -144,9 +147,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   // Filtered queries across 3 datasets
   const q = query.trim().toLowerCase();
 
+  const allKanji = useMemo(() => [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1], []);
+  const allJukugo = useMemo(() => [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA], []);
+
   const kanjiMatches = useMemo(() => {
     if (!q) return [];
-    return KANJI_DATA.filter((k) => {
+    return allKanji.filter((k) => {
       if (jlptFilter !== 'ALL' && k.jlpt !== jlptFilter) return false;
       return (
         k.kanji.toLowerCase().includes(q) ||
@@ -158,10 +164,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         k.category.toLowerCase().includes(q) ||
         k.jlpt.toLowerCase() === q ||
         (q === 'n5' && k.jlpt === 'N5') ||
-        (q === 'n4' && k.jlpt === 'N4')
+        (q === 'n4' && k.jlpt === 'N4') ||
+        (q === 'n3' && k.jlpt === 'N3') ||
+        (q === 'n2' && k.jlpt === 'N2') ||
+        (q === 'n1' && k.jlpt === 'N1')
       );
     });
-  }, [q, jlptFilter]);
+  }, [q, jlptFilter, allKanji]);
 
   const kotobaMatches = useMemo(() => {
     if (!q) return [];
@@ -218,7 +227,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const jukugoMatches = useMemo(() => {
     if (!q) return [];
-    return JUKUGO_DATA.filter(
+    return allJukugo.filter(
       (j) =>
         j.word.toLowerCase().includes(q) ||
         j.hiragana.toLowerCase().includes(q) ||
@@ -227,7 +236,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         j.meaningEn.toLowerCase().includes(q) ||
         j.level.toLowerCase() === q
     );
-  }, [q]);
+  }, [q, allJukugo]);
 
   const totalResults =
     pageMatches.length +

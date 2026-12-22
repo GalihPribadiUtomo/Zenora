@@ -10,16 +10,19 @@ import {
   JLPT_ADVANCED_VOCAB,
   JlptCurriculumLevel,
 } from '../../data/jlptN3toN1Data';
+import { EXPANDED_KANJI_N3_N1 } from '../../data/kanjiExpandedN3toN1';
 import { JUKUGO_DATA, RADICAL_DATA, SOURCE_ATTRIBUTIONS } from '../../data/jukugoAndRadicalsData';
+import { EXPANDED_JUKUGO_DATA } from '../../data/jukugoExpandedData';
 
 export const AdminContentAuditPanel: React.FC = () => {
   const audit = useMemo(() => {
-    const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS];
+    const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1];
+    const allJukugo = [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA];
     const levels: JlptCurriculumLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
     const byLevel = levels.map((lvl) => {
       const kanji = allKanji.filter((k) => k.jlpt === lvl).length;
-      const jukugo = JUKUGO_DATA.filter((j) => j.level === lvl).length;
+      const jukugo = allJukugo.filter((j) => j.level === lvl).length;
       const vocab =
         lvl === 'N5'
           ? KOTOBA_DATA.filter((w) => w.bab <= 25).length
@@ -37,15 +40,15 @@ export const AdminContentAuditPanel: React.FC = () => {
     });
 
     const missingStrokeCount = allKanji.filter((k) => !k.strokeCount || k.strokeCount <= 0).length;
-    const missingJukugoFurigana = JUKUGO_DATA.filter((j) => !j.furigana || !j.hiragana).length;
+    const missingJukugoFurigana = allJukugo.filter((j) => !j.furigana || !j.hiragana).length;
     const dupKanji = allKanji.length - new Set(allKanji.map((k) => k.kanji)).size;
-    const dupJukugo = JUKUGO_DATA.length - new Set(JUKUGO_DATA.map((j) => j.word)).size;
+    const dupJukugo = allJukugo.length - new Set(allJukugo.map((j) => j.word)).size;
 
     return {
       byLevel,
       totals: {
         kanji: allKanji.length,
-        jukugo: JUKUGO_DATA.length,
+        jukugo: allJukugo.length,
         radicals: RADICAL_DATA.length,
         vocab: KOTOBA_DATA.length + JLPT_ADVANCED_VOCAB.length,
         grammar: GRAMMAR_DATA.length,

@@ -360,4 +360,9 @@ test('Jukugo, Radicals, and Automated Content Audit Dashboard cover N5-N1 with s
 
   const admin = fs.readFileSync(path.join(root, 'src/components/admin/AdminSection.tsx'), 'utf8');
   assert.match(admin, /AdminContentAuditPanel/);
+
+  const expKanji = fs.readFileSync(path.join(root, 'src/data/kanjiExpandedN3toN1.ts'), 'utf8');
+  assert.match(expKanji, /EXPANDED_KANJI_N3_N1/);
+  const expJukugo = fs.readFileSync(path.join(root, 'src/data/jukugoExpandedData.ts'), 'utf8');
+  assert.match(expJukugo, /EXPANDED_JUKUGO_DATA/);
 });

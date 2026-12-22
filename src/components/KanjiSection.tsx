@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
+import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KanjiItem, JLPTLevel, KanjiCategory } from '../types';
 import { sound } from '../utils/audio';
 
@@ -26,7 +27,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
 
-  const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS];
+  const allKanji = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1];
 
   // JLPT Level cards data with Palet 04 Midnight Navy styling
   const levels = [
