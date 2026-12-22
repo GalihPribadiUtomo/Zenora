@@ -33,6 +33,15 @@ export default defineConfig({
           if (id.includes('kanjiDataN4B')) {
             return 'data-kanji-n4-b';
           }
+          if (id.includes('kanjiExpandedN3N2')) {
+            return 'data-kanji-n3-n2';
+          }
+          if (id.includes('kanjiExpandedN1A')) {
+            return 'data-kanji-n1-a';
+          }
+          if (id.includes('kanjiExpandedN1B')) {
+            return 'data-kanji-n1-b';
+          }
           if (id.includes('kanjiExpandedN3toN1')) {
             return 'data-kanji-n3-n1';
           }

@@ -35,7 +35,6 @@ function pickPriorityWords(ch, max = 2) {
 
 const expandedKanji = [];
 let nextId = 2001;
-const limits = { 3: 367, 2: 367, 1: 300 };
 
 for (const lvlNum of [3, 2, 1]) {
   const chars = kd
@@ -44,9 +43,7 @@ for (const lvlNum of [3, 2, 1]) {
     .filter(Boolean)
     .sort((a, b) => (a.freq_mainichi_shinbun || 9999) - (b.freq_mainichi_shinbun || 9999));
 
-  let added = 0;
   for (const info of chars) {
-    if (added >= limits[lvlNum]) break;
     if (existingKanji.has(info.kanji)) continue;
     existingKanji.add(info.kanji);
 
@@ -71,7 +68,6 @@ for (const lvlNum of [3, 2, 1]) {
       strokeRules: `Referensi KANJIDIC2 & KanjiVG (${info.stroke_count || 1} goresan).`,
       examples,
     });
-    added++;
   }
 }
 
@@ -86,10 +82,10 @@ for (const lvlNum of [5, 4, 3, 2, 1]) {
 
   let lvlCount = 0;
   for (const info of chars) {
-    if (lvlCount >= 80) break;
+    if (lvlCount >= 120) break;
     const words = pickPriorityWords(info.kanji, 2);
     for (const w of words) {
-      if (lvlCount >= 80) break;
+      if (lvlCount >= 120) break;
       if (existingJukugo.has(w.word)) continue;
       existingJukugo.add(w.word);
       const len = [...w.word].length;
@@ -117,13 +113,36 @@ for (const lvlNum of [5, 4, 3, 2, 1]) {
   }
 }
 
+const n3n2Kanji = expandedKanji.filter((k) => k.jlpt === 'N3' || k.jlpt === 'N2');
+const n1Kanji = expandedKanji.filter((k) => k.jlpt === 'N1');
+const n1Half = Math.ceil(n1Kanji.length / 2);
+const n1AKanji = n1Kanji.slice(0, n1Half);
+const n1BKanji = n1Kanji.slice(n1Half);
+
+fs.writeFileSync(
+  'src/data/kanjiExpandedN3N2.ts',
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N3_N2: KanjiItem[] = ${JSON.stringify(n3n2Kanji)};\n`
+);
+fs.writeFileSync(
+  'src/data/kanjiExpandedN1A.ts',
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_A: KanjiItem[] = ${JSON.stringify(n1AKanji)};\n`
+);
+fs.writeFileSync(
+  'src/data/kanjiExpandedN1B.ts',
+  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N1_B: KanjiItem[] = ${JSON.stringify(n1BKanji)};\n`
+);
 fs.writeFileSync(
   'src/data/kanjiExpandedN3toN1.ts',
-  `import type { KanjiItem } from '../types';\n\nexport const EXPANDED_KANJI_N3_N1: KanjiItem[] = ${JSON.stringify(expandedKanji)};\n`
+  `import type { KanjiItem } from '../types';\nimport { EXPANDED_KANJI_N3_N2 } from './kanjiExpandedN3N2';\nimport { EXPANDED_KANJI_N1_A } from './kanjiExpandedN1A';\nimport { EXPANDED_KANJI_N1_B } from './kanjiExpandedN1B';\n\nexport const EXPANDED_KANJI_N3_N1: KanjiItem[] = [\n  ...EXPANDED_KANJI_N3_N2,\n  ...EXPANDED_KANJI_N1_A,\n  ...EXPANDED_KANJI_N1_B,\n];\n`
 );
 fs.writeFileSync(
   'src/data/jukugoExpandedData.ts',
   `import type { JukugoItem } from './jukugoAndRadicalsData';\n\nexport const EXPANDED_JUKUGO_DATA: JukugoItem[] = ${JSON.stringify(expandedJukugo)};\n`
 );
 
-console.log({ expandedKanjiCount: expandedKanji.length, expandedJukugoCount: expandedJukugo.length });
+console.log({
+  expandedKanjiCount: expandedKanji.length,
+  n3n2Count: n3n2Kanji.length,
+  n1Count: n1Kanji.length,
+  expandedJukugoCount: expandedJukugo.length,
+});
