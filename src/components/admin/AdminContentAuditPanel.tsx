@@ -13,6 +13,7 @@ import {
 import { EXPANDED_KANJI_N3_N1 } from '../../data/kanjiExpandedN3toN1';
 import { JUKUGO_DATA, RADICAL_DATA, SOURCE_ATTRIBUTIONS } from '../../data/jukugoAndRadicalsData';
 import { EXPANDED_JUKUGO_DATA } from '../../data/jukugoExpandedData';
+import { getDictionaryQualityMetrics } from '../../utils/dictionaryService';
 
 export const AdminContentAuditPanel: React.FC = () => {
   const audit = useMemo(() => {
@@ -86,6 +87,7 @@ export const AdminContentAuditPanel: React.FC = () => {
     };
   }, []);
 
+  const dictMetrics = useMemo(() => getDictionaryQualityMetrics(), []);
   const [auditFilter, setAuditFilter] = useState<'none' | 'missing-examples' | 'missing-onyomi'>('none');
 
   const handleExportAuditJson = () => {
@@ -217,6 +219,40 @@ export const AdminContentAuditPanel: React.FC = () => {
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Dictionary Quality Metrics */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-[var(--text-primary)] font-['Manrope']">
+            Kualitas Database Japanese Dictionary Center
+          </h3>
+          <span className="text-xs font-mono text-[var(--accent)]">
+            {dictMetrics.totalEntries.toLocaleString('id-ID')} Total Entri
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+          <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+            <span className="text-[10px] text-[var(--text-secondary)] block">Arti Indonesia</span>
+            <strong className="text-sm text-[var(--success)]">{dictMetrics.withIndonesian.toLocaleString('id-ID')}</strong>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+            <span className="text-[10px] text-[var(--text-secondary)] block">Arti English</span>
+            <strong className="text-sm text-[var(--success)]">{dictMetrics.withEnglish.toLocaleString('id-ID')}</strong>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+            <span className="text-[10px] text-[var(--text-secondary)] block">Furigana / Kana</span>
+            <strong className="text-sm text-[var(--text-primary)]">{dictMetrics.withFurigana.toLocaleString('id-ID')}</strong>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+            <span className="text-[10px] text-[var(--text-secondary)] block">Contoh Kalimat</span>
+            <strong className="text-sm text-[var(--text-primary)]">{dictMetrics.withExamples.toLocaleString('id-ID')}</strong>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)]">
+            <span className="text-[10px] text-[var(--text-secondary)] block">Perlu Diperiksa</span>
+            <strong className="text-sm text-[var(--warning)]">{dictMetrics.needsReview.toLocaleString('id-ID')}</strong>
+          </div>
         </div>
       </section>
 

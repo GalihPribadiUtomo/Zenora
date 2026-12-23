@@ -382,3 +382,18 @@ test('Kanji System Repair: pagination, 5-tab detail modal, stroke shards, and ze
   assert.match(strokeViewer, /loadKanjiStrokeData/);
   assert.ok(fs.existsSync(path.join(root, 'public/kanji-strokes/shard-0.json')));
 });
+
+test('Japanese Dictionary Center integrates search, 3-language detail, personal dictionary, and schema', () => {
+  const dictSvc = fs.readFileSync(path.join(root, 'src/utils/dictionaryService.ts'), 'utf8');
+  assert.match(dictSvc, /searchDictionary/);
+  assert.match(dictSvc, /getRelatedDictionaryEntries/);
+  assert.match(dictSvc, /getDictionaryQualityMetrics/);
+
+  const dictSec = fs.readFileSync(path.join(root, 'src/components/DictionarySection.tsx'), 'utf8');
+  assert.match(dictSec, /Japanese Dictionary Center/);
+  assert.match(dictSec, /Koleksi Kosakata Pribadi/);
+
+  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
+  assert.match(sidebar, /Japanese Dictionary/);
+  assert.ok(fs.existsSync(path.join(root, 'supabase_schema_dictionary.sql')));
+});

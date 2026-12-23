@@ -22,6 +22,7 @@ const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ def
 const KotobaSection = lazy(() => import('./components/KotobaSection').then((m) => ({ default: m.KotobaSection })));
 const KanjiSection = lazy(() => import('./components/KanjiSection').then((m) => ({ default: m.KanjiSection })));
 const GrammarCenterSection = lazy(() => import('./components/GrammarCenterSection').then((m) => ({ default: m.GrammarCenterSection })));
+const DictionarySection = lazy(() => import('./components/DictionarySection').then((m) => ({ default: m.DictionarySection })));
 const SkillCentersSection = lazy(() => import('./components/SkillCentersSection').then((m) => ({ default: m.SkillCentersSection })));
 const AiPlannerSection = lazy(() => import('./components/AiPlannerSection').then((m) => ({ default: m.AiPlannerSection })));
 const InterviewSimulatorSection = lazy(() => import('./components/InterviewSimulatorSection').then((m) => ({ default: m.InterviewSimulatorSection })));
@@ -58,14 +59,15 @@ import type { User } from '@supabase/supabase-js';
 
 const ACTIVE_TAB_STORAGE_KEY = 'zenora_active_tab_v1';
 const RECENT_TABS_STORAGE_KEY = 'zenora_recent_tabs_v1';
-const RESTORABLE_TABS = new Set(['beranda', 'kana', 'kotoba', 'kanji', 'grammar', 'skills', 'ai-planner', 'interview', 'ssw', 'latihan', 'analitik', 'profil', 'pengaturan']);
+const RESTORABLE_TABS = new Set(['beranda', 'kana', 'kotoba', 'kanji', 'grammar', 'dictionary', 'skills', 'ai-planner', 'interview', 'ssw', 'latihan', 'analitik', 'profil', 'pengaturan']);
 
 const BREADCRUMB_META: Record<string, { group?: string; label: string }> = {
   beranda: { label: 'Beranda' },
   kotoba: { group: 'Pembelajaran', label: 'Minna & Kosakata' },
   kana: { group: 'Pembelajaran', label: 'Hiragana & Katakana' },
-  kanji: { group: 'Pembelajaran', label: 'Kanji N5 & N4' },
+  kanji: { group: 'Pembelajaran', label: 'Kanji N5–N1' },
   grammar: { group: 'Pembelajaran', label: 'Tata Bahasa N5–N1' },
+  dictionary: { group: 'Pembelajaran', label: 'Japanese Dictionary' },
   skills: { group: 'JLPT & Karier', label: 'Skill & Bank JLPT' },
   ssw: { group: 'JLPT & Karier', label: 'SSW (Tokutei Ginou)' },
   latihan: { group: 'Aktivitas', label: 'Latihan' },
@@ -78,7 +80,7 @@ const BREADCRUMB_META: Record<string, { group?: string; label: string }> = {
 };
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'skills' | 'ai-planner' | 'interview' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>(() => {
+  const [activeTab, setActiveTab] = useState<'beranda' | 'kana' | 'kotoba' | 'kanji' | 'grammar' | 'dictionary' | 'skills' | 'ai-planner' | 'interview' | 'ssw' | 'latihan' | 'analitik' | 'profil' | 'pengaturan' | 'admin'>(() => {
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
       if (saved && RESTORABLE_TABS.has(saved)) {
@@ -799,6 +801,15 @@ export function App() {
                 setSelectedBab(bab);
                 setActiveTab('kotoba');
               }}
+            />
+          )}
+
+          {activeTab === 'dictionary' && (
+            <DictionarySection
+              userId={user?.id || 'guest'}
+              onSelectKanji={handleSelectKanji}
+              onNavigateHome={() => setActiveTab('beranda')}
+              onNavigateTab={(tab) => setActiveTab(tab)}
             />
           )}
 

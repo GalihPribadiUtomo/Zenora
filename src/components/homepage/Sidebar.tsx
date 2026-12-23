@@ -31,6 +31,7 @@ export type MainAppTab =
   | 'kotoba'
   | 'kanji'
   | 'grammar'
+  | 'dictionary'
   | 'skills'
   | 'ai-planner'
   | 'interview'
@@ -86,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const isCollapsed = !isMobileDrawer && collapsed;
 
   const getGroupForTab = (tab: string): GroupId | null => {
-    if (['kotoba', 'kana', 'kanji', 'grammar'].includes(tab)) return 'pembelajaran';
+    if (['kotoba', 'kana', 'kanji', 'grammar', 'dictionary'].includes(tab)) return 'pembelajaran';
     if (['skills', 'ssw'].includes(tab)) return 'jlpt-karier';
     if (['latihan', 'ai-planner', 'interview'].includes(tab)) return 'aktivitas';
     return null;
@@ -142,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const isBeranda = activeTab === 'beranda';
-  const isPembelajaran = ['kotoba', 'kana', 'kanji', 'grammar'].includes(activeTab);
+  const isPembelajaran = ['kotoba', 'kana', 'kanji', 'grammar', 'dictionary'].includes(activeTab);
   const isJlptKarier = ['skills', 'ssw'].includes(activeTab);
   const isAktivitas = ['latihan', 'ai-planner', 'interview'].includes(activeTab);
   const isAnalitik = activeTab === 'analitik';
@@ -185,8 +186,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'minna', label: 'Minna & Kosakata', tab: 'kotoba' },
         { id: 'kana', label: 'Hiragana & Katakana', tab: 'kana' },
-        { id: 'kanji', label: 'Kanji N5 & N4', tab: 'kanji' },
+        { id: 'kanji', label: 'Kanji N5–N1', tab: 'kanji' },
         { id: 'grammar', label: 'Tata Bahasa N5–N1', tab: 'grammar' },
+        { id: 'dictionary', label: 'Japanese Dictionary', tab: 'dictionary' },
       ],
     },
     {
