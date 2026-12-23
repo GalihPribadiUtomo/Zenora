@@ -1,0 +1,773 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Repeat,
+  Play,
+  Volume2,
+  Eye,
+  HelpCircle,
+  Star,
+  Trash2,
+  Plus,
+  Search,
+  CheckCircle2,
+  Clock,
+  Flame,
+  BarChart3,
+  ArrowLeft,
+} from 'lucide-react';
+import { PageHeader } from './common/PageHeader';
+import { FuriganaText } from './FuriganaText';
+import { speakJapanese, sound } from '../utils/audio';
+import { KANJI_DATA } from '../data/kanjiData';
+import { KOTOBA_DATA } from '../data/kotobaData';
+import { GRAMMAR_DATA } from '../data/grammarData';
+import { kanaToRomaji } from '../utils/kanaToRomaji';
+import {
+  applySmartReviewSchedule,
+  buildDailyReviewQueue,
+  getSmartReviewStats,
+  loadSmartReviewStore,
+  ReviewCategory,
+  ReviewLearningStatus,
+  ReviewRating,
+  saveSmartReviewStore,
+  SmartReviewItem,
+  SmartReviewStore,
+} from '../utils/smartReviewService';
+
+interface SmartReviewSectionProps {
+  userId?: string;
+  onNavigateHome?: () => void;
+}
+
+type ViewTab = 'dashboard' | 'manage' | 'analytics';
+
+export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
+  userId = 'guest',
+  onNavigateHome,
+}) => {
+  const [store, setStore] = useState<SmartReviewStore>(() => loadSmartReviewStore(userId));
+  const [viewTab, setViewTab] = useState<ViewTab>('dashboard');
+  const [sessionCategory, setSessionCategory] = useState<ReviewCategory | 'all'>('all');
+
+  // Active Review Session
+  const [queue, setQueue] = useState<SmartReviewItem[]>([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [showHint, setShowHint] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [sessionStartMs, setSessionStartMs] = useState<number>(0);
+  const [sessionResults, setSessionResults] = useState<Array<{ item: SmartReviewItem; rating: ReviewRating }>>([]);
+  const [isSessionDone, setIsSessionDone] = useState(false);
+
+  // Personal Review Management Filters
+  const [manageQuery, setManageQuery] = useState('');
+  const [manageCategory, setManageCategory] = useState<ReviewCategory | 'all'>('all');
+  const [manageStatus, setManageStatus] = useState<'ALL' | ReviewLearningStatus>('ALL');
+  const [addSourceQuery, setAddSourceQuery] = useState('');
+
+  const updateStore = (updater: (prev: SmartReviewStore) => SmartReviewStore) => {
+    setStore((prev) => {
+      const next = updater(prev);
+      saveSmartReviewStore(userId, next);
+      return next;
+    });
+  };
+
+  const stats = useMemo(() => getSmartReviewStats(store), [store]);
+
+  const startReviewSession = (cat: ReviewCategory | 'all') => {
+    sound.playClick();
+    const q = buildDailyReviewQueue(store, cat);
+    setSessionCategory(cat);
+    setQueue(q);
+    setCurrentIdx(0);
+    setShowHint(false);
+    setShowAnswer(false);
+    setSessionResults([]);
+    setIsSessionDone(false);
+    setSessionStartMs(Date.now());
+  };
+
+  const handleRate = (rating: ReviewRating) => {
+    const active = queue[currentIdx];
+    if (!active) return;
+
+    if (rating === 'again') sound.playIncorrect();
+    else sound.playCorrect();
+
+    const updatedItem = applySmartReviewSchedule(active, rating);
+    const todayKey = new Date().toISOString().slice(0, 10);
+
+    const nextResults = [...sessionResults, { item: updatedItem, rating }];
+    setSessionResults(nextResults);
+
+    const isLast = currentIdx + 1 >= queue.length;
+    const durationSec = Math.max(1, Math.round((Date.now() - sessionStartMs) / 1000));
+
+    updateStore((prev) => {
+      const nextSessions = isLast
+        ? [
+            {
+              id: `sr-${Date.now()}`,
+              date: new Date().toISOString(),
+              category: sessionCategory,
+              total: nextResults.length,
+              correct: nextResults.filter((r) => r.rating !== 'again').length,
+              incorrect: nextResults.filter((r) => r.rating === 'again').length,
+              durationSeconds: durationSec,
+            },
+            ...prev.sessions,
+          ].slice(0, 40)
+        : prev.sessions;
+
+      return {
+        ...prev,
+        items: { ...prev.items, [updatedItem.key]: updatedItem },
+        dailyActivity: {
+          ...prev.dailyActivity,
+          [todayKey]: (prev.dailyActivity[todayKey] || 0) + 1,
+        },
+        sessions: nextSessions,
+      };
+    });
+
+    if (isLast) {
+      setIsSessionDone(true);
+    } else {
+      setCurrentIdx((i) => i + 1);
+      setShowHint(false);
+      setShowAnswer(false);
+    }
+  };
+
+  // Search existing Kanji/Vocab/Grammar to add into personal review queue
+  const addableCandidates = useMemo(() => {
+    const q = addSourceQuery.trim().toLowerCase();
+    if (!q) return [];
+    const results: SmartReviewItem[] = [];
+    const nowIso = new Date().toISOString();
+
+    for (const k of KANJI_DATA) {
+      if (k.kanji.includes(q) || k.meaning.toLowerCase().includes(q)) {
+        const key = `kanji:${k.id}`;
+        if (!store.items[key]) {
+          results.push({
+            key,
+            sourceType: 'kanji',
+            sourceId: String(k.id),
+            prompt: k.kanji,
+            reading: `${k.onyomi} / ${k.kunyomi}`,
+            romaji: kanaToRomaji(k.reading || k.kunyomi || k.onyomi),
+            meaningId: k.meaning,
+            meaningEn: k.meaningEn,
+            hint: `${k.strokeCount} goresan`,
+            level: k.jlpt,
+            isPriority: false,
+            learningStatus: 'New',
+            difficulty: 2.5,
+            intervalDays: 1,
+            reviewCount: 0,
+            correctCount: 0,
+            incorrectCount: 0,
+            lastReviewedAt: null,
+            nextReviewAt: nowIso,
+          });
+        }
+      }
+      if (results.length >= 6) break;
+    }
+
+    for (const w of KOTOBA_DATA) {
+      if (w.kanji.includes(q) || w.kana.includes(q) || w.arti.toLowerCase().includes(q)) {
+        const key = `vocabulary:${w.id}`;
+        if (!store.items[key]) {
+          results.push({
+            key,
+            sourceType: 'vocabulary',
+            sourceId: w.id,
+            prompt: w.kanji || w.kana,
+            reading: w.kana,
+            romaji: w.romaji || kanaToRomaji(w.kana),
+            meaningId: w.arti,
+            meaningEn: w.arti,
+            hint: `Minna Bab ${w.bab}`,
+            level: w.bab <= 25 ? 'N5' : 'N4',
+            isPriority: false,
+            learningStatus: 'New',
+            difficulty: 2.5,
+            intervalDays: 1,
+            reviewCount: 0,
+            correctCount: 0,
+            incorrectCount: 0,
+            lastReviewedAt: null,
+            nextReviewAt: nowIso,
+          });
+        }
+      }
+      if (results.length >= 12) break;
+    }
+
+    for (const g of GRAMMAR_DATA) {
+      if (g.pattern.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q)) {
+        const key = `grammar:${g.id}`;
+        if (!store.items[key]) {
+          results.push({
+            key,
+            sourceType: 'grammar',
+            sourceId: g.id,
+            prompt: g.pattern,
+            reading: g.reading,
+            romaji: kanaToRomaji(g.reading),
+            meaningId: g.meaning,
+            meaningEn: g.meaning,
+            hint: g.structure,
+            level: g.level,
+            isPriority: false,
+            learningStatus: 'New',
+            difficulty: 2.5,
+            intervalDays: 1,
+            reviewCount: 0,
+            correctCount: 0,
+            incorrectCount: 0,
+            lastReviewedAt: null,
+            nextReviewAt: nowIso,
+          });
+        }
+      }
+      if (results.length >= 16) break;
+    }
+
+    return results;
+  }, [addSourceQuery, store.items]);
+
+  const managedItems = useMemo(() => {
+    const q = manageQuery.trim().toLowerCase();
+    return Object.values(store.items).filter((item) => {
+      if (manageCategory !== 'all' && item.sourceType !== manageCategory) return false;
+      if (manageStatus !== 'ALL' && item.learningStatus !== manageStatus) return false;
+      if (!q) return true;
+      return (
+        item.prompt.toLowerCase().includes(q) ||
+        item.reading.toLowerCase().includes(q) ||
+        item.meaningId.toLowerCase().includes(q)
+      );
+    });
+  }, [store.items, manageQuery, manageCategory, manageStatus]);
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ACTIVE REVIEW SESSION OR RESULT SCREEN
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  if (queue.length > 0 && !isSessionDone) {
+    const item = queue[currentIdx];
+    const progressPct = Math.round(((currentIdx + 1) / queue.length) * 100);
+
+    return (
+      <div className="space-y-6 pb-16 max-w-3xl mx-auto text-left animate-fade-in">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => setQueue([])}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Akhiri Sesi</span>
+          </button>
+          <span className="text-xs font-mono font-bold text-[var(--text-secondary)]">
+            {currentIdx + 1} / {queue.length} ({progressPct}%)
+          </span>
+        </div>
+
+        <div className="h-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] overflow-hidden">
+          <div className="h-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${progressPct}%` }} />
+        </div>
+
+        <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-6 text-center">
+          <div className="flex items-center justify-center gap-2 text-xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold uppercase">
+              {item.sourceType}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] font-mono">
+              {item.level} · Interval {item.intervalDays}h
+            </span>
+          </div>
+
+          <div className="py-4 space-y-2">
+            <div className="text-4xl sm:text-5xl font-black kanji-font text-[var(--text-primary)]">
+              {showAnswer ? <FuriganaText text={item.prompt} reading={item.reading} /> : item.prompt}
+            </div>
+            <button
+              type="button"
+              onClick={() => speakJapanese(item.reading || item.prompt)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--accent)] cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Putar Audio</span>
+            </button>
+          </div>
+
+          {!showAnswer && (
+            <div className="space-y-3">
+              {showHint && (
+                <p className="text-xs text-[var(--text-secondary)] bg-[var(--bg-elevated)] p-3 rounded-xl border border-[var(--border)]">
+                  Petunjuk: {item.hint}
+                </p>
+              )}
+              <div className="flex flex-wrap justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowHint((v) => !v)}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  <span>{showHint ? 'Sembunyikan Petunjuk' : 'Tampilkan Petunjuk'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setShowAnswer(true);
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>Tampilkan Jawaban</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {showAnswer && (
+            <div className="space-y-5 pt-4 border-t border-[var(--border)] text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+                  <span className="text-[10px] font-bold uppercase text-[var(--accent)]">Bacaan &amp; Romaji</span>
+                  <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5">{item.reading}</p>
+                  {item.romaji && <p className="text-xs font-mono text-[var(--text-muted)]">{item.romaji}</p>}
+                </div>
+                <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+                  <span className="text-[10px] font-bold uppercase text-[var(--accent)]">Arti (ID / EN)</span>
+                  <p className="text-sm font-bold text-[var(--text-primary)] mt-0.5">{item.meaningId}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{item.meaningEn}</p>
+                </div>
+              </div>
+
+              {item.exampleJp && (
+                <div className="p-3.5 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--border)] text-xs space-y-1">
+                  <p className="font-bold text-[var(--text-primary)]">{item.exampleJp}</p>
+                  {item.exampleId && <p className="text-[var(--text-secondary)]">{item.exampleId}</p>}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                {(
+                  [
+                    { id: 'again', label: 'Again', sub: 'Belum ingat (1h)', cls: 'border-[var(--destructive)]/50 text-[var(--destructive)] bg-[var(--destructive-bg)]' },
+                    { id: 'hard', label: 'Hard', sub: 'Masih sulit', cls: 'border-[var(--warning)]/50 text-[var(--warning)] bg-[var(--warning-bg)]' },
+                    { id: 'good', label: 'Good', sub: 'Berhasil ingat', cls: 'border-[var(--accent)]/50 text-[var(--accent)] bg-[var(--accent-soft)]' },
+                    { id: 'easy', label: 'Easy', sub: 'Sangat mudah', cls: 'border-[var(--success)]/50 text-[var(--success)] bg-[var(--success-bg)]' },
+                  ] as const
+                ).map((btn) => (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => handleRate(btn.id)}
+                    className={`p-3 rounded-xl border text-center cursor-pointer transition-transform active:scale-95 ${btn.cls}`}
+                  >
+                    <span className="block text-sm font-bold">{btn.label}</span>
+                    <span className="block text-[10px] opacity-85">{btn.sub}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (isSessionDone) {
+    const correct = sessionResults.filter((r) => r.rating !== 'again').length;
+    const incorrect = sessionResults.filter((r) => r.rating === 'again').length;
+    const lastSession = store.sessions[0];
+
+    return (
+      <div className="space-y-6 pb-16 max-w-3xl mx-auto text-left animate-fade-in">
+        <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-5">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-7 h-7 text-[var(--success)]" />
+            <div>
+              <h2 className="text-xl font-black text-[var(--text-primary)]">Sesi Smart Review Selesai!</h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Jadwal SRS setiap materi telah diperbarui sesuai performa belajarmu.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-muted)] block">Total Materi</span>
+              <strong className="text-lg text-[var(--text-primary)]">{sessionResults.length}</strong>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-muted)] block">Berhasil Diingat</span>
+              <strong className="text-lg text-[var(--success)]">{correct}</strong>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-muted)] block">Perlu Diulang</span>
+              <strong className="text-lg text-[var(--destructive)]">{incorrect}</strong>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-muted)] block">Durasi Sesi</span>
+              <strong className="text-lg text-[var(--accent)]">{lastSession?.durationSeconds || 1}s</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setQueue([]);
+              setIsSessionDone(false);
+            }}
+            className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-bold cursor-pointer"
+          >
+            Kembali ke Dashboard Smart Review
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // DASHBOARD / MANAGE / ANALYTICS
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  return (
+    <div className="space-y-6 pb-16 max-w-6xl mx-auto text-left">
+      <PageHeader
+        sectionLabel="Aktivitas"
+        title="Smart Review System"
+        badge="Spaced Repetition"
+        description="Sistem pengulangan terjadwal berbasis SM-2 untuk Kanji, Kosakata, dan Tata Bahasa agar ingatan bertahan jangka panjang."
+        onNavigateHome={onNavigateHome}
+        rightSlot={
+          <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+            {(
+              [
+                { id: 'dashboard', label: 'Dashboard' },
+                { id: 'manage', label: 'Kelola Materi' },
+                { id: 'analytics', label: 'Statistik & Riwayat' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setViewTab(t.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                  viewTab === t.id ? 'bg-[var(--accent)] text-[#10151C]' : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
+
+      {viewTab === 'dashboard' && (
+        <div className="space-y-5">
+          {/* KPI Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { label: 'Jatuh Tempo Hari Ini', value: stats.dueTodayTotal, cls: 'text-[var(--accent)]' },
+              { label: 'Terlambat Diulang', value: stats.overdueCount, cls: 'text-[var(--warning)]' },
+              { label: 'Selesai Hari Ini', value: stats.completedToday, cls: 'text-[var(--success)]' },
+              { label: 'Segera Jatuh Tempo', value: stats.upcomingSoonCount, cls: 'text-[var(--text-primary)]' },
+              { label: 'Akurasi Ingatan', value: `${stats.accuracy}%`, cls: 'text-[var(--accent)]' },
+              { label: 'Streak Review', value: `${stats.streakDays} Hari`, cls: 'text-[var(--warning)]' },
+            ].map((c) => (
+              <div key={c.label} className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+                <span className="text-[11px] text-[var(--text-muted)] block">{c.label}</span>
+                <strong className={`text-xl font-black mt-1 block ${c.cls}`}>{c.value}</strong>
+              </div>
+            ))}
+          </div>
+
+          {/* Start Review Cards */}
+          <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+                  <Repeat className="w-4 h-4 text-[var(--accent)]" />
+                  <span>Mulai Sesi Review Harian</span>
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Prioritas antrean: materi terlambat → jatuh tempo hari ini → materi baru/learning.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-[var(--text-secondary)]">Batas Harian:</span>
+                <select
+                  value={store.dailyLimit}
+                  onChange={(e) =>
+                    updateStore((prev) => ({ ...prev, dailyLimit: Number(e.target.value) }))
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-primary)] font-bold"
+                >
+                  {[10, 20, 30, 50].map((n) => (
+                    <option key={n} value={n}>
+                      {n} materi/hari
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {(
+                [
+                  { id: 'all', title: 'Review Campuran', desc: 'Kanji, Kosakata & Grammar' },
+                  { id: 'kanji', title: 'Kanji Review', desc: 'Karakter, Onyomi/Kunyomi & arti' },
+                  { id: 'vocabulary', title: 'Vocabulary Review', desc: 'Kosakata, Kana & kalimat' },
+                  { id: 'grammar', title: 'Grammar Review', desc: 'Pola kalimat & fungsi' },
+                ] as const
+              ).map((cat) => {
+                const qLen = buildDailyReviewQueue(store, cat.id).length;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    disabled={qLen === 0}
+                    onClick={() => startReviewSession(cat.id)}
+                    className="p-4 rounded-2xl bg-[var(--bg-elevated)] hover:border-[var(--accent)]/60 border border-[var(--border)] text-left space-y-2 disabled:opacity-50 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-[var(--text-primary)]">{cat.title}</span>
+                      <Play className="w-4 h-4 text-[var(--accent)]" />
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">{cat.desc}</p>
+                    <span className="text-[11px] font-mono text-[var(--accent)] block">
+                      {qLen} materi siap diulang
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Weekly Activity Bar */}
+          <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-3">
+            <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-1.5">
+              <Flame className="w-4 h-4 text-[var(--warning)]" />
+              <span>Aktivitas Review 7 Hari Terakhir</span>
+            </h3>
+            <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+              {stats.weeklyActivity.map((d) => {
+                const max = Math.max(1, ...stats.weeklyActivity.map((x) => x.count));
+                const h = d.count === 0 ? 8 : Math.max(18, Math.round((d.count / max) * 70));
+                return (
+                  <div key={d.date} className="flex flex-col items-center gap-1">
+                    <span className="text-[10px] font-mono text-[var(--text-muted)]">{d.count}</span>
+                    <div
+                      className={`w-full max-w-[32px] rounded-t-md ${
+                        d.count > 0 ? 'bg-[var(--accent)]' : 'bg-[var(--bg-elevated)]'
+                      }`}
+                      style={{ height: `${h}px` }}
+                    />
+                    <span className="text-[10px] text-[var(--text-secondary)]">{d.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewTab === 'manage' && (
+        <div className="space-y-4">
+          {/* Add New Item from Existing Database */}
+          <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-3">
+            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              Tambah Materi ke Antrean Review (Kanji / Kosakata / Grammar)
+            </h3>
+            <input
+              type="text"
+              value={addSourceQuery}
+              onChange={(e) => setAddSourceQuery(e.target.value)}
+              placeholder="Cari Kanji, kata, atau pola tata bahasa untuk ditambahkan..."
+              className="w-full px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-sm text-[var(--text-primary)]"
+            />
+            {addableCandidates.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {addableCandidates.map((cand) => (
+                  <button
+                    key={cand.key}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      updateStore((prev) => ({
+                        ...prev,
+                        items: { ...prev.items, [cand.key]: cand },
+                      }));
+                    }}
+                    className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)]/50 flex items-center justify-between text-left cursor-pointer"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[var(--text-primary)] truncate">{cand.prompt}</p>
+                      <p className="text-xs text-[var(--text-secondary)] truncate">{cand.meaningId}</p>
+                    </div>
+                    <Plus className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filter & Manage List */}
+          <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={manageQuery}
+                  onChange={(e) => setManageQuery(e.target.value)}
+                  placeholder="Cari item review..."
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+                />
+              </div>
+              <select
+                value={manageCategory}
+                onChange={(e) => setManageCategory(e.target.value as any)}
+                className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+              >
+                <option value="all">Semua Kategori</option>
+                <option value="kanji">Kanji</option>
+                <option value="vocabulary">Vocabulary</option>
+                <option value="grammar">Grammar</option>
+              </select>
+              <select
+                value={manageStatus}
+                onChange={(e) => setManageStatus(e.target.value as any)}
+                className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+              >
+                <option value="ALL">Semua Status</option>
+                <option value="New">New</option>
+                <option value="Learning">Learning</option>
+                <option value="Reviewing">Reviewing</option>
+                <option value="Mastered">Mastered</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              {managedItems.map((item) => (
+                <div
+                  key={item.key}
+                  className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-bold text-[var(--text-primary)]">{item.prompt}</span>
+                      <span className="text-xs text-[var(--accent)]">{item.reading}</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+                        {item.sourceType} · {item.learningStatus}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)] truncate">{item.meaningId}</p>
+                    <p className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">
+                      Interval: {item.intervalDays}h · Review berikutnya: {item.nextReviewAt.slice(0, 10)} · Benar/Salah: {item.correctCount}/{item.incorrectCount}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateStore((prev) => ({
+                          ...prev,
+                          items: {
+                            ...prev.items,
+                            [item.key]: { ...item, isPriority: !item.isPriority },
+                          },
+                        }))
+                      }
+                      className={`p-2 rounded-lg border cursor-pointer ${
+                        item.isPriority
+                          ? 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border)]'
+                      }`}
+                      title="Prioritaskan materi ini"
+                    >
+                      <Star className={`w-3.5 h-3.5 ${item.isPriority ? 'fill-current' : ''}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateStore((prev) => {
+                          const nextItems = { ...prev.items };
+                          delete nextItems[item.key];
+                          return { ...prev, items: nextItems };
+                        })
+                      }
+                      className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--destructive)] cursor-pointer"
+                      title="Hapus dari daftar review"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewTab === 'analytics' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+              <span className="text-xs text-[var(--text-secondary)]">Total Materi Terdaftar</span>
+              <p className="text-2xl font-black text-[var(--text-primary)] mt-1">{stats.totalItems}</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+              <span className="text-xs text-[var(--text-secondary)]">Tahap Learning / Baru</span>
+              <p className="text-2xl font-black text-[var(--warning)] mt-1">{stats.learningCount}</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
+              <span className="text-xs text-[var(--text-secondary)]">Interval Panjang (Mastered)</span>
+              <p className="text-2xl font-black text-[var(--success)] mt-1">{stats.masteredCount}</p>
+            </div>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-3">
+            <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[var(--accent)]" />
+              <span>Riwayat Sesi Smart Review</span>
+            </h3>
+            {store.sessions.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                Belum ada riwayat sesi review. Mulai sesi pertamamu dari tab Dashboard!
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {store.sessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <span className="font-mono text-[var(--text-secondary)]">{s.date.slice(0, 10)}</span>
+                    <span className="font-bold text-[var(--text-primary)] uppercase">{s.category}</span>
+                    <span className="text-[var(--success)] font-bold">
+                      Benar: {s.correct} / {s.total}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                      <Clock className="w-3.5 h-3.5" />
+                      {s.durationSeconds}s
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -411,3 +411,21 @@ test('Kanji Mastery Studio provides 6 training modes, SRS intervals, Daily Chall
   assert.match(prog, /saveDailyChallengeResult/);
   assert.match(prog, /loadKanjiNotebook/);
 });
+
+test('Smart Review & Spaced Repetition System provides SM-2 scheduler, 4-rating session, queue, and schema', () => {
+  const srSvc = fs.readFileSync(path.join(root, 'src/utils/smartReviewService.ts'), 'utf8');
+  assert.match(srSvc, /applySmartReviewSchedule/);
+  assert.match(srSvc, /buildDailyReviewQueue/);
+  assert.match(srSvc, /getSmartReviewStats/);
+
+  const srSec = fs.readFileSync(path.join(root, 'src/components/SmartReviewSection.tsx'), 'utf8');
+  assert.match(srSec, /Smart Review System/);
+  assert.match(srSec, /Again/);
+  assert.match(srSec, /Hard/);
+  assert.match(srSec, /Good/);
+  assert.match(srSec, /Easy/);
+
+  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
+  assert.match(sidebar, /Smart Review/);
+  assert.ok(fs.existsSync(path.join(root, 'supabase_schema_smart_review.sql')));
+});

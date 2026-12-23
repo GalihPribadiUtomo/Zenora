@@ -1,0 +1,343 @@
+import { KOTOBA_DATA } from '../data/kotobaData';
+import { KANJI_DATA } from '../data/kanjiData';
+import { GRAMMAR_DATA } from '../data/grammarData';
+import { kanaToRomaji } from './kanaToRomaji';
+
+export type ReviewCategory = 'kanji' | 'vocabulary' | 'grammar';
+export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
+export type ReviewLearningStatus = 'New' | 'Learning' | 'Reviewing' | 'Mastered';
+
+export const INITIAL_REVIEW_INTERVALS = [1, 3, 7, 14, 30] as const;
+const MAX_INTERVAL_DAYS = 180;
+
+export interface SmartReviewItem {
+  key: string; // e.g. "kanji:1" | "vocabulary:k1" | "grammar:n5-desu"
+  sourceType: ReviewCategory;
+  sourceId: string;
+  prompt: string;
+  reading: string;
+  romaji: string;
+  meaningId: string;
+  meaningEn: string;
+  hint: string;
+  exampleJp?: string;
+  exampleId?: string;
+  level: string;
+  isPriority: boolean;
+  learningStatus: ReviewLearningStatus;
+  difficulty: number;
+  intervalDays: number;
+  reviewCount: number;
+  correctCount: number;
+  incorrectCount: number;
+  lastReviewedAt: string | null;
+  nextReviewAt: string;
+}
+
+export interface SmartReviewSessionRecord {
+  id: string;
+  date: string;
+  category: ReviewCategory | 'all';
+  total: number;
+  correct: number;
+  incorrect: number;
+  durationSeconds: number;
+}
+
+export interface SmartReviewStore {
+  items: Record<string, SmartReviewItem>;
+  sessions: SmartReviewSessionRecord[];
+  dailyLimit: number;
+  dailyActivity: Record<string, number>;
+}
+
+function getStorageKey(userId: string) {
+  return `zenora_smart_review_v1_${userId || 'guest'}`;
+}
+
+export function applySmartReviewSchedule(
+  item: SmartReviewItem,
+  rating: ReviewRating,
+  nowMs = Date.now()
+): SmartReviewItem {
+  const safeNow = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const prevInterval = Math.max(1, Math.min(MAX_INTERVAL_DAYS, item.intervalDays || 1));
+  const prevDiff = Number.isFinite(item.difficulty) ? item.difficulty : 2.5;
+
+  let nextInterval = 1;
+  let nextDiff = prevDiff;
+  const isCorrect = rating !== 'again';
+
+  if (rating === 'again') {
+    nextInterval = INITIAL_REVIEW_INTERVALS[0];
+    nextDiff = Math.max(1.3, prevDiff - 0.2);
+  } else if (rating === 'hard') {
+    const stepIdx = INITIAL_REVIEW_INTERVALS.findIndex((d) => d > prevInterval);
+    nextInterval = stepIdx > 0 ? Math.max(1, Math.round(prevInterval * 1.2)) : 2;
+    nextDiff = Math.max(1.3, prevDiff - 0.08);
+  } else if (rating === 'good') {
+    const nextPreset = INITIAL_REVIEW_INTERVALS.find((d) => d > prevInterval);
+    nextInterval = nextPreset ?? Math.round(prevInterval * prevDiff);
+  } else {
+    // easy
+    const nextPreset = INITIAL_REVIEW_INTERVALS.find((d) => d > prevInterval * 1.3);
+    nextInterval = nextPreset ?? Math.round(prevInterval * (prevDiff + 0.35));
+    nextDiff = Math.min(3.0, prevDiff + 0.12);
+  }
+
+  nextInterval = Math.max(1, Math.min(MAX_INTERVAL_DAYS, nextInterval));
+  const nextReviewAt = new Date(safeNow + nextInterval * 86400_000).toISOString();
+
+  const reviewCount = item.reviewCount + 1;
+  const correctCount = item.correctCount + (isCorrect ? 1 : 0);
+  const incorrectCount = item.incorrectCount + (isCorrect ? 0 : 1);
+
+  let learningStatus: ReviewLearningStatus = 'Learning';
+  if (rating === 'again') {
+    learningStatus = 'Learning';
+  } else if (nextInterval >= 14 && correctCount >= 2) {
+    learningStatus = 'Mastered';
+  } else if (reviewCount >= 1) {
+    learningStatus = 'Reviewing';
+  }
+
+  return {
+    ...item,
+    difficulty: Number(nextDiff.toFixed(2)),
+    intervalDays: nextInterval,
+    reviewCount,
+    correctCount,
+    incorrectCount,
+    lastReviewedAt: new Date(safeNow).toISOString(),
+    nextReviewAt,
+    learningStatus,
+  };
+}
+
+function buildSeedItems(): Record<string, SmartReviewItem> {
+  const items: Record<string, SmartReviewItem> = {};
+  const nowIso = new Date().toISOString();
+
+  for (const k of KANJI_DATA.slice(0, 8)) {
+    const key = `kanji:${k.id}`;
+    items[key] = {
+      key,
+      sourceType: 'kanji',
+      sourceId: String(k.id),
+      prompt: k.kanji,
+      reading: `${k.onyomi} / ${k.kunyomi}`,
+      romaji: kanaToRomaji(k.reading || k.kunyomi || k.onyomi),
+      meaningId: k.meaning,
+      meaningEn: k.meaningEn,
+      hint: k.radicals ? `Radikal: ${k.radicals} · ${k.strokeCount} goresan` : `${k.strokeCount} goresan`,
+      exampleJp: k.examples?.[0]?.word,
+      exampleId: k.examples?.[0]?.meaning,
+      level: k.jlpt,
+      isPriority: false,
+      learningStatus: 'New',
+      difficulty: 2.5,
+      intervalDays: 1,
+      reviewCount: 0,
+      correctCount: 0,
+      incorrectCount: 0,
+      lastReviewedAt: null,
+      nextReviewAt: nowIso,
+    };
+  }
+
+  for (const w of KOTOBA_DATA.slice(0, 8)) {
+    const key = `vocabulary:${w.id}`;
+    items[key] = {
+      key,
+      sourceType: 'vocabulary',
+      sourceId: w.id,
+      prompt: w.kanji || w.kana,
+      reading: w.kana,
+      romaji: w.romaji || kanaToRomaji(w.kana),
+      meaningId: w.arti,
+      meaningEn: w.arti,
+      hint: `Minna Bab ${w.bab} · ${w.kategori}`,
+      exampleJp: w.sentences?.[0]?.sentence,
+      exampleId: w.sentences?.[0]?.indonesian,
+      level: w.bab <= 25 ? 'N5' : 'N4',
+      isPriority: false,
+      learningStatus: 'New',
+      difficulty: 2.5,
+      intervalDays: 1,
+      reviewCount: 0,
+      correctCount: 0,
+      incorrectCount: 0,
+      lastReviewedAt: null,
+      nextReviewAt: nowIso,
+    };
+  }
+
+  for (const g of GRAMMAR_DATA.slice(0, 6)) {
+    const key = `grammar:${g.id}`;
+    items[key] = {
+      key,
+      sourceType: 'grammar',
+      sourceId: g.id,
+      prompt: g.pattern,
+      reading: g.reading,
+      romaji: kanaToRomaji(g.reading),
+      meaningId: g.meaning,
+      meaningEn: g.meaning,
+      hint: `Struktur: ${g.structure}`,
+      exampleJp: g.examples?.[0]?.japanese,
+      exampleId: g.examples?.[0]?.indonesian,
+      level: g.level,
+      isPriority: false,
+      learningStatus: 'New',
+      difficulty: 2.5,
+      intervalDays: 1,
+      reviewCount: 0,
+      correctCount: 0,
+      incorrectCount: 0,
+      lastReviewedAt: null,
+      nextReviewAt: nowIso,
+    };
+  }
+
+  return items;
+}
+
+export function loadSmartReviewStore(userId: string): SmartReviewStore {
+  if (typeof window === 'undefined') {
+    return { items: buildSeedItems(), sessions: [], dailyLimit: 20, dailyActivity: {} };
+  }
+  try {
+    const raw = localStorage.getItem(getStorageKey(userId));
+    if (!raw) {
+      const initial: SmartReviewStore = {
+        items: buildSeedItems(),
+        sessions: [],
+        dailyLimit: 20,
+        dailyActivity: {},
+      };
+      localStorage.setItem(getStorageKey(userId), JSON.stringify(initial));
+      return initial;
+    }
+    const parsed = JSON.parse(raw) as Partial<SmartReviewStore>;
+    return {
+      items: parsed.items || buildSeedItems(),
+      sessions: parsed.sessions || [],
+      dailyLimit: parsed.dailyLimit || 20,
+      dailyActivity: parsed.dailyActivity || {},
+    };
+  } catch {
+    return { items: buildSeedItems(), sessions: [], dailyLimit: 20, dailyActivity: {} };
+  }
+}
+
+export function saveSmartReviewStore(userId: string, store: SmartReviewStore): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(getStorageKey(userId), JSON.stringify(store));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function buildDailyReviewQueue(
+  store: SmartReviewStore,
+  category: ReviewCategory | 'all' = 'all',
+  nowMs = Date.now()
+): SmartReviewItem[] {
+  const startOfToday = new Date(nowMs);
+  startOfToday.setHours(0, 0, 0, 0);
+  const endOfToday = new Date(nowMs);
+  endOfToday.setHours(23, 59, 59, 999);
+
+  const candidates = Object.values(store.items).filter(
+    (item) => category === 'all' || item.sourceType === category
+  );
+
+  const overdue: SmartReviewItem[] = [];
+  const dueToday: SmartReviewItem[] = [];
+  const learningNew: SmartReviewItem[] = [];
+
+  for (const item of candidates) {
+    const dueMs = Date.parse(item.nextReviewAt);
+    if (!Number.isFinite(dueMs) || dueMs < startOfToday.getTime()) {
+      overdue.push(item);
+    } else if (dueMs <= endOfToday.getTime()) {
+      dueToday.push(item);
+    } else if (item.learningStatus === 'New' || item.learningStatus === 'Learning') {
+      learningNew.push(item);
+    }
+  }
+
+  const byPriority = (a: SmartReviewItem, b: SmartReviewItem) =>
+    Number(b.isPriority) - Number(a.isPriority);
+
+  overdue.sort(byPriority);
+  dueToday.sort(byPriority);
+  learningNew.sort(byPriority);
+
+  return [...overdue, ...dueToday, ...learningNew].slice(0, store.dailyLimit);
+}
+
+export function getSmartReviewStats(store: SmartReviewStore, nowMs = Date.now()) {
+  const all = Object.values(store.items);
+  const startOfToday = new Date(nowMs);
+  startOfToday.setHours(0, 0, 0, 0);
+  const endOfToday = new Date(nowMs);
+  endOfToday.setHours(23, 59, 59, 999);
+  const soonCutoff = nowMs + 3 * 86400_000;
+
+  let overdueCount = 0;
+  let dueTodayCount = 0;
+  let upcomingSoonCount = 0;
+  let masteredCount = 0;
+  let learningCount = 0;
+
+  for (const item of all) {
+    const dueMs = Date.parse(item.nextReviewAt);
+    if (Number.isFinite(dueMs)) {
+      if (dueMs < startOfToday.getTime()) overdueCount++;
+      else if (dueMs <= endOfToday.getTime()) dueTodayCount++;
+      else if (dueMs <= soonCutoff) upcomingSoonCount++;
+    }
+    if (item.learningStatus === 'Mastered') masteredCount++;
+    if (item.learningStatus === 'Learning' || item.learningStatus === 'New') learningCount++;
+  }
+
+  const todayKey = new Date(nowMs).toISOString().slice(0, 10);
+  const completedToday = store.dailyActivity[todayKey] || 0;
+
+  const totalAttempts = all.reduce((s, i) => s + i.reviewCount, 0);
+  const totalCorrect = all.reduce((s, i) => s + i.correctCount, 0);
+  const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+  // Compute review streak
+  let streakDays = 0;
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(nowMs - i * 86400_000).toISOString().slice(0, 10);
+    if ((store.dailyActivity[d] || 0) > 0) streakDays++;
+    else if (i > 0) break;
+  }
+
+  const weeklyActivity = Array.from({ length: 7 }, (_, idx) => {
+    const d = new Date(nowMs - (6 - idx) * 86400_000);
+    const key = d.toISOString().slice(0, 10);
+    return {
+      date: key,
+      label: d.toLocaleDateString('id-ID', { weekday: 'short' }),
+      count: store.dailyActivity[key] || 0,
+    };
+  });
+
+  return {
+    totalItems: all.length,
+    dueTodayTotal: overdueCount + dueTodayCount,
+    overdueCount,
+    completedToday,
+    upcomingSoonCount,
+    masteredCount,
+    learningCount,
+    accuracy,
+    streakDays,
+    weeklyActivity,
+  };
+}
