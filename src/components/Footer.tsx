@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
             <span className="text-[10px] text-[var(--primary)] font-semibold">Graphite Silver Edition</span>
           </div>
           <span className="text-[var(--text-muted)] hidden lg:inline border-l border-[var(--primary)]/20 pl-3 py-1">
-            Platform Belajar Bahasa Jepang Modern • Kana 312 • Kotoba 2.910 • Kanji 3.894
+            Platform Belajar Bahasa Jepang Modern • Kana 312 • Kotoba 10.000 • Kanji 3.894
           </span>
         </div>
 

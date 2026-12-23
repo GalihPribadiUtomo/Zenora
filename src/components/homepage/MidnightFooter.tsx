@@ -28,7 +28,7 @@ export const MidnightFooter: React.FC = () => {
             <span>Minna no Nihongo & JLPT N5–N1</span>
           </span>
           <span className="px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)]">
-            3.894 Kanji · 2.910 Kotoba
+            3.894 Kanji · 10.000 Kotoba
           </span>
         </div>
 

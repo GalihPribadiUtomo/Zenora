@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
-import { Search, CheckCircle2, BookOpen, Download } from 'lucide-react';
+import React, { lazy, Suspense, useState } from 'react';
+import { Search, CheckCircle2, BookOpen, Download, Languages } from 'lucide-react';
 import { CHAPTERS_DATA } from '../data/chaptersData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { KanjiItem } from '../types';
 import { ChapterDetail } from './ChapterDetail';
 import { sound } from '../utils/audio';
 import { PageHeader } from './common/PageHeader';
+
+const VocabularyCenterSection = lazy(() =>
+  import('./VocabularyCenterSection').then((m) => ({ default: m.VocabularyCenterSection }))
+);
 
 interface KotobaSectionProps {
   selectedBab: number | null;
@@ -32,6 +36,7 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
 }) => {
   const [activeBook, setActiveBook] = useState<'I' | 'II'>('I');
   const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'minna' | 'vocab-bank'>('minna');
 
   if (selectedBab !== null) {
     return (
@@ -98,6 +103,51 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
 
   return (
     <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
+
+      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] w-fit">
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            setViewMode('minna');
+          }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            viewMode === 'minna'
+              ? 'bg-[var(--accent)] text-[#10151C]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <BookOpen className="w-3.5 h-3.5" />
+          <span>Minna no Nihongo (Bab 1–50)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            setViewMode('vocab-bank');
+          }}
+          className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            viewMode === 'vocab-bank'
+              ? 'bg-[var(--accent)] text-[#10151C]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <Languages className="w-3.5 h-3.5" />
+          <span>Bank Kosakata N5–N1 (10.000 Kata)</span>
+        </button>
+      </div>
+
+      {viewMode === 'vocab-bank' ? (
+        <Suspense fallback={<div className="h-64 rounded-2xl skeleton-shimmer border border-[var(--border)]" />}>
+          <VocabularyCenterSection
+            learnedKotobaIds={learnedKotobaIds}
+            bookmarkedKotobaIds={bookmarkedKotobaIds}
+            onToggleLearned={onToggleLearned}
+            onToggleBookmark={onToggleBookmark}
+          />
+        </Suspense>
+      ) : (
+        <>
 
       <PageHeader
         sectionLabel="Pembelajaran"
@@ -228,6 +278,8 @@ export const KotobaSection: React.FC<KotobaSectionProps> = ({
           );
         })}
       </div>
+        </>
+      )}
 
     </div>
   );

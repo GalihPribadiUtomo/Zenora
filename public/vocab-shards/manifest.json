@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-23T02:36:35.589Z",
+  "totalUnique": 10000,
+  "duplicatesSkipped": 1119,
+  "note": "Klasifikasi level N5–N1 bersifat estimasi pedagogis berdasarkan level Kanji pembentuk & Minna no Nihongo, bukan daftar resmi JLPT.",
+  "sources": [
+    {
+      "name": "Minna no Nihongo / Kurikulum ZENORA",
+      "count": 719
+    },
+    {
+      "name": "JMdict / EDRDG (CC BY-SA 4.0)",
+      "count": 9281
+    }
+  ],
+  "levels": {
+    "N5": {
+      "count": 800,
+      "targetAdd": 800,
+      "cumulative": 800,
+      "file": "/vocab-shards/vocab-n5.json"
+    },
+    "N4": {
+      "count": 700,
+      "targetAdd": 700,
+      "cumulative": 1500,
+      "file": "/vocab-shards/vocab-n4.json"
+    },
+    "N3": {
+      "count": 2250,
+      "targetAdd": 2250,
+      "cumulative": 3750,
+      "file": "/vocab-shards/vocab-n3.json"
+    },
+    "N2": {
+      "count": 2250,
+      "targetAdd": 2250,
+      "cumulative": 6000,
+      "file": "/vocab-shards/vocab-n2.json"
+    },
+    "N1": {
+      "count": 4000,
+      "targetAdd": 4000,
+      "cumulative": 10000,
+      "file": "/vocab-shards/vocab-n1.json"
+    }
+  }
+}

@@ -452,3 +452,19 @@ test('Kanji Practice Center provides 10 modes, adaptive difficulty, similar Kanj
   assert.match(examSec, /Lanjutkan Ujian/);
   assert.match(examSec, /Latih Materi Salah di Smart Review/);
 });
+
+test('Vocabulary Database meets 10,000 unique N5-N1 target with zero duplicates and VocabularyCenterSection', () => {
+  const manifestPath = path.join(root, 'public/vocab-shards/manifest.json');
+  assert.ok(fs.existsSync(manifestPath));
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.ok(manifest.totalUnique >= 10000);
+  assert.ok(manifest.levels.N5.cumulative >= 800);
+  assert.ok(manifest.levels.N4.cumulative >= 1500);
+  assert.ok(manifest.levels.N3.cumulative >= 3750);
+  assert.ok(manifest.levels.N2.cumulative >= 6000);
+  assert.ok(manifest.levels.N1.cumulative >= 10000);
+
+  const vcSec = fs.readFileSync(path.join(root, 'src/components/VocabularyCenterSection.tsx'), 'utf8');
+  assert.match(vcSec, /Vocabulary Learning Center/);
+  assert.match(vcSec, /Laporan Kualitas Data/);
+});

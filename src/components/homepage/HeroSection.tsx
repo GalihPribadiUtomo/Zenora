@@ -37,7 +37,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [heroPaused, setHeroPaused] = useState(false);
 
   const totalLearned = (learnedKotobaCount || 0) + (learnedKanjiCount || 0);
-  const totalItems = (totalKotoba || 2910) + (totalKanji || 3894);
+  const totalItems = (totalKotoba || 10000) + (totalKanji || 3894);
   const calculatedPct = totalItems > 0 ? Math.round((totalLearned / totalItems) * 100) : 0;
 
   const displayPct = typeof dailyGoalPct === 'number' ? Math.min(100, Math.max(0, dailyGoalPct)) : calculatedPct;
@@ -82,7 +82,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       subtitle: 'Terus semangat belajar bahasa Jepang untuk mencapai tujuanmu!',
     },
     {
-      subtitle: 'Kuasai 3.894 Kanji N5–N1 dan 2.910 kosakata Minna no Nihongo secara terstruktur.',
+      subtitle: 'Kuasai 3.894 Kanji N5–N1 dan 10.000 kosakata terstruktur beserta Minna no Nihongo.',
     },
     {
       subtitle: 'Siapkan dirimu menghadapi JLPT & Tokutei Ginou dengan latihan konsisten setiap hari.',
