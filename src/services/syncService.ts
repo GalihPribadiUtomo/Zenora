@@ -115,9 +115,10 @@ export const syncAllToCloud = async (userId: string, stats: UserStats): Promise<
       });
     }
 
-    // 4. Sync custom kotoba & custom materi edits/deletes
+    // 4. Sync custom kotoba, custom materi & kanji practice adaptive state
     await syncCustomKotobaToCloud(userId);
     await syncCustomMateriToCloud(userId);
+    await syncKanjiPracticeStateToCloud(userId);
 
     return true;
   } catch (err) {
@@ -197,9 +198,10 @@ export const pullAndMergeFromCloud = async (userId: string, localStats: UserStat
       }
     }
 
-    // Pull custom kotoba & materi edits
+    // Pull custom kotoba, materi edits & kanji practice adaptive state
     await pullCustomKotobaFromCloud(userId);
     await pullCustomMateriFromCloud(userId);
+    await pullKanjiPracticeStateFromCloud(userId);
 
     const merged: UserStats = {
       ...localStats,
@@ -330,6 +332,64 @@ export const syncCustomMateriToCloud = async (userId: string): Promise<void> => 
     }
   } catch (e) {
     console.error('Failed to sync custom materi to cloud (non-fatal if table pending)', e);
+  }
+};
+
+/**
+ * Sync local Kanji Practice adaptive state & session history to Supabase cloud
+ */
+export const syncKanjiPracticeStateToCloud = async (userId: string): Promise<void> => {
+  if (!supabase || !isSupabaseConfigured || !userId || typeof window === 'undefined') return;
+  try {
+    const adaptiveRaw = localStorage.getItem('zenora_kanji_adaptive_v1');
+    const historyRaw = localStorage.getItem('zenora_kanji_practice_history_v1');
+    const adaptiveState = adaptiveRaw ? JSON.parse(adaptiveRaw) : {};
+    const sessionHistory = historyRaw ? JSON.parse(historyRaw) : [];
+
+    await supabase.from('user_practice_state').upsert({
+      user_id: userId,
+      adaptive_state: adaptiveState,
+      session_history: sessionHistory,
+      updated_at: new Date().toISOString(),
+    });
+  } catch {
+    // Non-fatal if user_practice_state migration is pending
+  }
+};
+
+/**
+ * Pull and merge Kanji Practice adaptive state & session history from Supabase cloud
+ */
+export const pullKanjiPracticeStateFromCloud = async (userId: string): Promise<void> => {
+  if (!supabase || !isSupabaseConfigured || !userId || typeof window === 'undefined') return;
+  try {
+    const { data, error } = await supabase
+      .from('user_practice_state')
+      .select('adaptive_state, session_history')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error || !data) return;
+
+    if (data.adaptive_state && typeof data.adaptive_state === 'object') {
+      const localRaw = localStorage.getItem('zenora_kanji_adaptive_v1');
+      const localAdaptive = localRaw ? JSON.parse(localRaw) : {};
+      const mergedAdaptive = { ...data.adaptive_state, ...localAdaptive };
+      localStorage.setItem('zenora_kanji_adaptive_v1', JSON.stringify(mergedAdaptive));
+    }
+
+    if (Array.isArray(data.session_history)) {
+      const localHistRaw = localStorage.getItem('zenora_kanji_practice_history_v1');
+      const localHist = localHistRaw ? (JSON.parse(localHistRaw) as Array<{ id: string }>) : [];
+      const seen = new Set(localHist.map((h) => h.id));
+      const mergedHist = [
+        ...localHist,
+        ...data.session_history.filter((h: any) => h?.id && !seen.has(h.id)),
+      ].slice(0, 30);
+      localStorage.setItem('zenora_kanji_practice_history_v1', JSON.stringify(mergedHist));
+    }
+  } catch {
+    // Non-fatal if user_practice_state migration is pending
   }
 };
 

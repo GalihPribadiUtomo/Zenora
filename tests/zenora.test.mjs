@@ -432,4 +432,13 @@ test('Kanji Practice Center provides 10 modes, adaptive difficulty, similar Kanj
   const practice = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
   assert.match(practice, /kanji-practice/);
   assert.match(practice, /KanjiPracticeCenter/);
+  assert.match(practice, /grammar-practice/);
+  assert.match(practice, /GrammarPracticeCenter/);
+  assert.match(practice, /VocabularyPracticeCenter/);
+
+  const examData = fs.readFileSync(path.join(root, 'src/data/jlptExamData.ts'), 'utf8');
+  assert.match(examData, /id: 'JLPT_N3'/);
+  assert.match(examData, /id: 'JLPT_N2'/);
+  assert.match(examData, /id: 'JLPT_N1'/);
+  assert.ok(fs.existsSync(path.join(root, 'supabase_schema_practice.sql')));
 });

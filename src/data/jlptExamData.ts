@@ -644,5 +644,305 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
         ]
       }
     ]
+  },
+
+  // =========================================================================
+  // 4. JLPT N3 — SIMULASI LATIHAN MENENGAH
+  // =========================================================================
+  {
+    id: 'JLPT_N3',
+    title: 'JLPT N3 · Simulasi Latihan Menengah',
+    level: 'N3',
+    subtitle: 'Simulasi Latihan Tingkat Menengah (Bukan Soal Resmi JLPT)',
+    description: 'Paket simulasi latihan internal ZENORA untuk menguji penguasaan Kanji, Kosakata, Tata Bahasa, Bacaan, dan Mendengarkan tingkat N3.',
+    totalTimeMinutes: 30,
+    totalQuestions: 5,
+    maxScore: 180,
+    passingScore: 95,
+    badgeColor: '#38A6C8',
+    sections: [
+      {
+        id: 'n3_sec_1',
+        type: 'gengo_chishiki',
+        title: 'Huruf & Kosakata N3',
+        japaneseTitle: '言語知識（文字・語彙）',
+        timeLimitMinutes: 10,
+        passingScore: 19,
+        maxScore: 60,
+        instructions: 'Pilihlah satu jawaban yang paling tepat untuk setiap nomor pertanyaan.',
+        questions: [
+          {
+            id: 'n3_q1',
+            mondaiNumber: 1,
+            mondaiTitle: '問題１　___の ことばの 読み方として 最もよいものを １・２・３・４から 一つ えらびなさい。',
+            questionNumber: 1,
+            questionText: '新しい システムを <u>導入</u>する ことに なった。',
+            options: ['どうにゅう', 'とうにゅう', 'どうりゅう', 'とうりゅう'],
+            correctAnswerIndex: 0,
+            explanation: '「導入」 dibaca 「どうにゅう」 yang berarti pengenalan/adopsi sistem baru.',
+            indonesianTranslation: 'Diputuskan untuk mengadopsi sistem baru.'
+          },
+          {
+            id: 'n3_q2',
+            mondaiNumber: 2,
+            mondaiTitle: '問題２　（　）に 入れるのに 最もよいものを １・２・３・４から 一つ えらびなさい。',
+            questionNumber: 2,
+            questionText: 'この 仕事は 体力（　）、集中力も 必要だ。',
+            options: ['だけでなく', 'ばかりか', 'にとって', 'について'],
+            correctAnswerIndex: 0,
+            explanation: '「〜だけでなく〜も」 berarti "tidak hanya ~, tetapi juga ~".',
+            indonesianTranslation: 'Pekerjaan ini tidak hanya membutuhkan stamina, tetapi juga konsentrasi.'
+          }
+        ]
+      },
+      {
+        id: 'n3_sec_2',
+        type: 'bunpou_dokkai',
+        title: 'Tata Bahasa & Bacaan N3',
+        japaneseTitle: '言語知識（文法）・読解',
+        timeLimitMinutes: 10,
+        passingScore: 19,
+        maxScore: 60,
+        instructions: 'Baca teks atau kalimat dengan cermat dan pilih jawaban terbaik.',
+        questions: [
+          {
+            id: 'n3_q3',
+            mondaiNumber: 3,
+            mondaiTitle: '問題３　つぎの 文の （　）に 入れるのに 最もよいものを えらびなさい。',
+            questionNumber: 3,
+            questionText: '雨が 降り（　）だから、傘を 持って 行った ほうが いい。',
+            options: ['そう', 'よう', 'らしい', 'みたい'],
+            correctAnswerIndex: 0,
+            explanation: 'Bentuk Vます + そうだ menyatakan perkiraan visual ("kelihatannya akan turun hujan").',
+            indonesianTranslation: 'Kelihatannya akan turun hujan, jadi sebaiknya membawa payung.'
+          },
+          {
+            id: 'n3_q4',
+            mondaiNumber: 4,
+            mondaiTitle: '問題４　つぎの 文章を 読んで、質問に 答えなさい。',
+            questionNumber: 4,
+            passageText: '最近、日本の 会社では 在宅勤務（ざいたくきんむ）を 取り入れる ところが 増えている。通勤時間が なくなる 一方で、同僚との コミュニケーションが 減るという 課題も ある。',
+            questionText: '在宅勤務の 課題として 挙げられているのは 何か。',
+            options: [
+              '通勤時間が 長くなること',
+              '同僚との やり取りが 減ること',
+              '会社の 数が 減っていること',
+              '仕事量が 増えすぎること'
+            ],
+            correctAnswerIndex: 1,
+            explanation: 'Teks menyebutkan bahwa masalah (課題) dari kerja jarak jauh adalah berkurangnya komunikasi dengan rekan kerja (同僚とのコミュニケーションが減る).',
+            indonesianTranslation: 'Apa tantangan kerja dari rumah yang disebutkan dalam teks?'
+          }
+        ]
+      },
+      {
+        id: 'n3_sec_3',
+        type: 'choukai',
+        title: 'Mendengarkan (Choukai) N3',
+        japaneseTitle: '聴解',
+        timeLimitMinutes: 10,
+        passingScore: 19,
+        maxScore: 60,
+        instructions: 'Putar audio dan pilih jawaban yang sesuai.',
+        questions: [
+          {
+            id: 'n3_q5',
+            mondaiNumber: 5,
+            mondaiTitle: '問題５　音声を 聞いて、正しい 答えを えらびなさい。',
+            questionNumber: 5,
+            questionText: '男の 人は このあと まず 何を しますか。',
+            audioScript: '女：すみません、会議室の 資料、もう コピーしましたか。\n男：あ、まだです。今すぐ コピーして 机に 並べて おきます。\n女：お願いします。プロジェクターは 私が 準備しますから。',
+            options: [
+              'プロジェクターを 準備する',
+              '資料を コピーする',
+              '会議を 始める',
+              '机を 片づける'
+            ],
+            correctAnswerIndex: 1,
+            explanation: 'Pria mengatakan 「今すぐコピーして机に並べておきます」 (akan segera memfotokopi materi dan menatanya di meja).',
+            indonesianTranslation: 'Apa yang akan dilakukan pria itu terlebih dahulu setelah ini?'
+          }
+        ]
+      }
+    ]
+  },
+
+  // =========================================================================
+  // 5. JLPT N2 — SIMULASI LATIHAN MENENGAH LANJUT
+  // =========================================================================
+  {
+    id: 'JLPT_N2',
+    title: 'JLPT N2 · Simulasi Latihan Lanjut',
+    level: 'N2',
+    subtitle: 'Simulasi Latihan Tingkat N2 (Bukan Soal Resmi JLPT)',
+    description: 'Paket simulasi latihan internal ZENORA untuk Kanji formal, kosakata bisnis, tata bahasa, bacaan artikel, dan Choukai tingkat N2.',
+    totalTimeMinutes: 30,
+    totalQuestions: 4,
+    maxScore: 180,
+    passingScore: 90,
+    badgeColor: '#299B78',
+    sections: [
+      {
+        id: 'n2_sec_1',
+        type: 'gengo_chishiki',
+        title: 'Huruf, Kosakata & Tata Bahasa N2',
+        japaneseTitle: '言語知識（文字・語彙・文法）',
+        timeLimitMinutes: 15,
+        passingScore: 19,
+        maxScore: 120,
+        instructions: 'Pilihlah jawaban yang paling sesuai untuk konteks formal tingkat N2.',
+        questions: [
+          {
+            id: 'n2_q1',
+            mondaiNumber: 1,
+            mondaiTitle: '問題１　___の ことばの 読み方として 最もよいものを えらびなさい。',
+            questionNumber: 1,
+            questionText: '計画の <u>実施</u>に あたり、安全確認を 徹底する。',
+            options: ['じっし', 'じつし', 'しっし', 'じっせい'],
+            correctAnswerIndex: 0,
+            explanation: '「実施」 dibaca 「じっし」 yang berarti pelaksanaan / implementasi.',
+            indonesianTranslation: 'Dalam melaksanakan rencana, konfirmasi keselamatan dilakukan secara menyeluruh.'
+          },
+          {
+            id: 'n2_q2',
+            mondaiNumber: 2,
+            mondaiTitle: '問題２　（　）に 入れるのに 最もよいものを えらびなさい。',
+            questionNumber: 2,
+            questionText: '天候の 悪化に（　）、本日の イベントは 中止と なりました。',
+            options: ['伴い', '対して', 'おいて', 'よって'],
+            correctAnswerIndex: 0,
+            explanation: '「〜に伴い（ともない）」 berarti "seiring dengan / menyusul terjadinya perubahan kondisi".',
+            indonesianTranslation: 'Seiring memburuknya cuaca, acara hari ini dibatalkan.'
+          }
+        ]
+      },
+      {
+        id: 'n2_sec_2',
+        type: 'choukai',
+        title: 'Bacaan & Choukai N2',
+        japaneseTitle: '読解・聴解',
+        timeLimitMinutes: 15,
+        passingScore: 19,
+        maxScore: 60,
+        instructions: 'Jawab pertanyaan bacaan dan audio berikut.',
+        questions: [
+          {
+            id: 'n2_q3',
+            mondaiNumber: 3,
+            mondaiTitle: '問題３　文章を 読んで 答えなさい。',
+            questionNumber: 3,
+            passageText: '効率を 求める あまり、丁寧さを 失ってしまっては 本末転倒である。',
+            questionText: '筆者が 最も 言いたいことは 何か。',
+            options: [
+              '効率だけを 優先して 丁寧さを 欠くべきではない',
+              '丁寧さよりも スピードが 最重要だ',
+              '効率を 上げる 必要は 全くない',
+              '本末転倒は 避けられない'
+            ],
+            correctAnswerIndex: 0,
+            explanation: '「〜あまり」 menyatakan akibat berlebihan: terlalu mengejar efisiensi hingga kehilangan ketelitian adalah hal yang terbalik (本末転倒).',
+            indonesianTranslation: 'Apa poin utama yang ingin disampaikan penulis?'
+          },
+          {
+            id: 'n2_q4',
+            mondaiNumber: 4,
+            mondaiTitle: '問題４　音声を 聞いて 答えなさい。',
+            questionNumber: 4,
+            questionText: '部長は 提出期限に ついて 何と 言っていますか。',
+            audioScript: '部長：来週の 企画書ですが、水曜日の 午後３時までに メールで 送ってください。遅れそうな 場合は 必ず 事前に 連絡を ください。',
+            options: [
+              '水曜日 午後３時までに メールで 提出する',
+              '木曜日までに 紙で 提出する',
+              '遅れても 連絡は 不要である',
+              '来月の 会議で 直接 渡す'
+            ],
+            correctAnswerIndex: 0,
+            explanation: 'Kepala bagian meminta proposal dikirim via email paling lambat Rabu pukul 15.00.',
+            indonesianTranslation: 'Apa yang dikatakan kepala bagian mengenai tenggat waktu pengumpulan?'
+          }
+        ]
+      }
+    ]
+  },
+
+  // =========================================================================
+  // 6. JLPT N1 — SIMULASI LATIHAN MAHIR
+  // =========================================================================
+  {
+    id: 'JLPT_N1',
+    title: 'JLPT N1 · Simulasi Latihan Mahir',
+    level: 'N1',
+    subtitle: 'Simulasi Latihan Tingkat N1 (Bukan Soal Resmi JLPT)',
+    description: 'Paket simulasi latihan internal ZENORA untuk Kanji tingkat lanjut, tata bahasa akademis/editorial, dan pemahaman bacaan tingkat N1.',
+    totalTimeMinutes: 25,
+    totalQuestions: 3,
+    maxScore: 180,
+    passingScore: 100,
+    badgeColor: '#D6A044',
+    sections: [
+      {
+        id: 'n1_sec_1',
+        type: 'gengo_chishiki',
+        title: 'Huruf, Kosakata & Tata Bahasa N1',
+        japaneseTitle: '言語知識（文字・語彙・文法）',
+        timeLimitMinutes: 15,
+        passingScore: 19,
+        maxScore: 120,
+        instructions: 'Pilihlah jawaban yang paling tepat pada konteks akademis dan sastra tingkat N1.',
+        questions: [
+          {
+            id: 'n1_q1',
+            mondaiNumber: 1,
+            mondaiTitle: '問題１　___の ことばの 読み方として 最もよいものを えらびなさい。',
+            questionNumber: 1,
+            questionText: '社会制度の 抜本的な <u>刷新</u>が 求められている。',
+            options: ['さっしん', 'さつしん', 'せんしん', 'そうしん'],
+            correctAnswerIndex: 0,
+            explanation: '「刷新」 dibaca 「さっしん」 yang berarti pembaruan mendasar / reformasi total.',
+            indonesianTranslation: 'Diperlukan pembaruan mendasar terhadap sistem sosial.'
+          },
+          {
+            id: 'n1_q2',
+            mondaiNumber: 2,
+            mondaiTitle: '問題２　（　）に 入れるのに 最もよいものを えらびなさい。',
+            questionNumber: 2,
+            questionText: '厳しい 批判を 受けた（　）、彼の 信念は 揺らがなかった。',
+            options: ['ところで', 'ところを', 'ばかりに', 'ものの'],
+            correctAnswerIndex: 0,
+            explanation: '「〜たところで」 dalam kalimat negatif berarti "meskipun telah melakukan ~, tetap saja tidak ~".',
+            indonesianTranslation: 'Meskipun menerima kritik keras, keyakinannya tidak goyah.'
+          }
+        ]
+      },
+      {
+        id: 'n1_sec_2',
+        type: 'bunpou_dokkai',
+        title: 'Pemahaman Bacaan N1',
+        japaneseTitle: '読解',
+        timeLimitMinutes: 10,
+        passingScore: 19,
+        maxScore: 60,
+        instructions: 'Analisis argumen penulis pada kutipan berikut.',
+        questions: [
+          {
+            id: 'n1_q3',
+            mondaiNumber: 3,
+            mondaiTitle: '問題３　文章を 読んで 質問に 答えなさい。',
+            questionNumber: 3,
+            passageText: '技術革新は 利便性を もたらす 一方、人間の 思考力を 鈍らせる 危険性も 孕んでいる。道具に 頼り切る のではなく、主体的に 使いこなす 姿勢が 不可欠だ。',
+            questionText: '筆者が 主張している 態度は どれか。',
+            options: [
+              '技術に 依存せず、主体的に 活用する 姿勢',
+              '技術革新を すべて 否定する 姿勢',
+              '思考力よりも 利便性を 優先する 姿勢',
+              '道具の 使用を 完全に 禁止する 姿勢'
+            ],
+            correctAnswerIndex: 0,
+            explanation: 'Penulis menekankan pentingnya tidak bergantung sepenuhnya pada alat, melainkan menggunakannya secara aktif/subjektif (主体的に使いこなす).',
+            indonesianTranslation: 'Sikap apa yang ditegaskan oleh penulis?'
+          }
+        ]
+      }
+    ]
   }
 ];

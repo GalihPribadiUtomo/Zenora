@@ -38,11 +38,17 @@ import { loadChapterLesson, ChapterLesson } from '../data/materi';
 const KanjiPracticeCenter = lazy(() =>
   import('./KanjiPracticeCenter').then((m) => ({ default: m.KanjiPracticeCenter }))
 );
+const VocabularyPracticeCenter = lazy(() =>
+  import('./VocabularyPracticeCenter').then((m) => ({ default: m.VocabularyPracticeCenter }))
+);
+const GrammarPracticeCenter = lazy(() =>
+  import('./GrammarPracticeCenter').then((m) => ({ default: m.GrammarPracticeCenter }))
+);
 
 interface PracticeSectionProps {
   initialBab?: number | null;
   onRecordResult?: (score: number, total: number, mode: QuizMode, subject: QuizSubject) => void;
-  initialPracticeType?: '18-modes' | 'kanji-practice' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder' | 'smart-review';
+  initialPracticeType?: '18-modes' | 'kanji-practice' | 'grammar-practice' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder' | 'smart-review';
   initialExamPackageId?: string;
   onNavigateHome?: () => void;
   learnedKanjiIds?: number[];
@@ -57,7 +63,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   learnedKanjiIds = []
 }) => {
   // Setup state
-  const [practiceType, setPracticeType] = useState<'18-modes' | 'kanji-practice' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder' | 'smart-review'>(initialPracticeType);
+  const [practiceType, setPracticeType] = useState<'18-modes' | 'kanji-practice' | 'grammar-practice' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder' | 'smart-review'>(initialPracticeType);
   const [mistakeModalOpen, setMistakeModalOpen] = useState(false);
   const [activeExerciseBab, setActiveExerciseBab] = useState<number>(initialBab || 1);
   const [exerciseLesson, setExerciseLesson] = useState<ChapterLesson | null>(null);
@@ -372,7 +378,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
       {/* ── TOP PRACTICE NAVIGATION ── */}
       <nav aria-label="Navigasi Mode Latihan" className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-1.5 shadow-[var(--card-shadow)]">
-        <div className="flex items-stretch gap-1.5 overflow-x-auto lg:grid lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] lg:overflow-visible">
+        <div className="flex items-stretch gap-1.5 overflow-x-auto lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))_auto] lg:overflow-visible">
           <button
             type="button"
             onClick={() => {
@@ -380,7 +386,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
               setPracticeType('kanji-practice');
               setIsQuizActive(false);
             }}
-            className={`min-w-[136px] lg:min-w-0 px-3 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
+            className={`min-w-[128px] lg:min-w-0 px-2.5 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
               practiceType === 'kanji-practice'
                 ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
                 : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
@@ -390,6 +396,26 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
             <span className="text-xs font-bold leading-tight">
               Latihan Kanji
               <span className="block text-[11px] font-medium text-[var(--text-muted)]">(10 Mode)</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setPracticeType('grammar-practice');
+              setIsQuizActive(false);
+            }}
+            className={`min-w-[128px] lg:min-w-0 px-2.5 py-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 text-center cursor-pointer border ${
+              practiceType === 'grammar-practice'
+                ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+            }`}
+          >
+            <BookOpen className={`w-4 h-4 ${practiceType === 'grammar-practice' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'}`} />
+            <span className="text-xs font-bold leading-tight">
+              Tata Bahasa
+              <span className="block text-[11px] font-medium text-[var(--text-muted)]">(N5–N1)</span>
             </span>
           </button>
 
@@ -537,6 +563,17 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         </Suspense>
       )}
 
+      {/* ── VIEW: GRAMMAR PRACTICE CENTER (N5–N1) ── */}
+      {practiceType === 'grammar-practice' && (
+        <Suspense fallback={<div className="h-64 rounded-2xl skeleton-shimmer border border-[var(--border)]" />}>
+          <GrammarPracticeCenter
+            onRecordResult={(s, t) => {
+              if (onRecordResult) onRecordResult(s, t, 'multiple-choice', 'kotoba');
+            }}
+          />
+        </Suspense>
+      )}
+
       {/* ── VIEW: SMART REVIEW (SRS TERPADU) ── */}
       {practiceType === 'smart-review' && (
         <SmartReviewSection onNavigateHome={onNavigateHome} />
@@ -666,9 +703,16 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         </div>
       )}
 
-      {/* ── VIEW 2: CLASSIC FLASHCARD / TYPING / MATCHING ── */}
+      {/* ── VIEW 2: CLASSIC FLASHCARD / TYPING / MATCHING + VOCABULARY CENTER ── */}
       {practiceType === 'classic' && !isQuizActive && (
         <div className="space-y-8">
+          <Suspense fallback={<div className="h-56 rounded-2xl skeleton-shimmer border border-[var(--border)]" />}>
+            <VocabularyPracticeCenter
+              onRecordResult={(s, t) => {
+                if (onRecordResult) onRecordResult(s, t, 'multiple-choice', 'kotoba');
+              }}
+            />
+          </Suspense>
           
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto space-y-2">

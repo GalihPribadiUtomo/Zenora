@@ -286,7 +286,7 @@ export interface ChapterLesson {
 // JLPT & JFT-BASIC EXAM SIMULATION TYPES
 // ==========================================
 
-export type ExamType = 'JLPT_N5' | 'JLPT_N4' | 'JFT_BASIC_A2';
+export type ExamType = 'JLPT_N5' | 'JLPT_N4' | 'JLPT_N3' | 'JLPT_N2' | 'JLPT_N1' | 'JFT_BASIC_A2';
 
 export type ExamSectionType = 
   | 'gengo_chishiki' // 文字・語彙 (Moji / Goi)
