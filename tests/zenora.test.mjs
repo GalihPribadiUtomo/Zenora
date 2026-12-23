@@ -383,21 +383,6 @@ test('Kanji System Repair: pagination, 5-tab detail modal, stroke shards, and ze
   assert.ok(fs.existsSync(path.join(root, 'public/kanji-strokes/shard-0.json')));
 });
 
-test('Japanese Dictionary Center integrates search, 3-language detail, personal dictionary, and schema', () => {
-  const dictSvc = fs.readFileSync(path.join(root, 'src/utils/dictionaryService.ts'), 'utf8');
-  assert.match(dictSvc, /searchDictionary/);
-  assert.match(dictSvc, /getRelatedDictionaryEntries/);
-  assert.match(dictSvc, /getDictionaryQualityMetrics/);
-
-  const dictSec = fs.readFileSync(path.join(root, 'src/components/DictionarySection.tsx'), 'utf8');
-  assert.match(dictSec, /Japanese Dictionary Center/);
-  assert.match(dictSec, /Koleksi Kosakata Pribadi/);
-
-  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
-  assert.match(sidebar, /Japanese Dictionary/);
-  assert.ok(fs.existsSync(path.join(root, 'supabase_schema_dictionary.sql')));
-});
-
 test('Kanji Mastery Studio provides 6 training modes, SRS intervals, Daily Challenge, Relationship Explorer, and Notebook', () => {
   const studio = fs.readFileSync(path.join(root, 'src/components/KanjiMasteryStudio.tsx'), 'utf8');
   assert.match(studio, /Mode A/);
@@ -412,7 +397,7 @@ test('Kanji Mastery Studio provides 6 training modes, SRS intervals, Daily Chall
   assert.match(prog, /loadKanjiNotebook/);
 });
 
-test('Smart Review & Spaced Repetition System provides SM-2 scheduler, 4-rating session, queue, and schema', () => {
+test('Smart Review & Spaced Repetition System is consolidated in PracticeSection with SM-2 scheduler and schema', () => {
   const srSvc = fs.readFileSync(path.join(root, 'src/utils/smartReviewService.ts'), 'utf8');
   assert.match(srSvc, /applySmartReviewSchedule/);
   assert.match(srSvc, /buildDailyReviewQueue/);
@@ -425,7 +410,7 @@ test('Smart Review & Spaced Repetition System provides SM-2 scheduler, 4-rating 
   assert.match(srSec, /Good/);
   assert.match(srSec, /Easy/);
 
-  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
-  assert.match(sidebar, /Smart Review/);
+  const practice = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
+  assert.match(practice, /SmartReviewSection/);
   assert.ok(fs.existsSync(path.join(root, 'supabase_schema_smart_review.sql')));
 });

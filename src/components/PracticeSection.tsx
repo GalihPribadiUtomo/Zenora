@@ -30,13 +30,14 @@ import { ChapterExerciseSection } from './ChapterExerciseSection';
 import { JlptExamSection } from './JlptExamSection';
 import { ParticleConjugationDrill } from './ParticleConjugationDrill';
 import { DictationAndSentenceDrill } from './DictationAndSentenceDrill';
+import { SmartReviewSection } from './SmartReviewSection';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
 import { loadChapterLesson, ChapterLesson } from '../data/materi';
 
 interface PracticeSectionProps {
   initialBab?: number | null;
   onRecordResult?: (score: number, total: number, mode: QuizMode, subject: QuizSubject) => void;
-  initialPracticeType?: '18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder';
+  initialPracticeType?: '18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder' | 'smart-review';
   initialExamPackageId?: string;
   onNavigateHome?: () => void;
 }
@@ -49,7 +50,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   onNavigateHome
 }) => {
   // Setup state
-  const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder'>(initialPracticeType);
+  const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic' | 'particle-conj' | 'dictation-builder' | 'smart-review'>(initialPracticeType);
   const [mistakeModalOpen, setMistakeModalOpen] = useState(false);
   const [activeExerciseBab, setActiveExerciseBab] = useState<number>(initialBab || 1);
   const [exerciseLesson, setExerciseLesson] = useState<ChapterLesson | null>(null);
@@ -463,7 +464,24 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
             </span>
           </button>
 
-          <div className="flex items-center pl-1.5 border-l border-[var(--border)] shrink-0">
+          <div className="flex items-center gap-1.5 pl-1.5 border-l border-[var(--border)] shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setPracticeType('smart-review');
+                setIsQuizActive(false);
+              }}
+              className={`h-full px-3.5 py-2.5 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+                practiceType === 'smart-review'
+                  ? 'bg-[var(--accent)] text-[#10151C] border-[var(--accent)]'
+                  : 'bg-[var(--bg-elevated)] hover:bg-[var(--accent-soft)] text-[var(--text-primary)] hover:text-[var(--accent)] border-[var(--border)]'
+              }`}
+              title="Ulangi Kanji, Kosakata & Grammar dengan Spaced Repetition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Smart Review</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -479,6 +497,11 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
           </div>
         </div>
       </nav>
+
+      {/* ── VIEW: SMART REVIEW (SRS TERPADU) ── */}
+      {practiceType === 'smart-review' && (
+        <SmartReviewSection onNavigateHome={onNavigateHome} />
+      )}
 
       {/* ── VIEW: PARTIKEL & KONJUGASI ── */}
       {practiceType === 'particle-conj' && (
