@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
-import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KanjiItem, JLPTLevel, KanjiCategory } from '../types';
 import { sound } from '../utils/audio';
 import { getKanjiProgressSummary, loadKanjiProgressMap } from '../utils/kanjiProgressService';
@@ -39,17 +38,28 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
   const [studioView, setStudioView] = useState<'browse' | 'studio'>('browse');
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [expandedKanji, setExpandedKanji] = useState<KanjiItem[]>([]);
   const PAGE_SIZE = 60;
 
+  useEffect(() => {
+    let active = true;
+    import('../data/kanjiExpandedN3toN1').then((m) => {
+      if (active) setExpandedKanji(m.EXPANDED_KANJI_N3_N1);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const allKanji = useMemo(() => {
-    const merged = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1];
+    const merged = [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...expandedKanji];
     const seen = new Set<string>();
     return merged.filter((item) => {
       if (seen.has(item.kanji)) return false;
       seen.add(item.kanji);
       return true;
     });
-  }, []);
+  }, [expandedKanji]);
   const progressMap = useMemo(() => loadKanjiProgressMap(), [learnedKanjiIds]);
   const progressSummary = useMemo(
     () => getKanjiProgressSummary(allKanji.length, learnedKanjiIds),

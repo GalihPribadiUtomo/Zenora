@@ -171,11 +171,31 @@ export const pullAndMergeFromCloud = async (userId: string, localStats: UserStat
       .map((i) => i.item_id);
     const mergedKanaChars = Array.from(new Set([...(localStats.learnedKanaChars || []), ...cloudKana]));
 
-    // Merge Bookmarked Kotoba
+    // Merge Bookmarked Kotoba & Kanji
     const cloudBookmarkedKotoba = (bookmarks || [])
       .filter((b) => b.item_type === 'kotoba')
       .map((b) => b.item_id);
     const mergedBookmarkedKotobaIds = Array.from(new Set([...localStats.bookmarkedKotobaIds, ...cloudBookmarkedKotoba]));
+
+    const cloudBookmarkedKanji = (bookmarks || [])
+      .filter((b) => b.item_type === 'kanji')
+      .map((b) => parseInt(b.item_id, 10))
+      .filter((n) => !isNaN(n));
+    const mergedBookmarkedKanjiIds = Array.from(
+      new Set([...(localStats.bookmarkedKanjiIds || []), ...cloudBookmarkedKanji])
+    );
+
+    // Sync localStorage favorite kanji with merged cloud bookmarks
+    if (typeof window !== 'undefined' && mergedBookmarkedKanjiIds.length > 0) {
+      try {
+        const localFavRaw = localStorage.getItem('zenora_favorite_kanji_v1');
+        const localFav = localFavRaw ? (JSON.parse(localFavRaw) as number[]) : [];
+        const combinedFav = Array.from(new Set([...localFav, ...mergedBookmarkedKanjiIds]));
+        localStorage.setItem('zenora_favorite_kanji_v1', JSON.stringify(combinedFav));
+      } catch {
+        // Ignore storage errors
+      }
+    }
 
     // Pull custom kotoba & materi edits
     await pullCustomKotobaFromCloud(userId);
@@ -187,6 +207,7 @@ export const pullAndMergeFromCloud = async (userId: string, localStats: UserStat
       learnedKanjiIds: mergedKanjiIds,
       learnedKanaChars: mergedKanaChars,
       bookmarkedKotobaIds: mergedBookmarkedKotobaIds,
+      bookmarkedKanjiIds: mergedBookmarkedKanjiIds,
       streakDays: Math.max(localStats.streakDays, profile?.streak_days || 1),
       lastActiveDate: profile?.last_active_date || localStats.lastActiveDate,
     };

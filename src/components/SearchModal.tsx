@@ -13,15 +13,14 @@ import {
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
-import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { ALL_KANA_DATA } from '../data/kanaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
-import { JUKUGO_DATA } from '../data/jukugoAndRadicalsData';
-import { EXPANDED_JUKUGO_DATA } from '../data/jukugoExpandedData';
+import { JUKUGO_DATA, JukugoItem } from '../data/jukugoAndRadicalsData';
 import { applyCustomKotoba } from '../utils/kotobaStorage';
 import { KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
+import { kanaToRomaji } from '../utils/kanaToRomaji';
 import { FuriganaText } from './FuriganaText';
 
 export type CommandNavTab =
@@ -52,7 +51,7 @@ const COMMAND_PAGES: Array<{ tab: CommandNavTab; label: string; category: string
   { tab: 'beranda', label: 'Beranda', category: 'Utama', keywords: 'home dashboard ringkasan' },
   { tab: 'kotoba', label: 'Minna & Kosakata (Bab 1–50)', category: 'Pembelajaran', keywords: 'minna no nihongo bab kosakata kotoba materi' },
   { tab: 'kana', label: 'Hiragana & Katakana', category: 'Pembelajaran', keywords: 'kana huruf aksara hiragana katakana' },
-  { tab: 'kanji', label: 'Kanji N5 & N4', category: 'Pembelajaran', keywords: 'kanji huruf 424 goresan' },
+  { tab: 'kanji', label: 'Kanji N5–N1', category: 'Pembelajaran', keywords: 'kanji huruf n5 n4 n3 n2 n1 goresan' },
   { tab: 'grammar', label: 'Tata Bahasa N5–N1', category: 'Pembelajaran', keywords: 'bunpou grammar tata bahasa jlpt' },
   { tab: 'skills', label: 'Skill & Bank JLPT', category: 'JLPT & Karier', keywords: 'listening speaking reading writing bank soal jlpt' },
   { tab: 'ssw', label: 'SSW (Tokutei Ginou)', category: 'JLPT & Karier', keywords: 'ssw tokutei ginou kerja jepang jft' },
@@ -144,16 +143,39 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     return applyCustomKotoba(KOTOBA_DATA);
   }, []);
 
-  // Filtered queries across 3 datasets
+  // Filtered queries across datasets (lazy-load N3-N1 Kanji & Jukugo on search)
   const q = query.trim().toLowerCase();
+  const qRomaji = q.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/[-'\s]+/g, '');
+  const [expandedKanji, setExpandedKanji] = useState<KanjiItem[]>([]);
+  const [expandedJukugo, setExpandedJukugo] = useState<JukugoItem[]>([]);
 
-  const allKanji = useMemo(() => [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...EXPANDED_KANJI_N3_N1], []);
-  const allJukugo = useMemo(() => [...JUKUGO_DATA, ...EXPANDED_JUKUGO_DATA], []);
+  useEffect(() => {
+    if (!isOpen || (!q && expandedKanji.length > 0)) return;
+    let active = true;
+    if (expandedKanji.length === 0) {
+      import('../data/kanjiExpandedN3toN1').then((m) => {
+        if (active) setExpandedKanji(m.EXPANDED_KANJI_N3_N1);
+      });
+    }
+    if (expandedJukugo.length === 0) {
+      import('../data/jukugoExpandedData').then((m) => {
+        if (active) setExpandedJukugo(m.EXPANDED_JUKUGO_DATA);
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [isOpen, q, expandedKanji.length, expandedJukugo.length]);
+
+  const allKanji = useMemo(() => [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...expandedKanji], [expandedKanji]);
+  const allJukugo = useMemo(() => [...JUKUGO_DATA, ...expandedJukugo], [expandedJukugo]);
 
   const kanjiMatches = useMemo(() => {
     if (!q) return [];
     return allKanji.filter((k) => {
       if (jlptFilter !== 'ALL' && k.jlpt !== jlptFilter) return false;
+      const romOn = kanaToRomaji(k.onyomi || '').replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/\s+/g, '');
+      const romKun = kanaToRomaji(k.kunyomi || '').replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/\s+/g, '');
       return (
         k.kanji.toLowerCase().includes(q) ||
         k.reading.toLowerCase().includes(q) ||
@@ -162,6 +184,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         k.meaning.toLowerCase().includes(q) ||
         k.meaningEn.toLowerCase().includes(q) ||
         k.category.toLowerCase().includes(q) ||
+        (qRomaji.length >= 2 && (romOn.includes(qRomaji) || romKun.includes(qRomaji))) ||
         k.jlpt.toLowerCase() === q ||
         (q === 'n5' && k.jlpt === 'N5') ||
         (q === 'n4' && k.jlpt === 'N4') ||
@@ -170,7 +193,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         (q === 'n1' && k.jlpt === 'N1')
       );
     });
-  }, [q, jlptFilter, allKanji]);
+  }, [q, qRomaji, jlptFilter, allKanji]);
 
   const kotobaMatches = useMemo(() => {
     if (!q) return [];
@@ -227,16 +250,22 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const jukugoMatches = useMemo(() => {
     if (!q) return [];
-    return allJukugo.filter(
-      (j) =>
+    return allJukugo.filter((j) => {
+      const jkRom = kanaToRomaji(j.hiragana || j.furigana || '')
+        .replace(/ou/g, 'o')
+        .replace(/uu/g, 'u')
+        .replace(/\s+/g, '');
+      return (
         j.word.toLowerCase().includes(q) ||
         j.hiragana.toLowerCase().includes(q) ||
         j.romaji.toLowerCase().includes(q) ||
+        (qRomaji.length >= 2 && jkRom.includes(qRomaji)) ||
         j.meaningId.toLowerCase().includes(q) ||
         j.meaningEn.toLowerCase().includes(q) ||
         j.level.toLowerCase() === q
-    );
-  }, [q, allJukugo]);
+      );
+    });
+  }, [q, qRomaji, allJukugo]);
 
   const totalResults =
     pageMatches.length +

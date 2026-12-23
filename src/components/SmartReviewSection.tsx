@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Repeat,
   Play,
@@ -139,6 +139,31 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
       setShowAnswer(false);
     }
   };
+
+  // Keyboard shortcuts: Space to reveal answer, 1-4 to rate Again/Hard/Good/Easy
+  useEffect(() => {
+    if (queue.length === 0 || isSessionDone) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
+      if (!showAnswer && e.code === 'Space') {
+        e.preventDefault();
+        sound.playClick();
+        setShowAnswer(true);
+        return;
+      }
+      if (showAnswer) {
+        if (e.key === '1') handleRate('again');
+        else if (e.key === '2') handleRate('hard');
+        else if (e.key === '3') handleRate('good');
+        else if (e.key === '4') handleRate('easy');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   // Search existing Kanji/Vocab/Grammar to add into personal review queue
   const addableCandidates = useMemo(() => {
@@ -330,7 +355,7 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
                   className="px-6 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Eye className="w-4 h-4" />
-                  <span>Tampilkan Jawaban</span>
+                  <span>Tampilkan Jawaban [Space]</span>
                 </button>
               </div>
             </div>
@@ -361,10 +386,10 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
                 {(
                   [
-                    { id: 'again', label: 'Again', sub: 'Belum ingat (1h)', cls: 'border-[var(--destructive)]/50 text-[var(--destructive)] bg-[var(--destructive-bg)]' },
-                    { id: 'hard', label: 'Hard', sub: 'Masih sulit', cls: 'border-[var(--warning)]/50 text-[var(--warning)] bg-[var(--warning-bg)]' },
-                    { id: 'good', label: 'Good', sub: 'Berhasil ingat', cls: 'border-[var(--accent)]/50 text-[var(--accent)] bg-[var(--accent-soft)]' },
-                    { id: 'easy', label: 'Easy', sub: 'Sangat mudah', cls: 'border-[var(--success)]/50 text-[var(--success)] bg-[var(--success-bg)]' },
+                    { id: 'again', label: '1 · Again', sub: 'Belum ingat (1h)', cls: 'border-[var(--destructive)]/50 text-[var(--destructive)] bg-[var(--destructive-bg)]' },
+                    { id: 'hard', label: '2 · Hard', sub: 'Masih sulit', cls: 'border-[var(--warning)]/50 text-[var(--warning)] bg-[var(--warning-bg)]' },
+                    { id: 'good', label: '3 · Good', sub: 'Berhasil ingat', cls: 'border-[var(--accent)]/50 text-[var(--accent)] bg-[var(--accent-soft)]' },
+                    { id: 'easy', label: '4 · Easy', sub: 'Sangat mudah', cls: 'border-[var(--success)]/50 text-[var(--success)] bg-[var(--success-bg)]' },
                   ] as const
                 ).map((btn) => (
                   <button
