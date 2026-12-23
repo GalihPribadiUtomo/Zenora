@@ -414,3 +414,22 @@ test('Smart Review & Spaced Repetition System is consolidated in PracticeSection
   assert.match(practice, /SmartReviewSection/);
   assert.ok(fs.existsSync(path.join(root, 'supabase_schema_smart_review.sql')));
 });
+
+test('Kanji Practice Center provides 10 modes, adaptive difficulty, similar Kanji pairs, and Smart Review auto-enqueue', () => {
+  const engine = fs.readFileSync(path.join(root, 'src/utils/kanjiPracticeEngine.ts'), 'utf8');
+  for (const mode of ['recognition', 'reading', 'meaning', 'writing', 'radical', 'jukugo', 'context', 'similar', 'memory', 'mixed']) {
+    assert.match(engine, new RegExp(`id:\\s*'${mode}'`));
+  }
+  assert.match(engine, /SIMILAR_KANJI_PAIRS/);
+  assert.match(engine, /recordPracticePerformance/);
+
+  const center = fs.readFileSync(path.join(root, 'src/components/KanjiPracticeCenter.tsx'), 'utf8');
+  assert.match(center, /KanjiPracticeCenter/);
+  assert.match(center, /Guided Mode/);
+  assert.match(center, /Free Practice Mode/);
+  assert.match(center, /enqueueSmartReviewItem/);
+
+  const practice = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
+  assert.match(practice, /kanji-practice/);
+  assert.match(practice, /KanjiPracticeCenter/);
+});
