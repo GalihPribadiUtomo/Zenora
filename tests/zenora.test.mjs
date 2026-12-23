@@ -397,3 +397,17 @@ test('Japanese Dictionary Center integrates search, 3-language detail, personal 
   assert.match(sidebar, /Japanese Dictionary/);
   assert.ok(fs.existsSync(path.join(root, 'supabase_schema_dictionary.sql')));
 });
+
+test('Kanji Mastery Studio provides 6 training modes, SRS intervals, Daily Challenge, Relationship Explorer, and Notebook', () => {
+  const studio = fs.readFileSync(path.join(root, 'src/components/KanjiMasteryStudio.tsx'), 'utf8');
+  assert.match(studio, /Mode A/);
+  assert.match(studio, /Mode F/);
+  assert.match(studio, /Tantangan Kanji Harian/);
+  assert.match(studio, /Kanji Relationship Explorer/);
+  assert.match(studio, /Personal Kanji Notebook/);
+
+  const prog = fs.readFileSync(path.join(root, 'src/utils/kanjiProgressService.ts'), 'utf8');
+  assert.match(prog, /SRS_INTERVAL_STEPS/);
+  assert.match(prog, /saveDailyChallengeResult/);
+  assert.match(prog, /loadKanjiNotebook/);
+});

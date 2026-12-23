@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { 
   Search, 
   PenTool, 
   CheckCircle2,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Brain,
+  LayoutGrid
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
@@ -12,6 +14,10 @@ import { EXPANDED_KANJI_N3_N1 } from '../data/kanjiExpandedN3toN1';
 import { KanjiItem, JLPTLevel, KanjiCategory } from '../types';
 import { sound } from '../utils/audio';
 import { getKanjiProgressSummary, loadKanjiProgressMap } from '../utils/kanjiProgressService';
+
+const KanjiMasteryStudio = lazy(() =>
+  import('./KanjiMasteryStudio').then((m) => ({ default: m.KanjiMasteryStudio }))
+);
 
 interface KanjiSectionProps {
   onSelectKanji: (kanji: KanjiItem, list?: KanjiItem[]) => void;
@@ -31,6 +37,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'unlearned' | 'mastered' | 'review'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
+  const [studioView, setStudioView] = useState<'browse' | 'studio'>('browse');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const PAGE_SIZE = 60;
 
@@ -171,14 +178,49 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
             </p>
           </div>
 
-          {/* Search */}
+          {/* Search & Mode Switch */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="relative w-full md:w-80">
+            <div className="inline-flex p-1 rounded-xl bg-[var(--bg-sidebar)] border border-[var(--border)] shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setStudioView('browse');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                  studioView === 'browse'
+                    ? 'bg-[var(--accent)] text-[#10151C]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Jelajah</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setStudioView('studio');
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                  studioView === 'studio'
+                    ? 'bg-[var(--accent)] text-[#10151C]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Brain className="w-3.5 h-3.5" />
+                <span>Mastery Studio</span>
+              </button>
+            </div>
+            <div className="relative w-full md:w-72">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (studioView === 'studio') setStudioView('browse');
+                }}
                 placeholder="Cari Kanji, On/Kun, arti, jukugo, goresan..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)]/30 focus:border-[var(--primary)] transition-all"
               />
@@ -213,6 +255,23 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
         </div>
       </div>
 
+      {/* MASTERY STUDIO VIEW */}
+      {studioView === 'studio' ? (
+        <Suspense
+          fallback={
+            <div className="p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] text-center text-xs text-[var(--text-secondary)]">
+              Memuat Kanji Mastery Studio...
+            </div>
+          }
+        >
+          <KanjiMasteryStudio
+            allKanji={allKanji}
+            learnedKanjiIds={learnedKanjiIds}
+            onSelectKanji={onSelectKanji}
+          />
+        </Suspense>
+      ) : (
+      <>
       {/* STROKE & STATUS FILTERS */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -643,6 +702,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           </div>
         )}
       </div>
+      </>
+      )}
 
       {/* CREDITS & DATA SOURCES */}
       <footer className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-5 space-y-2 text-xs text-[var(--text-secondary)]">

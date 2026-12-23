@@ -1,3 +1,7 @@
+export type KanjiSrsStatus = 'New' | 'Learning' | 'Reviewing' | 'Mastered';
+
+export const SRS_INTERVAL_STEPS = [1, 3, 7, 14, 30] as const;
+
 export interface KanjiProgressEntry {
   kanjiId: number;
   kanji: string;
@@ -8,8 +12,23 @@ export interface KanjiProgressEntry {
   lastPracticedAt: string;
   nextReviewAt: string;
   intervalDays: number;
+  status?: KanjiSrsStatus;
   needsReview: boolean;
   mastered: boolean;
+}
+
+export interface DailyChallengeRecord {
+  date: string;
+  score: number;
+  total: number;
+  level: string;
+}
+
+export interface KanjiNotebookState {
+  difficultIds: number[];
+  confusedIds: number[];
+  notes: Record<number, string>;
+  collections: Record<string, number[]>;
 }
 
 const KANJI_PROGRESS_KEY = 'zenora_kanji_progress_v1';
@@ -59,11 +78,22 @@ export function recordKanjiAttempt(
   const nextWritingAttempts = prev.writingAttempts + (kind === 'writing' ? 1 : 0);
   const nextWritingCorrect = prev.writingCorrect + (kind === 'writing' && isCorrect ? 1 : 0);
 
-  const nextInterval = isCorrect ? Math.min(30, prev.intervalDays * 2) : 1;
+  const currentStepIdx = SRS_INTERVAL_STEPS.indexOf(prev.intervalDays as any);
+  const nextInterval = isCorrect
+    ? SRS_INTERVAL_STEPS[Math.min(SRS_INTERVAL_STEPS.length - 1, currentStepIdx === -1 ? 1 : currentStepIdx + 1)]
+    : SRS_INTERVAL_STEPS[0];
   const nextReview = new Date(Date.now() + nextInterval * 86400_000).toISOString();
   const totalAttempts = nextReadingAttempts + nextWritingAttempts;
   const totalCorrect = nextReadingCorrect + nextWritingCorrect;
   const accuracy = totalAttempts > 0 ? totalCorrect / totalAttempts : 0;
+
+  const isMastered = totalAttempts >= 2 && accuracy >= 0.8 && isCorrect && nextInterval >= 7;
+  const needsReview = !isCorrect || accuracy < 0.7;
+  const status: KanjiSrsStatus = isMastered
+    ? 'Mastered'
+    : needsReview || totalAttempts >= 2
+    ? 'Reviewing'
+    : 'Learning';
 
   const updated: KanjiProgressEntry = {
     ...prev,
@@ -74,8 +104,9 @@ export function recordKanjiAttempt(
     lastPracticedAt: new Date().toISOString(),
     nextReviewAt: nextReview,
     intervalDays: nextInterval,
-    needsReview: !isCorrect || accuracy < 0.7,
-    mastered: totalAttempts >= 2 && accuracy >= 0.8 && isCorrect,
+    status,
+    needsReview,
+    mastered: isMastered,
   };
 
   map[kanjiId] = updated;
@@ -106,4 +137,66 @@ export function getKanjiProgressSummary(totalKanjiCount: number, learnedIds: num
       .sort((a, b) => b.lastPracticedAt.localeCompare(a.lastPracticedAt))
       .slice(0, 8),
   };
+}
+
+const DAILY_CHALLENGE_KEY = 'zenora_kanji_daily_challenge_v1';
+const KANJI_NOTEBOOK_KEY = 'zenora_kanji_notebook_v1';
+
+export function loadDailyChallengeHistory(): DailyChallengeRecord[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(DAILY_CHALLENGE_KEY);
+    return raw ? (JSON.parse(raw) as DailyChallengeRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveDailyChallengeResult(record: DailyChallengeRecord): DailyChallengeRecord[] {
+  const prev = loadDailyChallengeHistory().filter((r) => r.date !== record.date);
+  const next = [record, ...prev].slice(0, 30);
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(DAILY_CHALLENGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+  return next;
+}
+
+const DEFAULT_NOTEBOOK: KanjiNotebookState = {
+  difficultIds: [],
+  confusedIds: [],
+  notes: {},
+  collections: {
+    'Kanji Sulit': [],
+    'Persiapan Ujian': [],
+  },
+};
+
+export function loadKanjiNotebook(): KanjiNotebookState {
+  if (typeof window === 'undefined') return DEFAULT_NOTEBOOK;
+  try {
+    const raw = localStorage.getItem(KANJI_NOTEBOOK_KEY);
+    if (!raw) return DEFAULT_NOTEBOOK;
+    const parsed = JSON.parse(raw) as Partial<KanjiNotebookState>;
+    return {
+      difficultIds: parsed.difficultIds || [],
+      confusedIds: parsed.confusedIds || [],
+      notes: parsed.notes || {},
+      collections: parsed.collections || DEFAULT_NOTEBOOK.collections,
+    };
+  } catch {
+    return DEFAULT_NOTEBOOK;
+  }
+}
+
+export function saveKanjiNotebook(state: KanjiNotebookState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(KANJI_NOTEBOOK_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore quota errors
+  }
 }
