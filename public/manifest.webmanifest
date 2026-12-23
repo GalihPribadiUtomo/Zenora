@@ -1,20 +1,20 @@
 {
   "name": "ZENORA · Learn • Practice • Master",
   "short_name": "ZENORA",
-  "description": "Platform pembelajaran bahasa Jepang lengkap: Hiragana, Katakana, Kanji N5–N4, Minna no Nihongo Bab 1–50, SSW, dan Simulasi JLPT/JFT.",
+  "description": "Platform pembelajaran bahasa Jepang lengkap: Hiragana, Katakana, Kanji N5–N1, Minna no Nihongo Bab 1–50, SSW, dan Simulasi JLPT/JFT.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#08152F",
-  "theme_color": "#2866B5",
+  "background_color": "#10151C",
+  "theme_color": "#38A6C8",
   "orientation": "any",
   "icons": [
     {
-      "src": "/zenora-icon.png",
+      "src": "/zenora-icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/zenora-icon.png",
+      "src": "/zenora-icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

@@ -4,6 +4,7 @@ import { KanjiItem } from '../types';
 import { getDailyKanji, DailyKanjiInfo } from '../utils/dailyKanji';
 import { speakJapanese, sound } from '../utils/audio';
 import { DailyKanjiDetailModal } from './DailyKanjiDetailModal';
+import { ZenoraLogo } from './common/ZenoraLogo';
 
 interface DailyKanjiOrbitProps {
   onSelectKanji: (kanji: KanjiItem) => void;
@@ -104,19 +105,15 @@ export const DailyKanjiOrbit: React.FC<DailyKanjiOrbitProps> = ({
           </div>
 
           {/* Zenora Logo Icon */}
-          <div className="w-14 h-14 sm:w-16 sm:h-16 mb-1 rounded-2xl bg-[var(--bg-sidebar)]/80 flex items-center justify-center shadow-xs border border-[var(--primary)]/25 p-2">
-            <img
-              src="/zenora-icon.png"
-              alt="ZENORA"
-              className="w-full h-full object-contain drop-shadow-sm hover:scale-105 transition-transform"
-            />
+          <div className="mb-1 flex items-center justify-center">
+            <ZenoraLogo size="lg" className="shadow-xs hover:scale-105 transition-transform" />
           </div>
 
           <div className="text-sm sm:text-base font-black text-[var(--text-primary)] font-['Manrope'] tracking-wider leading-none">
             ZENORA
           </div>
           <div className="text-[9px] sm:text-[10px] text-[var(--primary)] font-bold font-mono tracking-wider uppercase mt-1">
-            Midnight Navy & Biru Perak
+            Graphite Silver Edition
           </div>
           <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)] mt-0.5 font-medium">
             4 Kanji Dinamis Setiap Hari
@@ -146,19 +143,15 @@ export const DailyKanjiOrbit: React.FC<DailyKanjiOrbitProps> = ({
             <span>{displayDate.split(',')[0]}</span>
           </div>
 
-          <div className="w-12 h-12 mb-1 rounded-xl bg-[var(--bg-sidebar)]/80 flex items-center justify-center shadow-xs border border-[var(--primary)]/25 p-1.5">
-            <img
-              src="/zenora-icon.png"
-              alt="ZENORA"
-              className="w-full h-full object-contain drop-shadow-sm"
-            />
+          <div className="mb-1 flex items-center justify-center">
+            <ZenoraLogo size="md" className="shadow-xs" />
           </div>
 
           <div className="text-sm font-black text-[var(--text-primary)] font-['Manrope'] tracking-wider leading-none">
             ZENORA
           </div>
           <div className="text-[9px] text-[var(--primary)] font-bold font-mono tracking-wider uppercase mt-0.5">
-            Midnight Navy & Biru Perak
+            Graphite Silver Edition
           </div>
 
           <button

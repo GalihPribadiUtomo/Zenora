@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastHost } from './components/common/ToastHost';
 import { OnboardingTour, OnboardingPhase } from './components/common/OnboardingTour';
 import { ContextualHelpModal } from './components/common/ContextualHelpModal';
+import { ZenoraLogo } from './components/common/ZenoraLogo';
 import { showToast } from './utils/toastService';
 import {
   getOnboardingStatus,
@@ -758,7 +759,10 @@ export function App() {
           <Suspense
             fallback={
               <div className="space-y-4 animate-fade-in py-2" aria-busy="true" aria-label="Memuat modul pembelajaran">
-                <div className="h-24 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
+                <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)]">
+                  <ZenoraLogo size="sm" className="animate-pulse" />
+                  <span className="text-xs font-bold text-[var(--text-secondary)]">Memuat modul ZENORA...</span>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="h-28 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
                   <div className="h-28 rounded-2xl skeleton-shimmer border border-[var(--border)]" />

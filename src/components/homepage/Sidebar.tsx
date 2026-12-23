@@ -24,6 +24,7 @@ import {
 import { sound } from '../../utils/audio';
 import { ThemePreference } from '../../utils/themeService';
 import { triggerOnboardingReplay } from '../../utils/onboardingService';
+import { ZenoraLogo } from '../common/ZenoraLogo';
 
 export type MainAppTab =
   | 'beranda'
@@ -250,9 +251,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex items-center gap-2.5 cursor-pointer group min-w-0"
             title="ZENORA — Beranda"
           >
-            <div className="w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs group-hover:scale-105 transition-transform flex items-center justify-center shrink-0">
-              <span className="font-black text-base font-['Manrope']">Z</span>
-            </div>
+            <ZenoraLogo
+              size="sm"
+              className="shadow-xs group-hover:scale-105 transition-transform"
+            />
             {!isCollapsed && (
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-black tracking-wide text-[var(--text-primary)] font-['Manrope'] leading-tight truncate">

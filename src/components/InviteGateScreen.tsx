@@ -1,5 +1,6 @@
 import React from 'react';
-import { Lock, LogIn, ShieldAlert, RefreshCw, Sparkles, UserCheck } from 'lucide-react';
+import { LogIn, Sparkles, UserCheck } from 'lucide-react';
+import { ZenoraLogo } from './common/ZenoraLogo';
 
 interface InviteGateScreenProps {
   isChecking: boolean;
@@ -26,14 +27,11 @@ export const InviteGateScreen: React.FC<InviteGateScreenProps> = ({
         <div className="h-1.5 w-full bg-gradient-to-r from-[#2463B9] via-[#3D82D8] to-[#75BDE8]" />
 
         <div className="p-6 sm:p-8 text-center space-y-5">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2463B9] to-[#3D82D8] text-white flex items-center justify-center shadow-lg">
-            {isChecking ? (
-              <RefreshCw className="w-7 h-7 animate-spin" />
-            ) : deniedReason ? (
-              <ShieldAlert className="w-7 h-7" />
-            ) : (
-              <Lock className="w-7 h-7" />
-            )}
+          <div className="mx-auto flex items-center justify-center">
+            <ZenoraLogo
+              size="xl"
+              className={`shadow-lg ${isChecking ? 'animate-pulse' : ''}`}
+            />
           </div>
 
           <div className="space-y-1.5">

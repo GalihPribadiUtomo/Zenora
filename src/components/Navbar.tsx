@@ -23,6 +23,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { sound } from '../utils/audio';
+import { ZenoraLogo } from './common/ZenoraLogo';
 import type { User } from '@supabase/supabase-js';
 
 export type MainNavTab = 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan';
@@ -186,11 +187,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
           >
             <div className="relative flex items-center justify-center">
-              <div className="absolute inset-0 rounded-2xl bg-[var(--primary)]/15 blur-md group-hover:bg-[var(--primary)]/30 transition-all"></div>
-              <img
-                src="/zenora-icon.png"
-                alt="ZENORA"
-                className="relative w-9 h-9 sm:w-10 sm:h-10 object-contain drop-shadow-[0_2px_8px_rgba(57,120,214,0.35)] group-hover:scale-105 transition-transform"
+              <ZenoraLogo
+                size="md"
+                className="relative group-hover:scale-105 transition-transform shadow-sm"
               />
             </div>
             <div className="flex items-center gap-2">

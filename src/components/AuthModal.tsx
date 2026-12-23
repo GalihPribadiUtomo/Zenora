@@ -23,6 +23,7 @@ import {
 } from '../lib/supabase';
 import { checkCurrentUserAccess } from '../services/inviteService';
 import { sound } from '../utils/audio';
+import { ZenoraLogo } from './common/ZenoraLogo';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -284,9 +285,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Modal Top Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--bg-surface)]/90">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/30 flex items-center justify-center shadow-xs">
-              <Database className="w-4 h-4 text-[var(--text-primary)]" />
-            </div>
+            {tab === 'config' ? (
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[var(--primary-deep)] to-[var(--primary)] text-[var(--text-primary)] border border-[var(--primary)]/30 flex items-center justify-center shadow-xs">
+                <Database className="w-4 h-4 text-[var(--text-primary)]" />
+              </div>
+            ) : (
+              <ZenoraLogo size="md" className="shadow-xs" />
+            )}
             <div>
               <h3 className="text-base font-black text-[var(--text-primary)] font-['Manrope']">
                 {tab === 'config' ? 'Konfigurasi Database Cloud' : 'Akun Pembelajar ZENORA'}

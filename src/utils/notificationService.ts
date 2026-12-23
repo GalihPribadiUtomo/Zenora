@@ -141,7 +141,7 @@ export const addNotification = (
       try {
         new Notification(newNotif.title, {
           body: newNotif.message,
-          icon: '/favicon.ico'
+          icon: '/zenora-icon-192.png'
         });
       } catch {
         /* ignore */

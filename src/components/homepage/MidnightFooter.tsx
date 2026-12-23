@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
+import { ZenoraLogo } from '../common/ZenoraLogo';
 
 export const MidnightFooter: React.FC = () => {
   return (
@@ -8,9 +9,7 @@ export const MidnightFooter: React.FC = () => {
         
         {/* Brand & Platform details */}
         <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded-xl bg-[var(--primary)] flex items-center justify-center text-white font-black text-xs shadow-sm">
-            Z
-          </div>
+          <ZenoraLogo size="xs" className="shadow-sm" />
           <div>
             <span className="font-black text-[var(--text-primary)] font-['Manrope'] tracking-wide">
               ZENORA
