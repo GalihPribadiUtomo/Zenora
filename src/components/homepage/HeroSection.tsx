@@ -37,7 +37,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [heroPaused, setHeroPaused] = useState(false);
 
   const totalLearned = (learnedKotobaCount || 0) + (learnedKanjiCount || 0);
-  const totalItems = (totalKotoba || 2910) + (totalKanji || 424);
+  const totalItems = (totalKotoba || 2910) + (totalKanji || 3894);
   const calculatedPct = totalItems > 0 ? Math.round((totalLearned / totalItems) * 100) : 0;
 
   const displayPct = typeof dailyGoalPct === 'number' ? Math.min(100, Math.max(0, dailyGoalPct)) : calculatedPct;
@@ -82,7 +82,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       subtitle: 'Terus semangat belajar bahasa Jepang untuk mencapai tujuanmu!',
     },
     {
-      subtitle: 'Kuasai 424 Kanji N5–N4 dan 2.910 kosakata Minna no Nihongo secara terstruktur.',
+      subtitle: 'Kuasai 3.894 Kanji N5–N1 dan 2.910 kosakata Minna no Nihongo secara terstruktur.',
     },
     {
       subtitle: 'Siapkan dirimu menghadapi JLPT & Tokutei Ginou dengan latihan konsisten setiap hari.',
@@ -110,9 +110,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="w-full h-full object-cover object-[75%_center] sm:object-right"
           />
           {darkMode ? (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#101418]/88 via-[#101418]/48 via-38% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#101418]/92 via-[#101418]/78 via-55% to-[#101418]/35 sm:via-[#101418]/48 sm:via-38% sm:to-transparent" />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-r from-[#EBF2FA]/94 via-[#EBF2FA]/56 via-36% to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#EBF2FA]/96 via-[#EBF2FA]/84 via-55% to-[#EBF2FA]/40 sm:via-[#EBF2FA]/56 sm:via-36% sm:to-transparent" />
           )}
         </div>
 

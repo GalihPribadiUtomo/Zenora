@@ -8,7 +8,10 @@ import {
   ArrowLeftRight,
   Sparkles,
   ExternalLink,
+  Brain,
 } from 'lucide-react';
+import { enqueueSmartReviewItem } from '../utils/smartReviewService';
+import { showToast } from '../utils/toastService';
 import { GRAMMAR_DATA, GrammarLevel, GrammarPoint } from '../data/grammarData';
 import { FuriganaText } from './FuriganaText';
 import { speakJapanese, sound } from '../utils/audio';
@@ -151,18 +154,49 @@ export const GrammarCenterSection: React.FC<GrammarCenterSectionProps> = ({
                   <p className="text-sm font-bold text-[var(--primary)]">{gp.meaning}</p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleMastered(gp.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer shrink-0 ${
-                    isMastered
-                      ? 'bg-[var(--bg-card)] border-[var(--success-border)] text-[var(--success)]'
-                      : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--primary)]'
-                  }`}
-                >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>{isMastered ? 'Sudah Dikuasai' : 'Tandai Dikuasai'}</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      const res = enqueueSmartReviewItem({
+                        sourceType: 'grammar',
+                        sourceId: gp.id,
+                        prompt: gp.pattern,
+                        reading: gp.reading,
+                        meaningId: gp.meaning,
+                        meaningEn: gp.meaning,
+                        hint: `Struktur: ${gp.structure}`,
+                        exampleJp: gp.examples?.[0]?.japanese,
+                        exampleId: gp.examples?.[0]?.indonesian,
+                        level: gp.level,
+                      });
+                      showToast(
+                        res.added
+                          ? `Pola "${gp.pattern}" ditambahkan ke Smart Review`
+                          : `Pola "${gp.pattern}" diprioritaskan di Smart Review`,
+                        'success'
+                      );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border bg-[var(--accent-soft)] border-[var(--accent)]/30 text-[var(--accent)] hover:brightness-110 transition-all cursor-pointer"
+                    title="Tambahkan pola tata bahasa ke Smart Review"
+                  >
+                    <Brain className="w-3.5 h-3.5" />
+                    <span>+ Review</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleMastered(gp.id)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer shrink-0 ${
+                      isMastered
+                        ? 'bg-[var(--bg-card)] border-[var(--success-border)] text-[var(--success)]'
+                        : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--primary)]'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{isMastered ? 'Sudah Dikuasai' : 'Tandai Dikuasai'}</span>
+                  </button>
+                </div>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs sm:text-sm space-y-1">

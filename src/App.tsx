@@ -757,10 +757,14 @@ export function App() {
           <ErrorBoundary>
           <Suspense
             fallback={
-              <div className="min-h-[50vh] flex items-center justify-center">
-                <div className="px-5 py-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] shadow-[var(--card-shadow)]">
-                  Memuat modul pembelajaran...
+              <div className="space-y-4 animate-fade-in py-2" aria-busy="true" aria-label="Memuat modul pembelajaran">
+                <div className="h-24 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="h-28 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
+                  <div className="h-28 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
+                  <div className="h-28 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
                 </div>
+                <div className="h-56 rounded-2xl skeleton-shimmer border border-[var(--border)]" />
               </div>
             }
           >

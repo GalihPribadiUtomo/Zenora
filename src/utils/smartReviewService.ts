@@ -230,13 +230,83 @@ export function loadSmartReviewStore(userId: string): SmartReviewStore {
   }
 }
 
+export const SMART_REVIEW_CHANGED_EVENT = 'zenora-smart-review-changed';
+
 export function saveSmartReviewStore(userId: string, store: SmartReviewStore): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(getStorageKey(userId), JSON.stringify(store));
+    window.dispatchEvent(new CustomEvent(SMART_REVIEW_CHANGED_EVENT));
   } catch {
     // Ignore storage quota errors
   }
+}
+
+export interface EnqueueReviewInput {
+  sourceType: ReviewCategory;
+  sourceId: string;
+  prompt: string;
+  reading: string;
+  romaji?: string;
+  meaningId: string;
+  meaningEn?: string;
+  hint: string;
+  exampleJp?: string;
+  exampleId?: string;
+  level: string;
+}
+
+export function isItemInSmartReview(
+  sourceType: ReviewCategory,
+  sourceId: string,
+  userId = 'guest'
+): boolean {
+  const store = loadSmartReviewStore(userId);
+  return Boolean(store.items[`${sourceType}:${sourceId}`]);
+}
+
+export function enqueueSmartReviewItem(
+  input: EnqueueReviewInput,
+  userId = 'guest'
+): { added: boolean; key: string } {
+  const store = loadSmartReviewStore(userId);
+  const key = `${input.sourceType}:${input.sourceId}`;
+  const nowIso = new Date().toISOString();
+  if (store.items[key]) {
+    store.items[key] = {
+      ...store.items[key],
+      isPriority: true,
+      nextReviewAt: nowIso,
+    };
+    saveSmartReviewStore(userId, store);
+    return { added: false, key };
+  }
+
+  store.items[key] = {
+    key,
+    sourceType: input.sourceType,
+    sourceId: input.sourceId,
+    prompt: input.prompt,
+    reading: input.reading,
+    romaji: input.romaji || kanaToRomaji(input.reading),
+    meaningId: input.meaningId,
+    meaningEn: input.meaningEn || input.meaningId,
+    hint: input.hint,
+    exampleJp: input.exampleJp,
+    exampleId: input.exampleId,
+    level: input.level,
+    isPriority: true,
+    learningStatus: 'New',
+    difficulty: 2.5,
+    intervalDays: 1,
+    reviewCount: 0,
+    correctCount: 0,
+    incorrectCount: 0,
+    lastReviewedAt: null,
+    nextReviewAt: nowIso,
+  };
+  saveSmartReviewStore(userId, store);
+  return { added: true, key };
 }
 
 export function buildDailyReviewQueue(

@@ -33,6 +33,7 @@ import {
   saveSmartReviewStore,
   SmartReviewItem,
   SmartReviewStore,
+  SMART_REVIEW_CHANGED_EVENT,
 } from '../utils/smartReviewService';
 
 interface SmartReviewSectionProps {
@@ -47,6 +48,12 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   onNavigateHome,
 }) => {
   const [store, setStore] = useState<SmartReviewStore>(() => loadSmartReviewStore(userId));
+
+  useEffect(() => {
+    const syncStore = () => setStore(loadSmartReviewStore(userId));
+    window.addEventListener(SMART_REVIEW_CHANGED_EVENT, syncStore);
+    return () => window.removeEventListener(SMART_REVIEW_CHANGED_EVENT, syncStore);
+  }, [userId]);
   const [viewTab, setViewTab] = useState<ViewTab>('dashboard');
   const [sessionCategory, setSessionCategory] = useState<ReviewCategory | 'all'>('all');
 

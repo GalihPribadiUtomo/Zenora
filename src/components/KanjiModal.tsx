@@ -17,8 +17,11 @@ import {
   Award,
   Star,
   Info,
-  Languages
+  Languages,
+  Brain,
 } from 'lucide-react';
+import { enqueueSmartReviewItem, isItemInSmartReview } from '../utils/smartReviewService';
+import { showToast } from '../utils/toastService';
 import { KanjiItem, KanjiSentenceExample } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
 const KanjiStrokeViewer = lazy(() => import('./KanjiStrokeViewer').then((m) => ({ default: m.KanjiStrokeViewer })));
@@ -479,6 +482,35 @@ export const KanjiModal: React.FC<KanjiModalProps> = ({
             >
               <Languages className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Furigana {showFurigana ? 'ON' : 'OFF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                const res = enqueueSmartReviewItem({
+                  sourceType: 'kanji',
+                  sourceId: String(kanji.id),
+                  prompt: kanji.kanji,
+                  reading: kanji.reading,
+                  meaningId: kanji.meaning,
+                  meaningEn: kanji.meaningEn,
+                  hint: `ON: ${kanji.onyomi || '—'} · KUN: ${kanji.kunyomi || '—'}`,
+                  level: kanji.jlpt,
+                });
+                showToast(
+                  res.added
+                    ? `Kanji "${kanji.kanji}" ditambahkan ke Smart Review`
+                    : `Kanji "${kanji.kanji}" diprioritaskan di Smart Review`,
+                  'success'
+                );
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all border bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30 hover:brightness-110 cursor-pointer"
+              title="Tambahkan Kanji ini ke antrean Smart Review"
+            >
+              <Brain className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {isItemInSmartReview('kanji', String(kanji.id)) ? 'Di Review' : '+ Review'}
+              </span>
             </button>
             <button
               type="button"

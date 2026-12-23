@@ -10,7 +10,10 @@ import {
   Sparkles, 
   Clock,
   Compass,
+  Brain,
 } from 'lucide-react';
+import { enqueueSmartReviewItem } from '../utils/smartReviewService';
+import { showToast } from '../utils/toastService';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
 import { KOTOBA_DATA } from '../data/kotobaData';
@@ -250,7 +253,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const jukugoMatches = useMemo(() => {
     if (!q) return [];
-    return allJukugo.filter((j) => {
+    const matched = allJukugo.filter((j) => {
       const jkRom = kanaToRomaji(j.hiragana || j.furigana || '')
         .replace(/ou/g, 'o')
         .replace(/uu/g, 'u')
@@ -265,6 +268,26 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         j.level.toLowerCase() === q
       );
     });
+    const scoreJukugo = (j: JukugoItem): number => {
+      const rom = j.romaji.toLowerCase().replace(/\s+/g, '');
+      const jkRom = kanaToRomaji(j.hiragana || j.furigana || '')
+        .replace(/ou/g, 'o')
+        .replace(/uu/g, 'u')
+        .replace(/\s+/g, '');
+      if (j.word.toLowerCase() === q || j.hiragana.toLowerCase() === q || rom === q || (qRomaji && jkRom === qRomaji)) {
+        return 0;
+      }
+      if (
+        j.word.toLowerCase().startsWith(q) ||
+        j.hiragana.toLowerCase().startsWith(q) ||
+        rom.startsWith(q) ||
+        (qRomaji && jkRom.startsWith(qRomaji))
+      ) {
+        return 1;
+      }
+      return 2 + j.word.length * 0.01;
+    };
+    return matched.sort((a, b) => scoreJukugo(a) - scoreJukugo(b));
   }, [q, qRomaji, allJukugo]);
 
   const totalResults =
@@ -679,6 +702,37 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          sound.playClick();
+                          const res = enqueueSmartReviewItem({
+                            sourceType: 'vocabulary',
+                            sourceId: String(w.id),
+                            prompt: w.kanji || w.kana,
+                            reading: w.kana,
+                            romaji: w.romaji,
+                            meaningId: w.arti,
+                            meaningEn: w.arti,
+                            hint: `Bab ${w.bab} · ${w.kategori}`,
+                            exampleJp: w.sentences?.[0]?.sentence,
+                            exampleId: w.sentences?.[0]?.indonesian,
+                            level: w.bab <= 25 ? 'N5' : 'N4',
+                          });
+                          showToast(
+                            res.added
+                              ? `"${w.kanji || w.kana}" ditambahkan ke Smart Review`
+                              : `"${w.kanji || w.kana}" diprioritaskan di Smart Review`,
+                            'success'
+                          );
+                        }}
+                        className="px-2 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30 text-[10px] font-bold hover:brightness-110 transition-all flex items-center gap-1 cursor-pointer"
+                        title="Tambahkan ke Smart Review"
+                      >
+                        <Brain className="w-3 h-3" />
+                        <span className="hidden sm:inline">+ Review</span>
+                      </button>
                       <span className="text-[10px] font-bold bg-[var(--bg-sidebar)] text-[var(--text-primary)] border border-[var(--primary)]/30 px-2 py-0.5 rounded-lg">
                         Bab {w.bab}
                       </span>

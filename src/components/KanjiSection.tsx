@@ -420,7 +420,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--primary)]/20'
             }`}
           >
-            Semua ({KANJI_DATA.length})
+            Semua ({allKanji.length})
           </button>
 
           {categories.map((cat) => {

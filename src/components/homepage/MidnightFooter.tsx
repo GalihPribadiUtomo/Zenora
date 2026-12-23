@@ -26,10 +26,10 @@ export const MidnightFooter: React.FC = () => {
         <div className="flex items-center gap-2 text-[11px]">
           <span className="px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)] flex items-center gap-1.5">
             <Sparkles className="w-3 h-3 text-[var(--secondary-accent)]" />
-            <span>Minna no Nihongo & JLPT N5–N4</span>
+            <span>Minna no Nihongo & JLPT N5–N1</span>
           </span>
           <span className="px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)]">
-            424 Kanji · 2.910 Kotoba
+            3.894 Kanji · 2.910 Kotoba
           </span>
         </div>
 

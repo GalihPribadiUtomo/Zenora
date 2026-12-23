@@ -78,7 +78,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     return () => window.removeEventListener(LAST_BAB_CHANGED_EVENT, onBabChanged);
   }, []);
 
-  const totalKanji = TOTAL_KANJI_COUNT; // 424
+  const totalKanji = TOTAL_KANJI_COUNT; // 3894
   const totalKotoba = TOTAL_KOTOBA_COUNT; // 2910
 
   const dueSrsCount = stats ? getDueSrsItems(stats).length : 0;

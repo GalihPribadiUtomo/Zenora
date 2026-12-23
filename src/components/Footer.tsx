@@ -13,10 +13,10 @@ export const Footer: React.FC = () => {
           />
           <div className="text-left">
             <span className="font-black text-[var(--text-primary)] font-['Manrope'] tracking-wider text-sm block">ZENORA</span>
-            <span className="text-[10px] text-[var(--primary)] font-semibold">Midnight Navy & Biru Perak Edition</span>
+            <span className="text-[10px] text-[var(--primary)] font-semibold">Graphite Silver Edition</span>
           </div>
           <span className="text-[var(--text-muted)] hidden lg:inline border-l border-[var(--primary)]/20 pl-3 py-1">
-            Platform Belajar Bahasa Jepang Modern • Kana 312 • Kotoba 2.910 • Kanji 424
+            Platform Belajar Bahasa Jepang Modern • Kana 312 • Kotoba 2.910 • Kanji 3.894
           </span>
         </div>
 
@@ -27,7 +27,7 @@ export const Footer: React.FC = () => {
           </span>
           <span className="px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--primary)]/25 text-[11px] font-bold text-[var(--text-primary)] flex items-center gap-1.5 shadow-2xs">
             <Compass className="w-3 h-3 text-[var(--primary)]" />
-            <span>Minna no Nihongo & JLPT N5–N4</span>
+            <span>Minna no Nihongo & JLPT N5–N1</span>
           </span>
         </div>
       </div>

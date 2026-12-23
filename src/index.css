@@ -644,7 +644,7 @@ canvas {
 .page-transition {
   opacity: 1;
   transform: none;
-  animation: pageEntrance 0.18s var(--ease-smooth) ease-out;
+  animation: pageEntrance 0.22s var(--ease-smooth) both;
 }
 .animate-chart-draw {
   stroke-dasharray: 1;
