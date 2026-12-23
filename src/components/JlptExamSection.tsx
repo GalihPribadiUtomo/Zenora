@@ -22,14 +22,27 @@ import {
   Check,
   Monitor,
   Printer,
-  Maximize2
+  Maximize2,
+  History,
+  Brain
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { ExamPackage, ExamSection, ExamQuestion, ExamType } from '../types';
+import { ExamPackage, ExamSection, ExamQuestion } from '../types';
 import { JLPT_EXAM_PACKAGES } from '../data/jlptExamData';
 import { FuriganaText } from './FuriganaText';
 import { sanitizeFormattedHtml } from '../utils/sanitizeHtml';
 import { speakJapanese, sound } from '../utils/audio';
+import { showToast } from '../utils/toastService';
+import {
+  clearExamAutosave,
+  enqueueExamWeakItemsToSmartReview,
+  ExamAutosaveState,
+  ExamHistoryRecord,
+  loadExamAutosave,
+  loadExamHistory,
+  saveExamAutosave,
+  saveExamHistoryRecord,
+} from '../utils/examStorageService';
 
 interface JlptExamSectionProps {
   onBackToPractice?: () => void;
@@ -87,7 +100,16 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
   const [timeRemainingSeconds, setTimeRemainingSeconds] = useState<number>(0);
   const [isTimerPaused, setIsTimerPaused] = useState<boolean>(false);
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const [targetEndMs, setTargetEndMs] = useState<number>(0);
+  const [startedAtMs, setStartedAtMs] = useState<number>(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Filter, Autosave & History
+  const [examFilter, setExamFilter] = useState<'ALL' | 'JLPT_N5' | 'JLPT_N4' | 'JLPT_N3' | 'JLPT_N2' | 'JLPT_N1' | 'JFT_BASIC_A2'>('ALL');
+  const [examHistory, setExamHistory] = useState<ExamHistoryRecord[]>(() => loadExamHistory());
+  const [autosavedSession, setAutosavedSession] = useState<ExamAutosaveState | null>(() => loadExamAutosave());
+  const [showHistoryPanel, setShowHistoryPanel] = useState<boolean>(false);
+  const [enqueuedCount, setEnqueuedCount] = useState<number>(0);
 
   // Audio Choukai
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
@@ -129,36 +151,93 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
     setStarArrangements({});
     setElapsedSeconds(0);
     setIsTimerPaused(false);
+    setEnqueuedCount(0);
 
     const targetMinutes = examMode === 'full' 
       ? selectedPackage.totalTimeMinutes 
       : selectedPackage.sections[selectedSectionIdx].timeLimitMinutes;
+    const now = Date.now();
+    const endMs = now + targetMinutes * 60_000;
+    setStartedAtMs(now);
+    setTargetEndMs(endMs);
     setTimeRemainingSeconds(targetMinutes * 60);
 
     setExamState('running');
     sound.playClick();
   };
 
-  // Timer countdown
+  const resumeAutosavedExam = () => {
+    if (!autosavedSession) return;
+    const pkg = JLPT_EXAM_PACKAGES.find((p) => p.id === autosavedSession.packageId);
+    if (!pkg) return;
+    sound.playClick();
+    setSelectedPackage(pkg);
+    setExamMode(autosavedSession.examMode);
+    setSelectedSectionIdx(autosavedSession.selectedSectionIdx);
+    setCurrentSectionIdx(autosavedSession.currentSectionIdx);
+    setCurrentQuestionIdx(autosavedSession.currentQuestionIdx);
+    setUserAnswers(autosavedSession.userAnswers || {});
+    setFlaggedQuestions(autosavedSession.flaggedQuestions || {});
+    setStarArrangements(autosavedSession.starArrangements || {});
+    setUiTheme(pkg.id === 'JFT_BASIC_A2' ? 'cbt' : 'paper');
+    setStartedAtMs(autosavedSession.startedAtMs || Date.now());
+    setTargetEndMs(autosavedSession.targetEndMs);
+    const remaining = Math.max(1, Math.floor((autosavedSession.targetEndMs - Date.now()) / 1000));
+    setTimeRemainingSeconds(remaining);
+    setElapsedSeconds(Math.max(0, Math.floor((Date.now() - (autosavedSession.startedAtMs || Date.now())) / 1000)));
+    setIsTimerPaused(false);
+    setExamState('running');
+  };
+
+  // Autosave active exam state
   useEffect(() => {
-    if (examState === 'running' && !isTimerPaused && timeRemainingSeconds > 0) {
+    if (examState !== 'running' || targetEndMs <= 0) return;
+    const snapshot: ExamAutosaveState = {
+      packageId: selectedPackage.id,
+      examMode,
+      selectedSectionIdx,
+      currentSectionIdx,
+      currentQuestionIdx,
+      userAnswers,
+      flaggedQuestions,
+      starArrangements,
+      targetEndMs,
+      startedAtMs,
+    };
+    saveExamAutosave(snapshot);
+    setAutosavedSession(snapshot);
+  }, [
+    examState,
+    selectedPackage.id,
+    examMode,
+    selectedSectionIdx,
+    currentSectionIdx,
+    currentQuestionIdx,
+    userAnswers,
+    flaggedQuestions,
+    starArrangements,
+    targetEndMs,
+    startedAtMs,
+  ]);
+
+  // Timer countdown (wall-clock anchored so refresh preserves remaining time)
+  useEffect(() => {
+    if (examState === 'running' && !isTimerPaused && targetEndMs > 0) {
       timerRef.current = setInterval(() => {
-        setTimeRemainingSeconds(prev => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current!);
-            handleAutoSubmit();
-            return 0;
-          }
-          return prev - 1;
-        });
-        setElapsedSeconds(prev => prev + 1);
+        const remaining = Math.max(0, Math.floor((targetEndMs - Date.now()) / 1000));
+        setTimeRemainingSeconds(remaining);
+        setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedAtMs) / 1000)));
+        if (remaining <= 0) {
+          clearInterval(timerRef.current!);
+          handleAutoSubmit();
+        }
       }, 1000);
     }
 
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [examState, isTimerPaused, timeRemainingSeconds]);
+  }, [examState, isTimerPaused, targetEndMs, startedAtMs]);
 
   const handleAutoSubmit = () => {
     sound.playIncorrect();
@@ -252,6 +331,66 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
 
   const finishExam = () => {
     setShowConfirmSubmit(false);
+    clearExamAutosave();
+    setAutosavedSession(null);
+
+    const res = calculateResults();
+    const totalAnswered = activeSections.reduce(
+      (sum, sec) => sum + sec.questions.filter((q) => userAnswers[q.id] !== undefined).length,
+      0
+    );
+    const unanswered = Math.max(0, res.totalQuestionsCount - totalAnswered);
+    const wrong = Math.max(0, totalAnswered - res.totalCorrect);
+    const accuracy =
+      res.totalQuestionsCount > 0
+        ? Math.round((res.totalCorrect / res.totalQuestionsCount) * 100)
+        : 0;
+    const duration =
+      startedAtMs > 0 ? Math.max(1, Math.round((Date.now() - startedAtMs) / 1000)) : elapsedSeconds;
+
+    const updatedHistory = saveExamHistoryRecord({
+      id: `exam-${Date.now()}`,
+      date: new Date().toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      packageId: selectedPackage.id,
+      title: selectedPackage.title,
+      examSystem: selectedPackage.id === 'JFT_BASIC_A2' ? 'JFT-Basic' : 'JLPT',
+      level: selectedPackage.level,
+      totalQuestions: res.totalQuestionsCount,
+      correct: res.totalCorrect,
+      wrong,
+      unanswered,
+      accuracy,
+      durationSeconds: duration,
+      scaledScore: res.scaledTotalScore,
+      maxScore: res.maxScore,
+      passed: res.isOverallPassed,
+      sections: res.sectionResults.map((s) => ({
+        id: s.section.id,
+        title: s.section.title,
+        correct: s.correct,
+        total: s.total,
+        accuracy: s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0,
+      })),
+    });
+    setExamHistory(updatedHistory);
+
+    const allExamQs = activeSections.flatMap((sec) =>
+      sec.questions.map((q) => ({ sectionType: sec.type, q }))
+    );
+    const addedSr = enqueueExamWeakItemsToSmartReview(
+      selectedPackage,
+      allExamQs,
+      userAnswers,
+      flaggedQuestions
+    );
+    setEnqueuedCount(addedSr);
+
     setExamState('results');
     sound.playFanfare();
 
@@ -316,62 +455,183 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
   // VIEW 1: SELECTION MENU (KATALOG PAKET UJIAN)
   // =========================================================================
   if (examState === 'selection') {
+    const filteredPackages =
+      examFilter === 'ALL'
+        ? JLPT_EXAM_PACKAGES
+        : JLPT_EXAM_PACKAGES.filter((p) => p.id === examFilter);
+
+    const filterTabs: Array<{ id: typeof examFilter; label: string }> = [
+      { id: 'ALL', label: 'Semua Ujian' },
+      { id: 'JLPT_N5', label: 'JLPT N5' },
+      { id: 'JLPT_N4', label: 'JLPT N4' },
+      { id: 'JLPT_N3', label: 'JLPT N3' },
+      { id: 'JLPT_N2', label: 'JLPT N2' },
+      { id: 'JLPT_N1', label: 'JLPT N1' },
+      { id: 'JFT_BASIC_A2', label: 'JFT-Basic' },
+    ];
+
     return (
-      <div className="space-y-8 text-left pb-16">
+      <div className="space-y-6 text-left pb-16 animate-fade-in">
         
         {/* Banner Hero */}
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--primary)]/25 shadow-[var(--card-shadow)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] p-6 sm:p-10">
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--card-shadow)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-surface)]/80 border border-[var(--primary)]/30 text-[var(--primary)] text-xs font-black tracking-wider uppercase font-mono shadow-sm">
-                <ShieldCheck className="w-4 h-4 text-[var(--primary)]" />
-                Simulasi Ujian Otentik 1:1 Sesuai Lembar Asli
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--accent)] text-xs font-bold tracking-wider uppercase">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Pusat Simulasi CBT · JLPT N5–N1 & JFT-Basic
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight font-['Manrope'] flex items-center gap-3">
-                <Award className="w-8 h-8 text-[var(--primary)]" />
-                Simulasi Resmi JLPT & JFT-Basic
+              <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] tracking-tight font-['Manrope'] flex items-center gap-3">
+                <Award className="w-7 h-7 text-[var(--accent)]" />
+                Simulasi JLPT & JFT-Basic
               </h1>
 
-              <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed max-w-2xl">
-                Pengalaman ujian persis seperti aslinya: format buku soal resmi (問題冊子), lembar jawaban pensil 2B (マークシート), soal susun bintang ★, audio choukai dengan lonceng chime JLPT resmi, hingga antarmuka CBT Prometric resmi untuk JFT-Basic.
+              <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-2xl">
+                Persiapkan kemampuan bahasa Jepang melalui simulasi ujian yang terstruktur berdasarkan format dan tingkat kesulitan masing-masing ujian.
               </p>
             </div>
 
-            {onBackToPractice && (
+            <div className="flex flex-wrap items-center gap-2 self-start md:self-auto shrink-0">
               <button
-                onClick={onBackToPractice}
-                className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-sidebar)]/80 hover:bg-[var(--bg-surface)] text-[var(--primary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/25 text-xs font-bold transition-all shrink-0"
+                type="button"
+                onClick={() => setShowHistoryPanel((v) => !v)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] hover:border-[var(--accent)] text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold transition-all cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Kembali ke Latihan Bab</span>
+                <History className="w-4 h-4 text-[var(--accent)]" />
+                <span>Riwayat ({examHistory.length})</span>
               </button>
-            )}
+              {onBackToPractice && (
+                <button
+                  onClick={onBackToPractice}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold transition-all cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Kembali ke Latihan Bab</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
+        {/* Resume Autosaved Session Banner */}
+        {autosavedSession && (
+          <div className="p-4 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-black text-[var(--text-primary)]">
+                Sesi Ujian Belum Selesai Tersimpan Otomatis
+              </p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Paket: <strong>{autosavedSession.packageId}</strong> · {Object.keys(autosavedSession.userAnswers || {}).length} soal terjawab.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  clearExamAutosave();
+                  setAutosavedSession(null);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] cursor-pointer"
+              >
+                Hapus Sesi
+              </button>
+              <button
+                type="button"
+                onClick={resumeAutosavedExam}
+                className="px-4 py-1.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 cursor-pointer"
+              >
+                Lanjutkan Ujian
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Riwayat & Analitik Ujian */}
+        {showHistoryPanel && (
+          <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+            <h2 className="text-sm font-black text-[var(--text-primary)]">
+              Riwayat & Perkembangan Simulasi Ujian
+            </h2>
+            {examHistory.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                Belum ada riwayat simulasi ujian tersimpan.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {examHistory.slice(0, 9).map((h) => (
+                  <div
+                    key={h.id}
+                    className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between font-bold text-[var(--text-primary)]">
+                      <span>{h.examSystem} {h.level}</span>
+                      <span className="text-[var(--accent)]">{h.accuracy}% ({h.correct}/{h.totalQuestions})</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      {h.date} · {formatTime(h.durationSeconds)}
+                    </p>
+                    <div className="w-full h-1.5 rounded-full bg-[var(--bg-card)] overflow-hidden">
+                      <div className="h-full bg-[var(--accent)]" style={{ width: `${h.accuracy}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Filter Ujian */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {filterTabs.map((ft) => (
+            <button
+              key={ft.id}
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setExamFilter(ft.id);
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all whitespace-nowrap cursor-pointer ${
+                examFilter === ft.id
+                  ? 'bg-[var(--accent)] text-[#10151C] border-[var(--accent)]'
+                  : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {ft.label}
+            </button>
+          ))}
+        </div>
+
         {/* Exam Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {JLPT_EXAM_PACKAGES.map((pkg) => (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {filteredPackages.map((pkg) => {
+            const actualQuestions = pkg.sections.reduce((s, sec) => s + sec.questions.length, 0);
+            const lastAttempt = examHistory.find((h) => h.packageId === pkg.id);
+            return (
             <div
               key={pkg.id}
-              className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 hover:border-[var(--primary)]/60 transition-all p-6 sm:p-7 flex flex-col justify-between shadow-[0_4px_24px_rgba(8,21,47,0.5)] group hover:-translate-y-1"
+              className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all p-6 flex flex-col justify-between shadow-[var(--card-shadow)] group"
             >
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span 
-                    className="px-3 py-1 rounded-full text-xs font-black tracking-wider font-mono uppercase border"
-                    style={{ 
-                      color: pkg.badgeColor, 
-                      backgroundColor: `${pkg.badgeColor}15`,
-                      borderColor: `${pkg.badgeColor}40`
-                    }}
-                  >
-                    Level {pkg.level}
-                  </span>
-                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--primary)]">
-                    <Clock className="w-4 h-4" />
-                    <span>{pkg.totalTimeMinutes} Menit</span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span 
+                      className="px-2.5 py-1 rounded-full text-[11px] font-black tracking-wider font-mono uppercase border"
+                      style={{ 
+                        color: pkg.badgeColor, 
+                        backgroundColor: `${pkg.badgeColor}15`,
+                        borderColor: `${pkg.badgeColor}40`
+                      }}
+                    >
+                      {pkg.level}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)] text-[10px] font-bold text-[var(--text-secondary)]">
+                      {lastAttempt ? `Terakhir ${lastAttempt.accuracy}%` : 'Belum Dikerjakan'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 text-xs font-mono font-bold text-[var(--accent)]">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>{pkg.totalTimeMinutes} mnt · {actualQuestions} soal</span>
                   </div>
                 </div>
 
@@ -420,13 +680,13 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-6 pt-4 border-t border-[var(--primary)]/15 space-y-2.5">
+              <div className="mt-6 pt-4 border-t border-[var(--border)] space-y-2.5">
                 <button
                   onClick={() => openExamCover(pkg, 'full')}
-                  className="w-full py-3.5 px-4 rounded-xl font-black text-sm text-[var(--bg-base)] bg-gradient-to-r from-[#F2F6FC] to-[var(--primary)] hover:brightness-110 shadow-md transition-all flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full py-3 px-4 rounded-xl font-black text-xs sm:text-sm text-[#10151C] bg-[var(--accent)] hover:brightness-110 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Buka Lembar Ujian Resmi ({pkg.totalTimeMinutes} Menit)</span>
+                  <span>Mulai Simulasi ({pkg.totalTimeMinutes} Menit)</span>
                 </button>
 
                 <div className="grid grid-cols-2 gap-1.5 pt-1">
@@ -434,7 +694,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                     <button
                       key={sec.id}
                       onClick={() => openExamCover(pkg, 'section', sIdx)}
-                      className="py-1.5 px-2 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20 transition-colors truncate text-center"
+                      className="py-1.5 px-2 rounded-lg bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] transition-colors truncate text-center cursor-pointer"
                     >
                       {sec.title}
                     </button>
@@ -442,7 +702,8 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
       </div>
@@ -1187,29 +1448,64 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="mt-10 pt-6 border-t-2 border-current/30 flex flex-wrap items-center justify-center gap-4">
+          {/* Action Buttons & Internal Simulation Notice */}
+          <div className="mt-6 p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-current/20 text-xs space-y-1">
+            <p className="font-bold">
+              Catatan Skor Simulasi Internal ({res.totalCorrect} / {res.totalQuestionsCount} benar ·{' '}
+              {res.totalQuestionsCount > 0 ? Math.round((res.totalCorrect / res.totalQuestionsCount) * 100) : 0}%):
+            </p>
+            <p className="opacity-80">
+              Skor di atas merupakan evaluasi simulasi internal ZENORA dan bukan sertifikat atau skor skala resmi JLPT / Japan Foundation (JFT-Basic).
+              {enqueuedCount > 0 && ` Sebanyak ${enqueuedCount} soal yang salah/ditandai telah otomatis dimasukkan ke antrean Smart Review.`}
+            </p>
+          </div>
+
+          <div className="mt-8 pt-6 border-t-2 border-current/30 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => setExamState('review')}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs sm:text-sm font-bold shadow-md hover:brightness-110 flex items-center gap-2"
+              className="px-5 py-3 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs sm:text-sm font-black shadow-md hover:brightness-110 flex items-center gap-2 cursor-pointer"
             >
-              <BookOpen className="w-4 h-4 text-[var(--primary)]" />
-              <span>Lihat Pembahasan Lengkap Semua Soal</span>
+              <BookOpen className="w-4 h-4" />
+              <span>Lihat Pembahasan Lengkap</span>
+            </button>
+
+            <button
+              onClick={() => {
+                const allExamQs = activeSections.flatMap((sec) =>
+                  sec.questions.map((q) => ({ sectionType: sec.type, q }))
+                );
+                const added = enqueueExamWeakItemsToSmartReview(
+                  selectedPackage,
+                  allExamQs,
+                  userAnswers,
+                  flaggedQuestions
+                );
+                showToast(
+                  added > 0
+                    ? `${added} soal salah/ditandai ditambahkan ke Smart Review`
+                    : 'Semua soal telah dijawab dengan benar!',
+                  'success'
+                );
+              }}
+              className="px-5 py-3 rounded-xl border border-current hover:bg-black/10 dark:hover:bg-white/10 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer"
+            >
+              <Brain className="w-4 h-4" />
+              <span>Latih Materi Salah di Smart Review</span>
             </button>
 
             <button
               onClick={() => startExamFromCover()}
-              className="px-6 py-3 rounded-xl border border-current hover:bg-black/10 dark:hover:bg-white/10 text-xs sm:text-sm font-bold flex items-center gap-2"
+              className="px-5 py-3 rounded-xl border border-current hover:bg-black/10 dark:hover:bg-white/10 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Ulangi Ujian Ini</span>
+              <span>Ulangi Simulasi</span>
             </button>
 
             <button
               onClick={() => setExamState('selection')}
-              className="px-6 py-3 rounded-xl border border-current/30 hover:border-current text-xs sm:text-sm font-bold"
+              className="px-5 py-3 rounded-xl border border-current/30 hover:border-current text-xs sm:text-sm font-bold cursor-pointer"
             >
-              Pilih Paket Ujian Lain
+              Kembali ke Pusat Simulasi
             </button>
           </div>
 
