@@ -43,6 +43,7 @@ import {
   saveExamAutosave,
   saveExamHistoryRecord,
 } from '../utils/examStorageService';
+import { JftBasicSection } from './JftBasicSection';
 
 interface JlptExamSectionProps {
   onBackToPractice?: () => void;
@@ -54,12 +55,17 @@ const CIRCLED_NUMBERS = ['①', '②', '③', '④'];
 const CBT_LETTERS = ['A', 'B', 'C', 'D'];
 
 export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPractice, initialPackageId }) => {
+  // Sistem Ujian Aktif: 'jlpt' (N5-N1) vs 'jft' (Terpisah)
+  const [examSystem, setExamSystem] = useState<'jlpt' | 'jft'>(
+    initialPackageId === 'JFT_BASIC_A2' ? 'jft' : 'jlpt'
+  );
+
   // Paket aktif
   const defaultPkg = (initialPackageId ? JLPT_EXAM_PACKAGES.find(p => p.id === initialPackageId) : null) || JLPT_EXAM_PACKAGES[0];
   const [selectedPackage, setSelectedPackage] = useState<ExamPackage>(defaultPkg);
   
-  // State alur: 'selection' -> 'cover' -> 'running' -> 'results' -> 'review'
-  const [examState, setExamState] = useState<'selection' | 'cover' | 'running' | 'results' | 'review'>('selection');
+  // State alur: 'selection' -> 'level-detail' -> 'cover' -> 'running' -> 'results' -> 'review'
+  const [examState, setExamState] = useState<'selection' | 'level-detail' | 'cover' | 'running' | 'results' | 'review'>('selection');
 
   // Mode ujian: 'full' atau 'section'
   const [examMode, setExamMode] = useState<'full' | 'section'>('full');
@@ -71,10 +77,15 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
   // Sinkronisasi jika initialPackageId berubah
   useEffect(() => {
     if (initialPackageId) {
+      if (initialPackageId === 'JFT_BASIC_A2') {
+        setExamSystem('jft');
+        return;
+      }
+      setExamSystem('jlpt');
       const pkg = JLPT_EXAM_PACKAGES.find(p => p.id === initialPackageId);
       if (pkg) {
         setSelectedPackage(pkg);
-        setUiTheme(pkg.id === 'JFT_BASIC_A2' ? 'cbt' : 'paper');
+        setUiTheme('paper');
         setExamState('selection');
       }
     }
@@ -451,13 +462,131 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
     };
   };
 
+  if (examSystem === 'jft') {
+    return (
+      <div className="space-y-6 pb-16">
+        <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] w-fit">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setExamSystem('jlpt');
+              setExamState('selection');
+            }}
+            className="px-4 py-2 rounded-xl text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            JLPT Simulator (N5–N1)
+          </button>
+          <button
+            type="button"
+            className="px-4 py-2 rounded-xl text-xs font-black bg-[var(--accent)] text-[#10151C] cursor-pointer"
+          >
+            JFT-Basic CBT (Terpisah)
+          </button>
+        </div>
+        <JftBasicSection onBackToPractice={onBackToPractice} />
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // VIEW 1B: JLPT LEVEL DETAIL PAGE
+  // =========================================================================
+  if (examState === 'level-detail') {
+    const levelHistory = examHistory.filter((h) => h.packageId === selectedPackage.id);
+    const totalQ = selectedPackage.sections.reduce((s, sec) => s + sec.questions.length, 0);
+    const latestLevel = levelHistory[0];
+
+    return (
+      <div className="space-y-6 text-left pb-16 animate-fade-in">
+        <button
+          type="button"
+          onClick={() => setExamState('selection')}
+          className="px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] hover:border-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Kembali ke Daftar Level JLPT</span>
+        </button>
+
+        <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold">
+                JLPT {selectedPackage.level} · Detail & Persiapan
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] mt-1">
+                {selectedPackage.title}
+              </h1>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">{selectedPackage.description}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openExamCover(selectedPackage, 'full')}
+              className="px-5 py-3 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs sm:text-sm font-black hover:brightness-110 flex items-center gap-2 cursor-pointer"
+            >
+              <FileText className="w-4 h-4" />
+              <span>Full Exam Simulation ({selectedPackage.totalTimeMinutes} mnt)</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-secondary)]">Total Soal Aktual</span>
+              <p className="text-lg font-black text-[var(--text-primary)]">{totalQ} Soal</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-secondary)]">Durasi Simulasi</span>
+              <p className="text-lg font-black text-[var(--accent)]">{selectedPackage.totalTimeMinutes} Menit</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-secondary)]">Sesi Selesai</span>
+              <p className="text-lg font-black text-[var(--text-primary)]">{levelHistory.length} Kali</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-secondary)]">Skor Terakhir</span>
+              <p className="text-lg font-black text-[var(--accent)]">
+                {latestLevel ? `${latestLevel.accuracy}%` : 'Belum ada'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Sectional Practice */}
+        <div className="space-y-3">
+          <h2 className="text-sm font-black text-[var(--text-primary)]">Sectional Practice (Latih Per Kategori)</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {selectedPackage.sections.map((sec, idx) => (
+              <div key={sec.id} className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col justify-between gap-3">
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold text-[var(--accent)]">{sec.japaneseTitle}</span>
+                  <h3 className="text-base font-black text-[var(--text-primary)]">{sec.title}</h3>
+                  <p className="text-xs text-[var(--text-secondary)]">{sec.instructions}</p>
+                  <p className="text-xs font-bold text-[var(--text-primary)] pt-1">
+                    {sec.questions.length} Soal · {sec.timeLimitMinutes} Menit
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openExamCover(selectedPackage, 'section', idx)}
+                  className="w-full py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                >
+                  Latih Bagian Ini
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // =========================================================================
   // VIEW 1: SELECTION MENU (KATALOG PAKET UJIAN)
   // =========================================================================
   if (examState === 'selection') {
     const filteredPackages =
       examFilter === 'ALL'
-        ? JLPT_EXAM_PACKAGES
+        ? JLPT_EXAM_PACKAGES.filter((p) => p.id !== 'JFT_BASIC_A2')
         : JLPT_EXAM_PACKAGES.filter((p) => p.id === examFilter);
 
     const filterTabs: Array<{ id: typeof examFilter; label: string }> = [
@@ -472,7 +601,26 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
 
     return (
       <div className="space-y-6 text-left pb-16 animate-fade-in">
-        
+        {/* Top System Switcher: JLPT vs JFT-Basic */}
+        <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] w-fit">
+          <button
+            type="button"
+            className="px-4 py-2 rounded-xl text-xs font-black bg-[var(--accent)] text-[#10151C] cursor-pointer"
+          >
+            JLPT Simulator (N5–N1)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setExamSystem('jft');
+            }}
+            className="px-4 py-2 rounded-xl text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            JFT-Basic CBT (Terpisah)
+          </button>
+        </div>
+
         {/* Banner Hero */}
         <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] shadow-[var(--card-shadow)] bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] p-6 sm:p-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -681,6 +829,16 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
 
               {/* Action Buttons */}
               <div className="mt-6 pt-4 border-t border-[var(--border)] space-y-2.5">
+                <button
+                  onClick={() => {
+                    sound.playClick();
+                    setSelectedPackage(pkg);
+                    setExamState('level-detail');
+                  }}
+                  className="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-[var(--text-primary)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Detail Level & Riwayat</span>
+                </button>
                 <button
                   onClick={() => openExamCover(pkg, 'full')}
                   className="w-full py-3 px-4 rounded-xl font-black text-xs sm:text-sm text-[#10151C] bg-[var(--accent)] hover:brightness-110 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"

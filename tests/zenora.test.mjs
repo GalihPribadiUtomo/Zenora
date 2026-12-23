@@ -467,4 +467,9 @@ test('Vocabulary Database meets 10,000 unique N5-N1 target with zero duplicates 
   const vcSec = fs.readFileSync(path.join(root, 'src/components/VocabularyCenterSection.tsx'), 'utf8');
   assert.match(vcSec, /Vocabulary Learning Center/);
   assert.match(vcSec, /Laporan Kualitas Data/);
+  assert.match(vcSec, /Previous|Sebelumnya/);
+
+  const jftSec = fs.readFileSync(path.join(root, 'src/components/JftBasicSection.tsx'), 'utf8');
+  assert.match(jftSec, /JFT-Basic CBT Simulator/);
+  assert.match(jftSec, /Full Mock Exam/);
 });
