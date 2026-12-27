@@ -184,6 +184,9 @@ test('Interactive Onboarding system provides persistent status, 7-step spotlight
   assert.match(tour, /Lewati Tur/);
   assert.match(tour, /Sebelumnya/);
   assert.match(tour, /Selanjutnya/);
+  assert.match(tour, /getOrderedTourSteps/);
+  assert.match(tour, /first-session/);
+  assert.doesNotMatch(tour, /424 Kanji/);
   for (const selector of [
     'dashboard-hero',
     'learning-progress',

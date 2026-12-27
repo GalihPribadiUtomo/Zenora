@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { HelpCircle, Compass, Keyboard, X, ArrowRight } from 'lucide-react';
 import { sound } from '../../utils/audio';
+import { loadTutorialState, triggerOnboardingReplay } from '../../utils/onboardingService';
+import { BASE_TOUR_STEPS } from './OnboardingTour';
 
 interface ContextualHelpModalProps {
   isOpen: boolean;
@@ -27,13 +29,13 @@ const HELP_TOPICS: Record<string, HelpTopic> = {
     ],
   },
   kotoba: {
-    title: 'Bantuan: Minna no Nihongo & Kosakata',
+    title: 'Bantuan: Minna no Nihongo & 10.000 Kosakata',
     summary:
-      'Berisi 50 bab lengkap Minna no Nihongo (Bab 1–25 & Bab 26–50) dengan Kosakata, Bunpou, Bunkei, Reibun, Kaiwa, Audio pelafalan, dan Video Pembelajaran.',
+      'Berisi 50 bab Minna no Nihongo (Bab 1–50) sekaligus Vocabulary Learning Center dengan 10.000 kosakata unik JLPT N5–N1, filter status penguasaan, dan Learn Mode.',
     tips: [
-      'Klik ikon bintang/bookmark pada kosakata untuk menyimpannya ke daftar Materi Favorit.',
-      'Gunakan tombol Furigana ON/OFF di topbar untuk menampilkan atau menyembunyikan cara baca hiragana.',
-      'Klik Latihan Bab di dalam bab untuk menguji kosakata bab tersebut.',
+      'Gunakan tombol Bank Kosakata N5–N1 (10.000 Kata) untuk menjelajah kosakata per level.',
+      'Klik ikon bintang untuk Favorit dan tombol + Smart Review untuk menjadwalkan pengulangan.',
+      'Gunakan Furigana ON/OFF di topbar untuk menampilkan atau menyembunyikan cara baca hiragana.',
     ],
   },
   kana: {
@@ -46,12 +48,12 @@ const HELP_TOPICS: Record<string, HelpTopic> = {
     ],
   },
   kanji: {
-    title: 'Bantuan: Kanji N5 & N4',
+    title: 'Bantuan: Kanji N5–N1 (3.894 Karakter)',
     summary:
-      'Jelajahi 424 karakter Kanji JLPT N5 & N4 lengkap dengan On’yomi, Kun’yomi, arti bahasa Indonesia, contoh kosakata, dan animasi urutan penulisan.',
+      'Jelajahi 3.894 karakter Kanji JLPT N5–N1 lengkap dengan On’yomi, Kun’yomi, arti ID/EN, Jukugo, animasi urutan goresan, dan Kanji Mastery Studio.',
     tips: [
-      'Gunakan filter level N5 / N4 atau pencarian untuk menemukan Kanji tertentu.',
-      'Klik kartu Kanji untuk membuka modal detail dan latihan urutan goresan.',
+      'Gunakan filter level N5–N1, kategori tema, jumlah goresan, atau pencarian.',
+      'Klik kartu Kanji untuk membuka detail 5 tab, latihan menulis, catatan pribadi, dan + Review.',
     ],
   },
   grammar: {
@@ -82,12 +84,12 @@ const HELP_TOPICS: Record<string, HelpTopic> = {
     ],
   },
   latihan: {
-    title: 'Bantuan: Latihan & Simulasi',
+    title: 'Bantuan: Practice Center & Simulasi Ujian',
     summary:
-      'Tersedia 18 Mode Latihan Bab serta simulasi ujian JLPT & JFT-Basic A2 untuk mengukur akurasi dan mencatat kesalahan otomatis.',
+      'Dilengkapi Latihan Kanji (10 Mode), Tata Bahasa N5–N1, Vocabulary Practice Center, 18 Mode Bab, Dictation, Smart Review (SRS), serta Simulasi JLPT (N5–N1) dan JFT-Basic CBT terpisah.',
     tips: [
-      'Setiap sesi latihan akan memperbarui grafik akurasi, XP, streak, dan Catatan Kesalahan.',
-      'Pilih mode latihan sesuai bab atau target ujian yang sedang kamu persiapkan.',
+      'Jawaban salah otomatis dapat dikirim ke antrean Smart Review untuk diulang terjadwal.',
+      'Pada Simulasi JLPT & JFT-Basic, jawaban tersimpan otomatis (autosave) dan timer tahan refresh.',
     ],
   },
   'ai-planner': {
@@ -258,6 +260,33 @@ export const ContextualHelpModal: React.FC<ContextualHelpModalProps> = ({
                   </li>
                 ))}
               </ul>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] space-y-2">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                  Explore Features · Panduan Per Fitur
+                </span>
+                <span className="text-[var(--accent)] font-bold">
+                  {loadTutorialState().completed_tutorial_steps.length}/{BASE_TOUR_STEPS.length} selesai
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {BASE_TOUR_STEPS.map((step) => (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      onClose();
+                      triggerOnboardingReplay(step.id);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-[10px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    {step.badge}
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         ) : (

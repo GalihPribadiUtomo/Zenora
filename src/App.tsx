@@ -6,12 +6,13 @@ import { InviteGateScreen } from './components/InviteGateScreen';
 import { AdminAuthModal } from './components/admin/AdminAuthModal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ToastHost } from './components/common/ToastHost';
-import { OnboardingTour, OnboardingPhase } from './components/common/OnboardingTour';
+import { OnboardingTour, OnboardingPhase, getOrderedTourSteps } from './components/common/OnboardingTour';
 import { ContextualHelpModal } from './components/common/ContextualHelpModal';
 import { ZenoraLogo } from './components/common/ZenoraLogo';
 import { showToast } from './utils/toastService';
 import {
   getOnboardingStatus,
+  loadTutorialState,
   saveOnboardingStatus,
   ONBOARDING_REPLAY_EVENT,
 } from './utils/onboardingService';
@@ -206,14 +207,22 @@ export function App() {
   }, [user]);
 
   useEffect(() => {
-    const onReplayOnboarding = () => {
+    const onReplayOnboarding = (e: Event) => {
+      const stepId = (e as CustomEvent<{ stepId?: string }>)?.detail?.stepId;
       setActiveTab('beranda');
-      setOnboardingStep(0);
-      setOnboardingPhase('welcome');
+      if (stepId) {
+        const ordered = getOrderedTourSteps(loadTutorialState(user).goal_preference);
+        const idx = ordered.findIndex((s) => s.id === stepId);
+        setOnboardingStep(idx >= 0 ? idx : 0);
+        setOnboardingPhase('tour');
+      } else {
+        setOnboardingStep(0);
+        setOnboardingPhase('welcome');
+      }
     };
     window.addEventListener(ONBOARDING_REPLAY_EVENT, onReplayOnboarding);
     return () => window.removeEventListener(ONBOARDING_REPLAY_EVENT, onReplayOnboarding);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (selectedBab !== null) {
