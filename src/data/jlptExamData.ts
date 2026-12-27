@@ -512,7 +512,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
     subtitle: 'Simulasi Latihan Komunikasi Sehari-hari (Bukan Ujian Resmi Japan Foundation)',
     description: 'Simulasi CBT 4 domain JFT-Basic (Script & Vocabulary, Conversation & Expression, Listening Comprehension, Reading Comprehension) dengan acuan target kemampuan A2.',
     totalTimeMinutes: 60,
-    totalQuestions: 5,
+    totalQuestions: 10,
     maxScore: 250,
     passingScore: 200,
     badgeColor: '#3978D6',
@@ -540,7 +540,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
               '靴を ぬいで 入って ください。'
             ],
             correctAnswerIndex: 1,
-            explanation: '「立入禁止」(たちいりきんし) berarti dilarang masuk. 「関係者以外」(かんけいしゃいがい) berarti selain pihak yang berkepentingan. Jadi artinya: orang selain pekerja/petugas tidak boleh masuk.',
+            explanation: '「立入禁止」(たちいりきんし) berarti dilarang masuk. 「関係者以外」(かんけいしゃいがい) berarti selain pihak yang berkepentingan.',
             indonesianTranslation: 'Di pintu pabrik tertulis: "Dilarang Masuk Selain yang Berkepentingan". Apakah artinya?'
           },
           {
@@ -553,6 +553,17 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             correctAnswerIndex: 0,
             explanation: 'Mematikan saklar mesin dinyatakan dengan 「スイッチを 切る」(きって ください).',
             indonesianTranslation: 'Jika pekerjaan selesai, pastikan untuk mematikan saklar mesin.'
+          },
+          {
+            id: 'jft_q6',
+            mondaiNumber: 1,
+            mondaiTitle: '３．___の ことばは ひらがなで どう かきますか。',
+            questionNumber: 3,
+            questionText: '作業中は 必ず <u>安全靴</u>を はいて ください。',
+            options: ['あんぜんぐつ', 'あんしんぐつ', 'あんぜんくつ', 'あんぜんか'],
+            correctAnswerIndex: 0,
+            explanation: '「安全靴」 dibaca 「あんぜんぐつ」 (sepatu safety kerja). Terjadi rendaku pada 靴 (くつ → ぐつ).',
+            indonesianTranslation: 'Selama bekerja, pastikan memakai sepatu keselamatan.'
           }
         ]
       },
@@ -570,7 +581,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             id: 'jft_q3',
             mondaiNumber: 2,
             mondaiTitle: '会話の （　）に 入る 最も 適切な 返事を えらんで ください。',
-            questionNumber: 3,
+            questionNumber: 4,
             questionText: '同僚（どうりょう）：「重そうですね。手伝いましょうか。」\nあなた：「（　）」',
             options: [
               'いいえ、けっこうです。すみません。',
@@ -579,8 +590,40 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
               'おつかれさまでした。また明日。'
             ],
             correctAnswerIndex: 1,
-            explanation: 'Saat rekan menawarkan bantuan dengan ramah ("Kelihatannya berat, mau saya bantu?"), respons sopan yang alami adalah berterima kasih lalu menerima bantuan: 「ありがとうございます。じゃ、これをお願いします。」',
+            explanation: 'Saat rekan menawarkan bantuan dengan ramah, respons alami yang sopan adalah berterima kasih lalu menerima bantuan.',
             indonesianTranslation: 'Rekan: "Kelihatannya berat, mau saya bantu?" Anda: "..."'
+          },
+          {
+            id: 'jft_q7',
+            mondaiNumber: 2,
+            mondaiTitle: '会話の （　）に 入る 最も 適切な 返事を えらんで ください。',
+            questionNumber: 5,
+            questionText: '病院で 受付（うけつけ）の 人に 保険証を 見せます。何と言いますか。',
+            options: [
+              'お大事に どうぞ。',
+              'お願いします。これ、保険証です。',
+              'ごちそうさまでした。',
+              'いってきます。'
+            ],
+            correctAnswerIndex: 1,
+            explanation: 'Saat menyerahkan kartu asuransi kesehatan (保険証) di resepsionis klinik, ucapkan 「お願いします。これ、保険証です。」.',
+            indonesianTranslation: 'Anda menunjukkan kartu asuransi ke resepsionis rumah sakit. Apa yang Anda katakan?'
+          },
+          {
+            id: 'jft_q8',
+            mondaiNumber: 2,
+            mondaiTitle: '会話の （　）に 入る 最も 適切な 返事を えらんで ください。',
+            questionNumber: 6,
+            questionText: '先輩（せんぱい）：「あ、その 箱、そっちに 置かないで ください。」\nあなた：「（　）」',
+            options: [
+              'すみません。どこに 置けば いいですか。',
+              'はい、どういたしまして。',
+              'お先に 失礼します。',
+              'いただきます。'
+            ],
+            correctAnswerIndex: 0,
+            explanation: 'Ketika diingatkan untuk tidak menaruh barang di suatu tempat, minta maaf dan tanyakan lokasi yang benar.',
+            indonesianTranslation: 'Senior: "Ah, kotak itu tolong jangan ditaruh di sebelah sana." Anda: "..."'
           }
         ]
       },
@@ -598,7 +641,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             id: 'jft_q4',
             mondaiNumber: 3,
             mondaiTitle: 'スーパーの 店内放送（ほうそう）を 聞いて、しつもんに こたえて ください。',
-            questionNumber: 4,
+            questionNumber: 7,
             audioSituation: 'Situasi: Pengumuman diskon spesial jam malam di supermarket Jepang.',
             audioScript: 'アナウンス：本日は ご来店いただき 誠に ありがとうございます。ただいまより １階 鮮魚コーナーにおきまして、本日仕入れの お刺身・お魚全品を、表示価格より 半額の タイムセールを 行います。どうぞ お立ち寄りくださいませ。',
             questionText: 'いまから 何が 半額に なりますか。',
@@ -609,8 +652,21 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
               'お弁当と お惣菜'
             ],
             correctAnswerIndex: 1,
-            explanation: 'Penyiar mengumumkan: 「鮮魚コーナーにおきまして...お刺身・お魚全品を、表示価格より 半額の タイムセールを 行います」. Jadi yang diskon setengah harga (半額) adalah sashimi dan ikan (お刺身・お魚).',
+            explanation: 'Penyiar mengumumkan diskon setengah harga (半額) untuk 「お刺身・お魚全品」.',
             indonesianTranslation: 'Mulai sekarang, barang apakah yang didiskon setengah harga?'
+          },
+          {
+            id: 'jft_q9',
+            mondaiNumber: 3,
+            mondaiTitle: '駅の アナウンスを 聞いて、しつもんに こたえて ください。',
+            questionNumber: 8,
+            audioSituation: 'Situasi: Pengumuman peron kereta di stasiun.',
+            audioScript: '駅員：まもなく ２番線に 東京行きの 急行が まいります。黄色い線の 内側まで お下がりください。なお、この電車は 新宿には 止まりませんので ご注意ください。',
+            questionText: 'この 電車は どこに 止まりませんか。',
+            options: ['東京', '新宿', '２番線', '黄色い線'],
+            correctAnswerIndex: 1,
+            explanation: 'Petugas stasiun menginformasikan: 「この電車は 新宿には 止まりません」 (Kereta ini tidak berhenti di Shinjuku).',
+            indonesianTranslation: 'Di stasiun manakah kereta ini tidak berhenti?'
           }
         ]
       },
@@ -628,7 +684,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             id: 'jft_q5',
             mondaiNumber: 4,
             mondaiTitle: 'アパートの ゴミ出しカレンダーを 読んで、しつもんに こたえて ください。',
-            questionNumber: 5,
+            questionNumber: 9,
             passageText: '【アパートの ゴミ収集（しゅうしゅう）日】\n・もえるゴミ（生ゴミ・紙など）：火曜日・金曜日\n・もえないゴミ（ビン・カン・ペットボトル）：水曜日\n・プラスチック製容器：木曜日\n※ゴミは 朝８時までに 決められた ゴミステーションへ 出して ください。前日の 夜に 出してはいけません。',
             questionText: 'ジュースの カンを 捨てたいです。いつ 出しますか。',
             options: [
@@ -638,8 +694,25 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
               '金曜日の 朝８時まで'
             ],
             correctAnswerIndex: 1,
-            explanation: 'Kaleng (カン) termasuk dalam kategori もえないゴミ yang jadwal pembuangannya adalah hari Rabu (水曜日) sebelum jam 8 pagi.',
+            explanation: 'Kaleng (カン) termasuk もえないゴミ yang jadwal pembuangannya hari Rabu (水曜日) sebelum jam 8 pagi.',
             indonesianTranslation: 'Saya ingin membuang kaleng jus. Kapan kaleng tersebut harus dikeluarkan?'
+          },
+          {
+            id: 'jft_q10',
+            mondaiNumber: 4,
+            mondaiTitle: '職場の メモを 読んで、しつもんに こたえて ください。',
+            questionNumber: 10,
+            passageText: '【休憩室（きゅうけいしつ）の 利用ルール】\n・冷蔵庫（れいぞうこ）に 食べ物を 入れるときは、必ず 名前を 書いて ください。\n・金曜日の 夕方５時に 冷蔵庫の 中を 掃除します。名前が ない ものは 捨てます。',
+            questionText: '冷蔵庫を 使うとき、何に 気をつけなければ なりませんか。',
+            options: [
+              '食べ物に 名前を 書くこと',
+              '金曜日の 朝に 掃除すること',
+              '食べ物を 入れては いけないこと',
+              '夕方５時までに 帰ること'
+            ],
+            correctAnswerIndex: 0,
+            explanation: 'Memo mewajibkan menulis nama pada makanan (必ず 名前を 書いて ください) sebelum dimasukkan ke kulkas.',
+            indonesianTranslation: 'Saat menggunakan kulkas ruang istirahat, hal apa yang harus diperhatikan?'
           }
         ]
       }
@@ -655,8 +728,8 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
     level: 'N3',
     subtitle: 'Simulasi Latihan Tingkat Menengah (Bukan Soal Resmi JLPT)',
     description: 'Paket simulasi latihan internal ZENORA untuk menguji penguasaan Kanji, Kosakata, Tata Bahasa, Bacaan, dan Mendengarkan tingkat N3.',
-    totalTimeMinutes: 30,
-    totalQuestions: 5,
+    totalTimeMinutes: 45,
+    totalQuestions: 9,
     maxScore: 180,
     passingScore: 95,
     badgeColor: '#38A6C8',
@@ -666,7 +739,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
         type: 'gengo_chishiki',
         title: 'Huruf & Kosakata N3',
         japaneseTitle: '言語知識（文字・語彙）',
-        timeLimitMinutes: 10,
+        timeLimitMinutes: 15,
         passingScore: 19,
         maxScore: 60,
         instructions: 'Pilihlah satu jawaban yang paling tepat untuk setiap nomor pertanyaan.',
@@ -692,6 +765,28 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             correctAnswerIndex: 0,
             explanation: '「〜だけでなく〜も」 berarti "tidak hanya ~, tetapi juga ~".',
             indonesianTranslation: 'Pekerjaan ini tidak hanya membutuhkan stamina, tetapi juga konsentrasi.'
+          },
+          {
+            id: 'n3_q6',
+            mondaiNumber: 1,
+            mondaiTitle: '問題１　___の ことばの 読み方として 最もよいものを えらびなさい。',
+            questionNumber: 3,
+            questionText: '実験の <u>結果</u>を レポートに まとめた。',
+            options: ['けっか', 'けつか', 'けっが', 'げっか'],
+            correctAnswerIndex: 0,
+            explanation: '「結果」 dibaca 「けっか」 (hasil).',
+            indonesianTranslation: 'Saya merangkum hasil eksperimen ke dalam laporan.'
+          },
+          {
+            id: 'n3_q7',
+            mondaiNumber: 2,
+            mondaiTitle: '問題２　___の ことばの 意味に 最も 近いものを えらびなさい。',
+            questionNumber: 4,
+            questionText: '昨日の 試合は <u>惜しくも</u> 負けてしまった。',
+            options: ['あと少しで', 'かならず', 'すぐに', 'まったく'],
+            correctAnswerIndex: 0,
+            explanation: '「惜しくも」(おしくも) berarti "sayang sekali / hampir saja (nyaris menang)". Padanan terdekat adalah 「あと少しで」.',
+            indonesianTranslation: 'Pertandingan kemarin sayang sekali berakhir dengan kekalahan tipis.'
           }
         ]
       },
@@ -700,7 +795,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
         type: 'bunpou_dokkai',
         title: 'Tata Bahasa & Bacaan N3',
         japaneseTitle: '言語知識（文法）・読解',
-        timeLimitMinutes: 10,
+        timeLimitMinutes: 15,
         passingScore: 19,
         maxScore: 60,
         instructions: 'Baca teks atau kalimat dengan cermat dan pilih jawaban terbaik.',
@@ -709,7 +804,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             id: 'n3_q3',
             mondaiNumber: 3,
             mondaiTitle: '問題３　つぎの 文の （　）に 入れるのに 最もよいものを えらびなさい。',
-            questionNumber: 3,
+            questionNumber: 5,
             questionText: '雨が 降り（　）だから、傘を 持って 行った ほうが いい。',
             options: ['そう', 'よう', 'らしい', 'みたい'],
             correctAnswerIndex: 0,
@@ -717,10 +812,23 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             indonesianTranslation: 'Kelihatannya akan turun hujan, jadi sebaiknya membawa payung.'
           },
           {
+            id: 'n3_q8',
+            mondaiNumber: 3,
+            mondaiTitle: '問題３　★に 入る ものは どれですか。',
+            questionNumber: 6,
+            questionText: '日本の　____　____　★　____　なりました。',
+            options: ['わかるように', '少し', '文化が', 'ずつ'],
+            correctAnswerIndex: 0,
+            isStarQuestion: true,
+            starSlots: ['文化が', '少し', 'ずつ', 'わかるように'],
+            explanation: 'Susunan tepat: 「日本の [文化が] [少し] ★[ずつ] [わかるように] なりました。」 — posisi ★ adalah 「ずつ」 (opsinya sesuaikan urutan: 文化が 少し ずつ わかるように).',
+            indonesianTranslation: 'Saya perlahan-lahan mulai memahami budaya Jepang.'
+          },
+          {
             id: 'n3_q4',
             mondaiNumber: 4,
             mondaiTitle: '問題４　つぎの 文章を 読んで、質問に 答えなさい。',
-            questionNumber: 4,
+            questionNumber: 7,
             passageText: '最近、日本の 会社では 在宅勤務（ざいたくきんむ）を 取り入れる ところが 増えている。通勤時間が なくなる 一方で、同僚との コミュニケーションが 減るという 課題も ある。',
             questionText: '在宅勤務の 課題として 挙げられているのは 何か。',
             options: [
@@ -730,7 +838,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
               '仕事量が 増えすぎること'
             ],
             correctAnswerIndex: 1,
-            explanation: 'Teks menyebutkan bahwa masalah (課題) dari kerja jarak jauh adalah berkurangnya komunikasi dengan rekan kerja (同僚とのコミュニケーションが減る).',
+            explanation: 'Teks menyebutkan masalah (課題) kerja jarak jauh adalah berkurangnya komunikasi dengan rekan kerja.',
             indonesianTranslation: 'Apa tantangan kerja dari rumah yang disebutkan dalam teks?'
           }
         ]
@@ -740,7 +848,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
         type: 'choukai',
         title: 'Mendengarkan (Choukai) N3',
         japaneseTitle: '聴解',
-        timeLimitMinutes: 10,
+        timeLimitMinutes: 15,
         passingScore: 19,
         maxScore: 60,
         instructions: 'Putar audio dan pilih jawaban yang sesuai.',
@@ -749,7 +857,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             id: 'n3_q5',
             mondaiNumber: 5,
             mondaiTitle: '問題５　音声を 聞いて、正しい 答えを えらびなさい。',
-            questionNumber: 5,
+            questionNumber: 8,
             questionText: '男の 人は このあと まず 何を しますか。',
             audioScript: '女：すみません、会議室の 資料、もう コピーしましたか。\n男：あ、まだです。今すぐ コピーして 机に 並べて おきます。\n女：お願いします。プロジェクターは 私が 準備しますから。',
             options: [
@@ -759,8 +867,25 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
               '机を 片づける'
             ],
             correctAnswerIndex: 1,
-            explanation: 'Pria mengatakan 「今すぐコピーして机に並べておきます」 (akan segera memfotokopi materi dan menatanya di meja).',
+            explanation: 'Pria mengatakan 「今すぐコピーして机に並べておきます」.',
             indonesianTranslation: 'Apa yang akan dilakukan pria itu terlebih dahulu setelah ini?'
+          },
+          {
+            id: 'n3_q9',
+            mondaiNumber: 5,
+            mondaiTitle: '問題５　音声を 聞いて、正しい 答えを えらびなさい。',
+            questionNumber: 9,
+            questionText: '女の 人は なぜ 約束の 時間に 遅れますか。',
+            audioScript: '女：もしもし、ごめんなさい。今 駅なんだけど、事故で 電車が 止まっているんです。３０分ぐらい 遅れそうです。\n男：わかりました。じゃ、先に カフェに 入って 待っていますね。',
+            options: [
+              '寝坊したから',
+              '電車の 事故が あったから',
+              '道に 迷ったから',
+              'カフェを 探しているから'
+            ],
+            correctAnswerIndex: 1,
+            explanation: 'Wanita menjelaskan bahwa kereta berhenti karena kecelakaan (事故で電車が止まっている).',
+            indonesianTranslation: 'Mengapa wanita itu terlambat datang sesuai janji?'
           }
         ]
       }

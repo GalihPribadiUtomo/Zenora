@@ -21,7 +21,8 @@ import { ALL_KANA_DATA } from '../data/kanaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { JUKUGO_DATA, JukugoItem } from '../data/jukugoAndRadicalsData';
 import { applyCustomKotoba } from '../utils/kotobaStorage';
-import { KanjiItem } from '../types';
+import { loadVocabLevelShard, VocabShardEntry } from '../utils/vocabDatabaseService';
+import { KanjiItem, KotobaItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
 import { kanaToRomaji } from '../utils/kanaToRomaji';
 import { FuriganaText } from './FuriganaText';
@@ -92,7 +93,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<SearchCategoryTab>('semua');
-  const [jlptFilter, setJlptFilter] = useState<'ALL' | 'N5' | 'N4'>('ALL');
+  const [jlptFilter, setJlptFilter] = useState<'ALL' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1'>('ALL');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -151,6 +152,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const qRomaji = q.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/[-'\s]+/g, '');
   const [expandedKanji, setExpandedKanji] = useState<KanjiItem[]>([]);
   const [expandedJukugo, setExpandedJukugo] = useState<JukugoItem[]>([]);
+  const [shardVocab, setShardVocab] = useState<VocabShardEntry[]>([]);
 
   useEffect(() => {
     if (!isOpen || (!q && expandedKanji.length > 0)) return;
@@ -165,10 +167,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         if (active) setExpandedJukugo(m.EXPANDED_JUKUGO_DATA);
       });
     }
+    if (shardVocab.length === 0 && q.length >= 2) {
+      Promise.all([
+        loadVocabLevelShard('N3'),
+        loadVocabLevelShard('N2'),
+        loadVocabLevelShard('N1'),
+      ]).then(([n3, n2, n1]) => {
+        if (active) setShardVocab([...n3, ...n2, ...n1]);
+      });
+    }
     return () => {
       active = false;
     };
-  }, [isOpen, q, expandedKanji.length, expandedJukugo.length]);
+  }, [isOpen, q, expandedKanji.length, expandedJukugo.length, shardVocab.length]);
 
   const allKanji = useMemo(() => [...KANJI_DATA, ...ADVANCED_KANJI_ITEMS, ...expandedKanji], [expandedKanji]);
   const allJukugo = useMemo(() => [...JUKUGO_DATA, ...expandedJukugo], [expandedJukugo]);
@@ -200,9 +211,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const kotobaMatches = useMemo(() => {
     if (!q) return [];
-    return allKotoba.filter((w) => {
+    const baseMatches = allKotoba.filter((w) => {
       if (jlptFilter === 'N5' && w.bab > 25) return false;
       if (jlptFilter === 'N4' && w.bab <= 25) return false;
+      if (jlptFilter === 'N3' || jlptFilter === 'N2' || jlptFilter === 'N1') return false;
       const matchesBab = q.startsWith('bab ') ? String(w.bab) === q.replace('bab ', '').trim() : false;
       return (
         matchesBab ||
@@ -214,7 +226,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         String(w.bab) === q
       );
     });
-  }, [q, allKotoba, jlptFilter]);
+
+    const shardMatches: KotobaItem[] = shardVocab
+      .filter((s) => {
+        if (jlptFilter !== 'ALL' && s.level !== jlptFilter) return false;
+        return (
+          s.word.toLowerCase().includes(q) ||
+          s.kana.toLowerCase().includes(q) ||
+          s.romaji.toLowerCase().includes(q) ||
+          s.meaningId.toLowerCase().includes(q) ||
+          s.meaningEn.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 30)
+      .map((s) => ({
+        id: s.id,
+        no: 0,
+        bab: s.bab || (s.level === 'N3' ? 51 : s.level === 'N2' ? 52 : 53),
+        kanji: s.kanji || s.word,
+        kana: s.kana,
+        romaji: s.romaji,
+        arti: s.meaningId,
+        kategori: `${s.level} · ${s.partOfSpeech}` as KotobaItem['kategori'],
+        sentences: undefined,
+      }));
+
+    return [...baseMatches, ...shardMatches];
+  }, [q, allKotoba, shardVocab, jlptFilter]);
 
   const kanaMatches = useMemo(() => {
     if (!q) return [];
