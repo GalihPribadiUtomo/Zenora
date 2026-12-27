@@ -537,3 +537,27 @@ test('Master Learning Ecosystem includes Learning Profile, Initial Assessment, 6
   assert.match(nb, /saveUnifiedNotebookEntry/);
   assert.match(nb, /listUnifiedNotebookEntries/);
 });
+
+test('Kanji Center is restructured into 4 primary tabs with 6 Mastery Dimensions, 4 Practice Groups, and Smart Review integration', () => {
+  const ks = fs.readFileSync(path.join(root, 'src/components/KanjiSection.tsx'), 'utf8');
+  for (const label of ['Beranda Kanji', 'Belajar Kanji', 'Latihan Kanji', 'Review Kanji']) {
+    assert.ok(ks.includes(label), `Missing Kanji Center primary tab: ${label}`);
+  }
+  assert.match(ks, /loadLastStudiedKanji/);
+  assert.match(ks, /KanjiReviewCenter/);
+
+  const kps = fs.readFileSync(path.join(root, 'src/utils/kanjiProgressService.ts'), 'utf8');
+  assert.match(kps, /recordKanjiDimensionAttempt/);
+  assert.match(kps, /computeKanjiMasteryState/);
+  assert.match(kps, /KANJI_MASTERY_THRESHOLDS/);
+
+  const kpc = fs.readFileSync(path.join(root, 'src/components/KanjiPracticeCenter.tsx'), 'utf8');
+  for (const grp of ['A. Kenali Kanji', 'B. Baca Kanji', 'C. Pahami Kanji', 'D. Tulis Kanji']) {
+    assert.ok(kpc.includes(grp), `Missing Practice Group: ${grp}`);
+  }
+
+  const krc = fs.readFileSync(path.join(root, 'src/components/KanjiReviewCenter.tsx'), 'utf8');
+  assert.match(krc, /applySmartReviewSchedule/);
+  assert.match(krc, /Review Hari Ini/);
+  assert.match(krc, /Terlambat Diulang/);
+});

@@ -1,4 +1,29 @@
 export type KanjiSrsStatus = 'New' | 'Learning' | 'Reviewing' | 'Mastered';
+export type KanjiMasteryDimension =
+  | 'recognition'
+  | 'meaning'
+  | 'reading'
+  | 'compound'
+  | 'context'
+  | 'writing';
+
+export type KanjiMasteryState =
+  | 'Not Started'
+  | 'Learning'
+  | 'Practicing'
+  | 'Needs Review'
+  | 'Mastered';
+
+export interface DimensionMetric {
+  attempts: number;
+  correct: number;
+}
+
+export const KANJI_MASTERY_THRESHOLDS = {
+  minAttemptsPerDimension: 2,
+  minMasteryAccuracy: 80,
+  minDimensionsForMastered: 3,
+} as const;
 
 export const SRS_INTERVAL_STEPS = [1, 3, 7, 14, 30] as const;
 
@@ -9,10 +34,12 @@ export interface KanjiProgressEntry {
   readingAttempts: number;
   writingCorrect: number;
   writingAttempts: number;
+  dimensions?: Partial<Record<KanjiMasteryDimension, DimensionMetric>>;
   lastPracticedAt: string;
   nextReviewAt: string;
   intervalDays: number;
   status?: KanjiSrsStatus;
+  masteryState?: KanjiMasteryState;
   needsReview: boolean;
   mastered: boolean;
 }
@@ -112,6 +139,99 @@ export function recordKanjiAttempt(
   map[kanjiId] = updated;
   saveKanjiProgressMap(map);
   return updated;
+}
+
+export function computeKanjiMasteryState(entry?: KanjiProgressEntry): KanjiMasteryState {
+  if (!entry) return 'Not Started';
+  const dims = entry.dimensions || {};
+  const dimValues = Object.values(dims).filter(Boolean) as DimensionMetric[];
+  const totalAttempts =
+    dimValues.length > 0
+      ? dimValues.reduce((s, d) => s + d.attempts, 0)
+      : entry.readingAttempts + entry.writingAttempts;
+
+  if (totalAttempts === 0) return 'Not Started';
+  if (entry.needsReview) return 'Needs Review';
+
+  const masteredDims = dimValues.filter(
+    (d) =>
+      d.attempts >= KANJI_MASTERY_THRESHOLDS.minAttemptsPerDimension &&
+      (d.correct / d.attempts) * 100 >= KANJI_MASTERY_THRESHOLDS.minMasteryAccuracy
+  ).length;
+
+  if (
+    entry.mastered ||
+    masteredDims >= KANJI_MASTERY_THRESHOLDS.minDimensionsForMastered
+  ) {
+    return 'Mastered';
+  }
+  if (totalAttempts >= 3) return 'Practicing';
+  return 'Learning';
+}
+
+export function recordKanjiDimensionAttempt(
+  kanjiId: number,
+  kanji: string,
+  dimension: KanjiMasteryDimension,
+  isCorrect: boolean
+): KanjiProgressEntry {
+  const kind: 'reading' | 'writing' = dimension === 'writing' ? 'writing' : 'reading';
+  const base = recordKanjiAttempt(kanjiId, kanji, kind, isCorrect);
+  const map = loadKanjiProgressMap();
+  const dims = { ...(base.dimensions || {}) };
+  const prevDim = dims[dimension] || { attempts: 0, correct: 0 };
+  dims[dimension] = {
+    attempts: prevDim.attempts + 1,
+    correct: prevDim.correct + (isCorrect ? 1 : 0),
+  };
+  const updated: KanjiProgressEntry = {
+    ...base,
+    dimensions: dims,
+  };
+  updated.masteryState = computeKanjiMasteryState(updated);
+  map[kanjiId] = updated;
+  saveKanjiProgressMap(map);
+  return updated;
+}
+
+const LAST_KANJI_KEY = 'zenora_last_studied_kanji_v1';
+
+export interface LastStudiedKanji {
+  id: number;
+  kanji: string;
+  meaning: string;
+  jlpt: string;
+  category: string;
+  visitedAt: string;
+}
+
+export function saveLastStudiedKanji(item: {
+  id: number;
+  kanji: string;
+  meaning: string;
+  jlpt: string;
+  category: string;
+}): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const payload: LastStudiedKanji = {
+      ...item,
+      visitedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(LAST_KANJI_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function loadLastStudiedKanji(): LastStudiedKanji | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(LAST_KANJI_KEY);
+    return raw ? (JSON.parse(raw) as LastStudiedKanji) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function getKanjiProgressSummary(totalKanjiCount: number, learnedIds: number[]) {

@@ -22,7 +22,7 @@ import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
 import { JUKUGO_DATA, RADICAL_DATA, JukugoItem } from '../data/jukugoAndRadicalsData';
 import type { JLPTLevel, KanjiItem } from '../types';
 import { speakJapanese, sound } from '../utils/audio';
-import { recordKanjiAttempt } from '../utils/kanjiProgressService';
+import { KanjiMasteryDimension, recordKanjiDimensionAttempt } from '../utils/kanjiProgressService';
 import { enqueueSmartReviewItem } from '../utils/smartReviewService';
 import { showToast } from '../utils/toastService';
 import {
@@ -56,10 +56,52 @@ interface QuestionAttempt {
   isCorrect: boolean;
 }
 
+function mapModeToDimension(mode: KanjiPracticeMode): KanjiMasteryDimension {
+  if (mode === 'meaning') return 'meaning';
+  if (mode === 'reading') return 'reading';
+  if (mode === 'jukugo') return 'compound';
+  if (mode === 'context') return 'context';
+  if (mode === 'writing') return 'writing';
+  return 'recognition';
+}
+
+const PRACTICE_GROUPS: Array<{
+  id: 'kenali' | 'baca' | 'pahami' | 'tulis';
+  title: string;
+  desc: string;
+  modes: KanjiPracticeMode[];
+}> = [
+  {
+    id: 'kenali',
+    title: 'A. Kenali Kanji',
+    desc: 'Pengenalan karakter, arti dasar, dan membedakan Kanji mirip.',
+    modes: ['recognition', 'meaning', 'similar'],
+  },
+  {
+    id: 'baca',
+    title: 'B. Baca Kanji',
+    desc: 'Onyomi, Kunyomi, bacaan Jukugo, dan bacaan dalam konteks.',
+    modes: ['reading', 'jukugo'],
+  },
+  {
+    id: 'pahami',
+    title: 'C. Pahami Kanji',
+    desc: 'Radikal & komponen, arti kontekstual, ingatan, dan campuran.',
+    modes: ['radical', 'context', 'memory', 'mixed'],
+  },
+  {
+    id: 'tulis',
+    title: 'D. Tulis Kanji',
+    desc: 'Urutan goresan dan latihan menulis terpandu pada kanvas.',
+    modes: ['writing'],
+  },
+];
+
 export const KanjiPracticeCenter: React.FC<KanjiPracticeCenterProps> = ({
   learnedKanjiIds = [],
   onRecordResult,
 }) => {
+  const [selectedGroup, setSelectedGroup] = useState<'kenali' | 'baca' | 'pahami' | 'tulis'>('kenali');
   const [selectedMode, setSelectedMode] = useState<KanjiPracticeMode>('recognition');
   const [selectedLevel, setSelectedLevel] = useState<JLPTLevel | 'ALL'>('N5');
   const [difficultySetting, setDifficultySetting] = useState<DifficultySetting>('auto');
@@ -257,10 +299,10 @@ export const KanjiPracticeCenter: React.FC<KanjiPracticeCenterProps> = ({
     if (isCorrect) sound.playCorrect();
     else sound.playIncorrect();
 
-    recordKanjiAttempt(
+    recordKanjiDimensionAttempt(
       activeQ.relatedMaterialId,
       activeQ.kanjiItem.kanji,
-      activeQ.questionType === 'writing' ? 'writing' : 'reading',
+      mapModeToDimension(activeQ.category),
       isCorrect
     );
     recordPracticePerformance(activeQ.category, isCorrect);
@@ -844,9 +886,39 @@ export const KanjiPracticeCenter: React.FC<KanjiPracticeCenterProps> = ({
         </div>
       )}
 
-      {/* 10 Mode Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        {KANJI_PRACTICE_MODE_META.map((m) => {
+      {/* 4 Main Practice Groups */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {PRACTICE_GROUPS.map((grp) => {
+          const active = selectedGroup === grp.id;
+          return (
+            <button
+              key={grp.id}
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setSelectedGroup(grp.id);
+                if (!grp.modes.includes(selectedMode)) {
+                  setSelectedMode(grp.modes[0]);
+                }
+              }}
+              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer space-y-1 ${
+                active
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent)] shadow-xs'
+                  : 'bg-[var(--bg-card)] border-[var(--border)] hover:border-[var(--accent)]/50'
+              }`}
+            >
+              <p className="text-xs font-black text-[var(--text-primary)]">{grp.title}</p>
+              <p className="text-[11px] text-[var(--text-secondary)] leading-snug">{grp.desc}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Modes inside selected group */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {KANJI_PRACTICE_MODE_META.filter((m) =>
+          PRACTICE_GROUPS.find((g) => g.id === selectedGroup)?.modes.includes(m.id)
+        ).map((m) => {
           const active = selectedMode === m.id;
           const perf = adaptiveState[m.id];
           return (
@@ -878,6 +950,28 @@ export const KanjiPracticeCenter: React.FC<KanjiPracticeCenterProps> = ({
             </button>
           );
         })}
+      </div>
+
+      {/* Quick Presets */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-bold text-[var(--text-secondary)] mr-1">Preset Cepat:</span>
+        {[
+          { label: 'Latihan Singkat (5 Soal)', count: 5 },
+          { label: 'Latihan Normal (10 Soal)', count: 10 },
+          { label: 'Latihan Mendalam (15 Soal)', count: 15 },
+        ].map((p) => (
+          <button
+            key={p.count}
+            type="button"
+            onClick={() => {
+              setQuestionCount(p.count);
+              startSession();
+            }}
+            className="px-3.5 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
 
       {/* Session Settings Bar */}
