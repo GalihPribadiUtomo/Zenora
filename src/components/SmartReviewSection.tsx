@@ -754,35 +754,84 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
             })}
           </div>
 
-          {/* E. Riwayat Aktivitas 7 Hari Terakhir (Ringkas) */}
-          <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-2">
-            <h3 className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-[var(--warning)]" />
-              <span>Aktivitas Review 7 Hari Terakhir</span>
-            </h3>
-            <div className="grid grid-cols-7 gap-2 items-end pt-1">
-              {stats.weeklyActivity.map((d) => {
-                const max = Math.max(1, ...stats.weeklyActivity.map((x) => x.count));
-                const h = d.count === 0 ? 6 : Math.max(14, Math.round((d.count / max) * 44));
-                return (
-                  <div key={d.date} className="flex flex-col items-center gap-1 min-w-0">
-                    <span className="text-[10px] font-mono text-[var(--text-muted)] leading-none">
-                      {d.count}
+          {/* E. Riwayat Aktivitas 7 Hari Terakhir */}
+          {(() => {
+            const totalWeek = stats.weeklyActivity.reduce((s, d) => s + d.count, 0);
+            const activeDays = stats.weeklyActivity.filter((d) => d.count > 0).length;
+            const maxDay = Math.max(1, ...stats.weeklyActivity.map((x) => x.count));
+            return (
+              <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                      <Flame className="w-4 h-4 text-[var(--warning)]" />
                     </span>
-                    <div className="h-11 w-full flex items-end justify-center">
-                      <div
-                        className={`w-full max-w-[26px] rounded-t-md transition-all ${
-                          d.count > 0 ? 'bg-[var(--accent)]' : 'bg-[var(--bg-elevated)]'
-                        }`}
-                        style={{ height: `${h}px` }}
-                      />
+                    <div>
+                      <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">
+                        Aktivitas Review 7 Hari Terakhir
+                      </h3>
+                      <p className="text-[11px] text-[var(--text-secondary)]">
+                        Konsistensi ulasan harian dalam seminggu terakhir
+                      </p>
                     </div>
-                    <span className="text-[10px] text-[var(--text-secondary)] leading-none">{d.label}</span>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)]">
+                      Total: <strong className="text-[var(--text-primary)]">{totalWeek}</strong> materi
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)]">
+                      Aktif: <strong className="text-[var(--accent)]">{activeDays}/7</strong> hari
+                    </span>
+                    <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)]">
+                      Streak: <strong className="text-[var(--warning)]">{stats.streakDays}</strong> hari
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-7 gap-2">
+                  {stats.weeklyActivity.map((d, idx) => {
+                    const isToday = idx === stats.weeklyActivity.length - 1;
+                    const h = d.count === 0 ? 6 : Math.max(14, Math.round((d.count / maxDay) * 52));
+                    return (
+                      <div
+                        key={d.date}
+                        className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 min-w-0 transition-colors ${
+                          isToday
+                            ? 'bg-[var(--accent-soft)]/40 border-[var(--accent)]/40'
+                            : 'bg-[var(--bg-elevated)]/60 border-[var(--border)]'
+                        }`}
+                      >
+                        <span
+                          className={`text-[11px] font-mono font-bold leading-none ${
+                            d.count > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                          }`}
+                        >
+                          {d.count}
+                        </span>
+                        <div className="h-14 w-full flex items-end justify-center">
+                          <div
+                            className={`w-full max-w-[24px] rounded-t-md transition-all ${
+                              d.count > 0 ? 'bg-[var(--accent)]' : 'bg-[var(--border)]/60'
+                            }`}
+                            style={{ height: `${h}px` }}
+                          />
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span
+                            className={`text-[10px] font-bold leading-none ${
+                              isToday ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+                            }`}
+                          >
+                            {d.label}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 
