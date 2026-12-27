@@ -181,7 +181,7 @@ export function App() {
     return 'Pelajar';
   });
   const [practiceBab, setPracticeBab] = useState<number | null>(null);
-  const [practiceType, setPracticeType] = useState<'18-modes' | 'jlpt-jft' | 'classic'>('18-modes');
+  const [practiceType, setPracticeType] = useState<'home' | '18-modes' | 'jlpt-jft' | 'classic' | 'smart-review'>('home');
   const [practiceExamPackageId, setPracticeExamPackageId] = useState<string | undefined>(undefined);
 
   // User stats & persistence
@@ -623,7 +623,12 @@ export function App() {
           activeTab={activeTab}
           onNavigateTab={(tab) => {
             if (tab === 'kotoba') setSelectedBab(null);
+            if (tab === 'latihan') setPracticeType('home');
             setActiveTab(tab);
+          }}
+          onNavigateSmartReview={() => {
+            setPracticeType('smart-review');
+            setActiveTab('latihan');
           }}
           onOpenAuth={() => setAuthOpen(true)}
           user={user}
@@ -666,7 +671,13 @@ export function App() {
                 onNavigateTab={(tab) => {
                   setMobileDrawerOpen(false);
                   if (tab === 'kotoba') setSelectedBab(null);
+                  if (tab === 'latihan') setPracticeType('home');
                   setActiveTab(tab);
+                }}
+                onNavigateSmartReview={() => {
+                  setMobileDrawerOpen(false);
+                  setPracticeType('smart-review');
+                  setActiveTab('latihan');
                 }}
                 onOpenAuth={() => {
                   setMobileDrawerOpen(false);
