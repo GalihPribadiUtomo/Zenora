@@ -485,3 +485,26 @@ test('Vocabulary Database meets 10,000 unique N5-N1 target with zero duplicates 
   assert.match(practiceSec, /Structured Learning Path/);
   assert.match(practiceSec, /Continue Practice/);
 });
+
+test('Practice Center navigation is restructured into 5 primary sections with unified Review and 7 Material categories', () => {
+  const practiceSec = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
+  for (const navLabel of ['Ringkasan', 'Jalur Belajar', 'Latihan Materi', 'Review', 'Persiapan Ujian']) {
+    assert.ok(practiceSec.includes(navLabel), `Missing primary nav section: ${navLabel}`);
+  }
+  for (const catLabel of ['Foundation', 'Kanji', 'Kosakata', 'Grammar', 'Reading', 'Listening', 'Conversation']) {
+    assert.ok(practiceSec.includes(catLabel), `Missing material category: ${catLabel}`);
+  }
+  assert.ok(!practiceSec.includes('MistakeNotebookModal'), 'MistakeNotebookModal should be unified inside SmartReviewSection');
+
+  const srSec = fs.readFileSync(path.join(root, 'src/components/SmartReviewSection.tsx'), 'utf8');
+  assert.ok(srSec.includes('Review Hari Ini'));
+  assert.ok(srSec.includes('Materi Terjadwal'));
+  assert.ok(srSec.includes('Jawaban Salah'));
+  assert.ok(srSec.includes('Belum Dikuasai'));
+  assert.ok(srSec.includes('Riwayat Review'));
+
+  const examSec = fs.readFileSync(path.join(root, 'src/components/JlptExamSection.tsx'), 'utf8');
+  assert.ok(examSec.includes('JLPT N5–N1'));
+  assert.ok(examSec.includes('JFT-Basic'));
+  assert.ok(!examSec.includes('filterTabs'), 'Redundant filterTabs row should be removed');
+});

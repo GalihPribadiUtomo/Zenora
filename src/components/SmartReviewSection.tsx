@@ -14,6 +14,9 @@ import {
   Flame,
   BarChart3,
   ArrowLeft,
+  BookX,
+  RotateCcw,
+  XCircle,
 } from 'lucide-react';
 import { PageHeader } from './common/PageHeader';
 import { FuriganaText } from './FuriganaText';
@@ -22,6 +25,8 @@ import { KANJI_DATA } from '../data/kanjiData';
 import { KOTOBA_DATA } from '../data/kotobaData';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { kanaToRomaji } from '../utils/kanaToRomaji';
+import { ExerciseQuestion } from '../types';
+import { getSavedMistakes, resolveMistake } from '../utils/exerciseGenerator';
 import {
   applySmartReviewSchedule,
   buildDailyReviewQueue,
@@ -41,7 +46,7 @@ interface SmartReviewSectionProps {
   onNavigateHome?: () => void;
 }
 
-type ViewTab = 'dashboard' | 'manage' | 'analytics';
+type ViewTab = 'dashboard' | 'manage' | 'mistakes' | 'unmastered' | 'analytics';
 
 export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   userId = 'guest',
@@ -71,6 +76,31 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   const [manageCategory, setManageCategory] = useState<ReviewCategory | 'all'>('all');
   const [manageStatus, setManageStatus] = useState<'ALL' | ReviewLearningStatus>('ALL');
   const [addSourceQuery, setAddSourceQuery] = useState('');
+
+  // Integrated Mistake Notebook ("Jawaban Salah")
+  const [mistakes, setMistakes] = useState<ExerciseQuestion[]>(() => getSavedMistakes());
+  const [mistakeQuizList, setMistakeQuizList] = useState<ExerciseQuestion[]>([]);
+  const [mistakeQuizIdx, setMistakeQuizIdx] = useState(0);
+  const [mistakeSelectedOpt, setMistakeSelectedOpt] = useState<string | null>(null);
+  const [mistakeSubmitted, setMistakeSubmitted] = useState(false);
+
+  const refreshMistakes = () => setMistakes(getSavedMistakes());
+
+  const startMistakeQuiz = () => {
+    const usable = mistakes.filter((m) => m.options && m.options.length >= 2);
+    const target = usable.length > 0 ? usable : mistakes;
+    if (target.length === 0) return;
+    sound.playClick();
+    setMistakeQuizList(target.slice(0, 15));
+    setMistakeQuizIdx(0);
+    setMistakeSelectedOpt(null);
+    setMistakeSubmitted(false);
+  };
+
+  const unmasteredItems = useMemo(
+    () => Object.values(store.items).filter((item) => item.learningStatus !== 'Mastered'),
+    [store.items]
+  );
 
   const updateStore = (updater: (prev: SmartReviewStore) => SmartReviewStore) => {
     setStore((prev) => {
@@ -484,17 +514,23 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
           <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
             {(
               [
-                { id: 'dashboard', label: 'Dashboard' },
-                { id: 'manage', label: 'Kelola Materi' },
-                { id: 'analytics', label: 'Statistik & Riwayat' },
+                { id: 'dashboard', label: 'Review Hari Ini' },
+                { id: 'manage', label: 'Materi Terjadwal' },
+                { id: 'mistakes', label: `Jawaban Salah (${mistakes.length})` },
+                { id: 'unmastered', label: `Belum Dikuasai (${unmasteredItems.length})` },
+                { id: 'analytics', label: 'Riwayat Review' },
               ] as const
             ).map((t) => (
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setViewTab(t.id)}
+                onClick={() => {
+                  sound.playClick();
+                  if (t.id === 'mistakes') refreshMistakes();
+                  setViewTab(t.id);
+                }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                  viewTab === t.id ? 'bg-[var(--accent)] text-[#10151C]' : 'text-[var(--text-secondary)]'
+                  viewTab === t.id ? 'bg-[var(--accent)] text-[#10151C]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {t.label}
@@ -748,6 +784,255 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {viewTab === 'mistakes' && (
+        <div className="space-y-4">
+          {mistakeQuizList.length > 0 ? (
+            (() => {
+              const currentQ = mistakeQuizList[mistakeQuizIdx];
+              if (!currentQ) return null;
+              return (
+                <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4 max-w-3xl mx-auto">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-[var(--accent)]">
+                      Latih Ulang Jawaban Salah · Soal {mistakeQuizIdx + 1} / {mistakeQuizList.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMistakeQuizList([])}
+                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)] cursor-pointer"
+                    >
+                      Keluar Latihan
+                    </button>
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)]">{currentQ.instruction}</p>
+                  <div className="text-xl sm:text-2xl font-black text-[var(--text-primary)] kanji-font">
+                    {currentQ.question}
+                  </div>
+                  {currentQ.options && currentQ.options.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {currentQ.options.map((opt, idx) => {
+                        let cls = 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent)]';
+                        if (mistakeSubmitted) {
+                          if (opt === currentQ.correctAnswer) cls = 'bg-[var(--success)]/15 border-[var(--success)] text-[var(--success)]';
+                          else if (opt === mistakeSelectedOpt) cls = 'bg-[var(--destructive)]/15 border-[var(--destructive)] text-[var(--destructive)]';
+                          else cls = 'opacity-40 bg-[var(--bg-elevated)] border-transparent';
+                        }
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={mistakeSubmitted}
+                            onClick={() => {
+                              setMistakeSelectedOpt(opt);
+                              setMistakeSubmitted(true);
+                              if (opt === currentQ.correctAnswer) {
+                                sound.playCorrect();
+                                resolveMistake(currentQ.id);
+                                refreshMistakes();
+                              } else {
+                                sound.playIncorrect();
+                              }
+                            }}
+                            className={`p-3.5 rounded-xl border text-sm font-bold text-left transition-all cursor-pointer ${cls}`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2">
+                      <span className="text-xs text-[var(--text-secondary)]">Jawaban Benar:</span>
+                      <p className="text-base font-black text-[var(--success)]">{currentQ.correctAnswer}</p>
+                      {!mistakeSubmitted && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMistakeSelectedOpt(currentQ.correctAnswer);
+                            setMistakeSubmitted(true);
+                            sound.playCorrect();
+                            resolveMistake(currentQ.id);
+                            refreshMistakes();
+                          }}
+                          className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                        >
+                          Tandai Sudah Paham
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {mistakeSubmitted && (
+                    <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="text-xs space-y-1">
+                        <div className={`font-bold flex items-center gap-1.5 ${mistakeSelectedOpt === currentQ.correctAnswer ? 'text-[var(--success)]' : 'text-[var(--destructive)]'}`}>
+                          {mistakeSelectedOpt === currentQ.correctAnswer ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                          <span>
+                            {mistakeSelectedOpt === currentQ.correctAnswer
+                              ? 'Benar! Dihapus dari daftar jawaban salah.'
+                              : `Kurang tepat. Jawaban benar: ${currentQ.correctAnswer}`}
+                          </span>
+                        </div>
+                        {currentQ.explanation && <p className="text-[var(--text-secondary)]">{currentQ.explanation}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          if (mistakeQuizIdx + 1 < mistakeQuizList.length) {
+                            setMistakeQuizIdx((i) => i + 1);
+                            setMistakeSelectedOpt(null);
+                            setMistakeSubmitted(false);
+                          } else {
+                            setMistakeQuizList([]);
+                            refreshMistakes();
+                            sound.playFanfare();
+                          }
+                        }}
+                        className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer shrink-0"
+                      >
+                        {mistakeQuizIdx + 1 === mistakeQuizList.length ? 'Selesai' : 'Soal Berikutnya'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          ) : (
+            <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+                    <BookX className="w-4 h-4 text-[var(--accent)]" />
+                    <span>Jawaban Salah ({mistakes.length})</span>
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Kumpulan soal latihan yang pernah dijawab kurang tepat untuk diulang kembali sampai tuntas.
+                  </p>
+                </div>
+                {mistakes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={startMistakeQuiz}
+                    className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Latih Ulang Semua ({Math.min(15, mistakes.length)})</span>
+                  </button>
+                )}
+              </div>
+
+              {mistakes.length === 0 ? (
+                <div className="p-8 text-center rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">Belum ada catatan jawaban salah</p>
+                  <p className="text-xs text-[var(--text-secondary)] mt-1">
+                    Soal yang dijawab salah saat latihan akan otomatis masuk ke sini agar mudah direview ulang.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {mistakes.map((m) => (
+                    <div
+                      key={m.id}
+                      className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-semibold text-[var(--text-muted)]">{m.instruction}</span>
+                        <p className="text-sm font-bold text-[var(--text-primary)] kanji-font">{m.question}</p>
+                        <p className="text-xs text-[var(--success)] font-semibold">Jawaban: {m.correctAnswer}</p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => speakJapanese(m.question)}
+                          className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
+                          title="Putar audio"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            resolveMistake(m.id);
+                            refreshMistakes();
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--success)] cursor-pointer"
+                        >
+                          Tandai Paham
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {viewTab === 'unmastered' && (
+        <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                Materi Belum Dikuasai ({unmasteredItems.length})
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Materi yang masih berstatus New, Learning, atau Relearning (belum mencapai interval panjang Mastered).
+              </p>
+            </div>
+            {unmasteredItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => startReviewSession('all')}
+                className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Mulai Review Campuran</span>
+              </button>
+            )}
+          </div>
+
+          {unmasteredItems.length === 0 ? (
+            <div className="p-8 text-center rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <p className="text-sm font-bold text-[var(--text-primary)]">Semua materi terjadwal sudah dikuasai!</p>
+              <p className="text-xs text-[var(--text-secondary)] mt-1">
+                Tambahkan materi baru dari tab Materi Terjadwal atau teruskan latihan di Latihan Materi.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {unmasteredItems.slice(0, 45).map((item) => (
+                <div
+                  key={item.key}
+                  className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-start justify-between gap-2"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
+                        {item.sourceType}
+                      </span>
+                      <span className="text-[10px] font-bold text-[var(--warning)]">{item.learningStatus}</span>
+                    </div>
+                    <p className="text-sm font-black text-[var(--text-primary)] truncate">{item.prompt}</p>
+                    <p className="text-xs text-[var(--text-secondary)] truncate">{item.meaningId}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => speakJapanese(item.prompt)}
+                    className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer shrink-0"
+                    title="Putar audio"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

@@ -115,8 +115,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
   const [startedAtMs, setStartedAtMs] = useState<number>(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Filter, Autosave & History
-  const [examFilter, setExamFilter] = useState<'ALL' | 'JLPT_N5' | 'JLPT_N4' | 'JLPT_N3' | 'JLPT_N2' | 'JLPT_N1' | 'JFT_BASIC_A2'>('ALL');
+  // Autosave & History
   const [examHistory, setExamHistory] = useState<ExamHistoryRecord[]>(() => loadExamHistory());
   const [autosavedSession, setAutosavedSession] = useState<ExamAutosaveState | null>(() => loadExamAutosave());
   const [showHistoryPanel, setShowHistoryPanel] = useState<boolean>(false);
@@ -584,20 +583,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
   // VIEW 1: SELECTION MENU (KATALOG PAKET UJIAN)
   // =========================================================================
   if (examState === 'selection') {
-    const filteredPackages =
-      examFilter === 'ALL'
-        ? JLPT_EXAM_PACKAGES.filter((p) => p.id !== 'JFT_BASIC_A2')
-        : JLPT_EXAM_PACKAGES.filter((p) => p.id === examFilter);
-
-    const filterTabs: Array<{ id: typeof examFilter; label: string }> = [
-      { id: 'ALL', label: 'Semua Ujian' },
-      { id: 'JLPT_N5', label: 'JLPT N5' },
-      { id: 'JLPT_N4', label: 'JLPT N4' },
-      { id: 'JLPT_N3', label: 'JLPT N3' },
-      { id: 'JLPT_N2', label: 'JLPT N2' },
-      { id: 'JLPT_N1', label: 'JLPT N1' },
-      { id: 'JFT_BASIC_A2', label: 'JFT-Basic' },
-    ];
+    const filteredPackages = JLPT_EXAM_PACKAGES.filter((p) => p.id !== 'JFT_BASIC_A2');
 
     return (
       <div className="space-y-6 text-left pb-16 animate-fade-in">
@@ -607,7 +593,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
             type="button"
             className="px-4 py-2 rounded-xl text-xs font-black bg-[var(--accent)] text-[#10151C] cursor-pointer"
           >
-            JLPT Simulator (N5–N1)
+            JLPT N5–N1
           </button>
           <button
             type="button"
@@ -617,7 +603,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
             }}
             className="px-4 py-2 rounded-xl text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
           >
-            JFT-Basic CBT (Terpisah)
+            JFT-Basic
           </button>
         </div>
 
@@ -728,27 +714,6 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
             )}
           </div>
         )}
-
-        {/* Filter Ujian */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {filterTabs.map((ft) => (
-            <button
-              key={ft.id}
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setExamFilter(ft.id);
-              }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all whitespace-nowrap cursor-pointer ${
-                examFilter === ft.id
-                  ? 'bg-[var(--accent)] text-[#10151C] border-[var(--accent)]'
-                  : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {ft.label}
-            </button>
-          ))}
-        </div>
 
         {/* Exam Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
