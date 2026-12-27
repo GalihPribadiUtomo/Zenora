@@ -475,4 +475,13 @@ test('Vocabulary Database meets 10,000 unique N5-N1 target with zero duplicates 
   const jftSec = fs.readFileSync(path.join(root, 'src/components/JftBasicSection.tsx'), 'utf8');
   assert.match(jftSec, /JFT-Basic CBT Simulator/);
   assert.match(jftSec, /Full Mock Exam/);
+
+  const pathEngine = fs.readFileSync(path.join(root, 'src/utils/practicePathEngine.ts'), 'utf8');
+  assert.match(pathEngine, /Stage 1 · Japanese Foundations/);
+  assert.match(pathEngine, /Stage 4 · Advanced Skills/);
+  assert.match(pathEngine, /computePracticeRecommendations/);
+
+  const practiceSec = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
+  assert.match(practiceSec, /Structured Learning Path/);
+  assert.match(practiceSec, /Continue Practice/);
 });
