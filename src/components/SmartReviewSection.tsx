@@ -763,20 +763,24 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               <Flame className="w-4 h-4 text-[var(--warning)]" />
               <span>Aktivitas Review 7 Hari Terakhir</span>
             </h3>
-            <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+            <div className="grid grid-cols-7 gap-2 items-end pt-3 pb-1">
               {stats.weeklyActivity.map((d) => {
                 const max = Math.max(1, ...stats.weeklyActivity.map((x) => x.count));
-                const h = d.count === 0 ? 8 : Math.max(18, Math.round((d.count / max) * 70));
+                const h = d.count === 0 ? 8 : Math.max(18, Math.round((d.count / max) * 64));
                 return (
-                  <div key={d.date} className="flex flex-col items-center gap-1">
-                    <span className="text-[10px] font-mono text-[var(--text-muted)]">{d.count}</span>
-                    <div
-                      className={`w-full max-w-[32px] rounded-t-md ${
-                        d.count > 0 ? 'bg-[var(--accent)]' : 'bg-[var(--bg-elevated)]'
-                      }`}
-                      style={{ height: `${h}px` }}
-                    />
-                    <span className="text-[10px] text-[var(--text-secondary)]">{d.label}</span>
+                  <div key={d.date} className="flex flex-col items-center gap-1.5 min-w-0">
+                    <span className="text-[11px] font-mono font-semibold text-[var(--text-muted)] leading-none">
+                      {d.count}
+                    </span>
+                    <div className="h-16 w-full flex items-end justify-center">
+                      <div
+                        className={`w-full max-w-[32px] rounded-t-md transition-all ${
+                          d.count > 0 ? 'bg-[var(--accent)]' : 'bg-[var(--bg-elevated)]'
+                        }`}
+                        style={{ height: `${h}px` }}
+                      />
+                    </div>
+                    <span className="text-[11px] text-[var(--text-secondary)] leading-none">{d.label}</span>
                   </div>
                 );
               })}
