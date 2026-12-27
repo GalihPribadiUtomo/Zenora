@@ -3,6 +3,8 @@ CREATE TABLE IF NOT EXISTS public.user_practice_state (
   user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   adaptive_state JSONB NOT NULL DEFAULT '{}'::jsonb,
   session_history JSONB NOT NULL DEFAULT '[]'::jsonb,
+  exam_history JSONB NOT NULL DEFAULT '[]'::jsonb,
+  vocab_mastery JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

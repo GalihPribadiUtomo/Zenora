@@ -16,6 +16,8 @@ import { TOTAL_KANJI_COUNT, TOTAL_KOTOBA_COUNT } from '../constants/curriculumSt
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { computeGamificationSummary } from '../utils/gamificationEngine';
 import { getStoredWeeklyGoals } from '../utils/weeklyGoalService';
+import { loadExamHistory } from '../utils/examStorageService';
+import { loadPracticeSessionHistory } from '../utils/kanjiPracticeEngine';
 import type { UserStats } from '../types';
 import { PageHeader } from './common/PageHeader';
 
@@ -820,6 +822,63 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ stats, onNav
                 </div>
               ))}
             </div>
+          </section>
+        );
+      })()}
+
+      {/* Riwayat Simulasi JLPT/JFT & Latihan Kanji */}
+      {(() => {
+        const examHist = loadExamHistory();
+        const kanjiHist = loadPracticeSessionHistory();
+        return (
+          <section className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] font-['Manrope']">
+                  Simulasi JLPT / JFT-Basic &amp; Latihan Kanji Terakhir
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Ringkasan hasil simulasi ujian dan sesi Latihan Kanji (10 Mode) yang tersimpan.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onNavigate('latihan');
+                }}
+                className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer self-start sm:self-center"
+              >
+                Buka Practice Center →
+              </button>
+            </div>
+
+            {examHist.length === 0 && kanjiHist.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                Belum ada riwayat simulasi JLPT/JFT atau Latihan Kanji. Mulai sesi pertamamu di menu Latihan.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {examHist.slice(0, 4).map((e) => (
+                  <div key={e.id} className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] text-xs space-y-1">
+                    <div className="flex items-center justify-between font-bold text-[var(--text-primary)]">
+                      <span>{e.examSystem} {e.level}</span>
+                      <span className="text-[var(--accent)]">{e.accuracy}% ({e.correct}/{e.totalQuestions})</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{e.title} · {e.date}</p>
+                  </div>
+                ))}
+                {kanjiHist.slice(0, 4).map((k) => (
+                  <div key={k.id} className="p-3.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] text-xs space-y-1">
+                    <div className="flex items-center justify-between font-bold text-[var(--text-primary)]">
+                      <span className="capitalize">Kanji · {k.mode} ({k.level})</span>
+                      <span className="text-[var(--accent)]">{k.accuracy}% ({k.score}/{k.total})</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{k.date}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         );
       })()}

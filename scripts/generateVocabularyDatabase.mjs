@@ -150,6 +150,44 @@ const LEVEL_TARGETS = {
   N1: 4000,
 };
 
+const CURATED_ID_GLOSSES = {
+  導入: 'pengenalan; penerapan (sistem/metode)',
+  結果: 'hasil; akibat',
+  確認: 'konfirmasi; pengecekan ulang',
+  連絡: 'kontak; menghubungi',
+  準備: 'persiapan',
+  経験: 'pengalaman',
+  説明: 'penjelasan',
+  予定: 'rencana; jadwal',
+  決定: 'keputusan; penetapan',
+  必要: 'diperlukan; penting',
+  実施: 'pelaksanaan; implementasi',
+  改善: 'perbaikan; peningkatan (kaizen)',
+  管理: 'pengelolaan; manajemen',
+  参加: 'partisipasi; ikut serta',
+  注意: 'perhatian; peringatan',
+  安全: 'keamanan; keselamatan',
+  規則: 'peraturan; tata tertib',
+  報告: 'laporan; melaporkan',
+  相談: 'konsultasi; diskusi',
+  協力: 'kerja sama; kolaborasi',
+  解決: 'penyelesaian (masalah)',
+  原因: 'penyebab; sebab',
+  影響: 'pengaruh; dampak',
+  状況: 'situasi; kondisi',
+  変化: 'perubahan',
+  比較: 'perbandingan',
+  判断: 'penilaian; keputusan',
+  提案: 'usulan; proposal',
+  目標: 'target; tujuan',
+  努力: 'usaha; upaya keras',
+  成功: 'keberhasilan; sukses',
+  失敗: 'kegagalan',
+  成長: 'pertumbuhan; perkembangan',
+  信頼: 'kepercayaan',
+  責任: 'tanggung jawab',
+};
+
 function harvestFromKanjiData(level, targetCount, requirePriority) {
   const chars = levelKanji[level];
   let idx = levelBuckets[level].length + 1;
@@ -172,7 +210,7 @@ function harvestFromKanjiData(level, targetCount, requirePriority) {
         kanji: /[\u4E00-\u9FAF]/.test(v.written) ? v.written : '',
         kana: v.pronounced,
         romaji: kanaToRomaji(v.pronounced),
-        meaningId: meaningEn, // Verified English gloss from JMdict (no fabricated Indonesian)
+        meaningId: CURATED_ID_GLOSSES[v.written] || meaningEn, // Verified Indonesian gloss if curated, else verified English gloss from JMdict
         meaningEn,
         partOfSpeech: inferPos(glosses[0], v.pronounced),
         theme: `JLPT ${level} · Kosakata Kanji「${ch}」`,

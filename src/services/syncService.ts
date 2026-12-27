@@ -336,20 +336,27 @@ export const syncCustomMateriToCloud = async (userId: string): Promise<void> => 
 };
 
 /**
- * Sync local Kanji Practice adaptive state & session history to Supabase cloud
+ * Sync local Kanji Practice adaptive state, session history, exam history & vocab mastery to Supabase cloud
  */
 export const syncKanjiPracticeStateToCloud = async (userId: string): Promise<void> => {
   if (!supabase || !isSupabaseConfigured || !userId || typeof window === 'undefined') return;
   try {
     const adaptiveRaw = localStorage.getItem('zenora_kanji_adaptive_v1');
     const historyRaw = localStorage.getItem('zenora_kanji_practice_history_v1');
+    const examRaw = localStorage.getItem('zenora_exam_history_v1');
+    const vocabMasteryRaw = localStorage.getItem('zenora_vocab_mastery_v1');
+
     const adaptiveState = adaptiveRaw ? JSON.parse(adaptiveRaw) : {};
     const sessionHistory = historyRaw ? JSON.parse(historyRaw) : [];
+    const examHistory = examRaw ? JSON.parse(examRaw) : [];
+    const vocabMastery = vocabMasteryRaw ? JSON.parse(vocabMasteryRaw) : {};
 
     await supabase.from('user_practice_state').upsert({
       user_id: userId,
       adaptive_state: adaptiveState,
       session_history: sessionHistory,
+      exam_history: examHistory,
+      vocab_mastery: vocabMastery,
       updated_at: new Date().toISOString(),
     });
   } catch {
@@ -358,14 +365,14 @@ export const syncKanjiPracticeStateToCloud = async (userId: string): Promise<voi
 };
 
 /**
- * Pull and merge Kanji Practice adaptive state & session history from Supabase cloud
+ * Pull and merge Kanji Practice adaptive state, session history, exam history & vocab mastery from Supabase cloud
  */
 export const pullKanjiPracticeStateFromCloud = async (userId: string): Promise<void> => {
   if (!supabase || !isSupabaseConfigured || !userId || typeof window === 'undefined') return;
   try {
     const { data, error } = await supabase
       .from('user_practice_state')
-      .select('adaptive_state, session_history')
+      .select('adaptive_state, session_history, exam_history, vocab_mastery')
       .eq('user_id', userId)
       .maybeSingle();
 
@@ -387,6 +394,24 @@ export const pullKanjiPracticeStateFromCloud = async (userId: string): Promise<v
         ...data.session_history.filter((h: any) => h?.id && !seen.has(h.id)),
       ].slice(0, 30);
       localStorage.setItem('zenora_kanji_practice_history_v1', JSON.stringify(mergedHist));
+    }
+
+    if (Array.isArray(data.exam_history)) {
+      const localExamRaw = localStorage.getItem('zenora_exam_history_v1');
+      const localExam = localExamRaw ? (JSON.parse(localExamRaw) as Array<{ id: string }>) : [];
+      const seenExam = new Set(localExam.map((h) => h.id));
+      const mergedExam = [
+        ...localExam,
+        ...data.exam_history.filter((h: any) => h?.id && !seenExam.has(h.id)),
+      ].slice(0, 40);
+      localStorage.setItem('zenora_exam_history_v1', JSON.stringify(mergedExam));
+    }
+
+    if (data.vocab_mastery && typeof data.vocab_mastery === 'object') {
+      const localMasteryRaw = localStorage.getItem('zenora_vocab_mastery_v1');
+      const localMastery = localMasteryRaw ? JSON.parse(localMasteryRaw) : {};
+      const mergedMastery = { ...data.vocab_mastery, ...localMastery };
+      localStorage.setItem('zenora_vocab_mastery_v1', JSON.stringify(mergedMastery));
     }
   } catch {
     // Non-fatal if user_practice_state migration is pending

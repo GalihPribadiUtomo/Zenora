@@ -355,7 +355,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
     subtitle: 'Simulasi Latihan Tingkat Dasar Lanjutan (Bukan Soal Resmi JLPT)',
     description: 'Simulasi latihan internal ZENORA tingkat N4: mencakup kanji gabungan N4, tata bahasa kondisional/pasif/kausatif, soal bintang ★, serta choukai percakapan kerja dan sosial.',
     totalTimeMinutes: 115,
-    totalQuestions: 8,
+    totalQuestions: 10,
     maxScore: 180,
     passingScore: 90,
     badgeColor: '#3B82F6',
@@ -496,6 +496,42 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             correctAnswerIndex: 2,
             explanation: 'Atasan meminta: 「資料を あと３部 コピーして おいて もらえますか」 (Bisa tolong fotokopi dokumen 3 rangkap lagi?), dan pria menjawab: 「かしこまりました。すぐ コピーして...」. Jadi pria akan memfotokopi dokumen sebanyak 3 rangkap.',
             indonesianTranslation: 'Apa yang akan dilakukan pria setelah ini?'
+          },
+          {
+            id: 'n4_q9',
+            mondaiNumber: 2,
+            mondaiTitle: '問題２　駅で 女の人と 駅員が はなしています。女の人は どの 電車に 乗りますか。',
+            questionNumber: 9,
+            audioSituation: 'Situasi: Penumpang wanita bertanya kepada petugas stasiun mengenai kereta menuju Tokyo.',
+            audioScript: '女の人：すみません、東京へ 行く 電車は 何番線ですか。\n駅員：東京行きですね。次の 急行は １０時１５分に ３番線から 出ます。普通電車は ４番線ですが、時間が かかりますよ。\n女の人：急いでいるので、早い方に します。ありがとうございます。',
+            questionText: '女の人は 何番線の 電車に 乗りますか。',
+            options: [
+              '１番線の 電車',
+              '２番線の 電車',
+              '３番線の 電車',
+              '４番線の 電車'
+            ],
+            correctAnswerIndex: 2,
+            explanation: 'Wanita tersebut terburu-buru (急いでいる) sehingga memilih kereta cepat/ekspres (急行) yang berangkat dari peron 3 (３番線).',
+            indonesianTranslation: 'Kereta di peron nomor berapa yang akan dinaiki wanita tersebut?'
+          },
+          {
+            id: 'n4_q10',
+            mondaiNumber: 3,
+            mondaiTitle: '問題３　工場で リーダーが 注意しています。これから 何を しなければ なりませんか。',
+            questionNumber: 10,
+            audioSituation: 'Situasi: Briefing keselamatan di pabrik sebelum memulai pekerjaan.',
+            audioScript: 'リーダー：みなさん、おはようございます。機械を 動かす 前に、必ず 安全メガネと 手袋を つけてください。それから、作業が 終わったら 電源を 切るのを 忘れないでください。',
+            questionText: '機械を 動かす 前に 何を しますか。',
+            options: [
+              '機械の 電源を 切る',
+              '安全メガネと 手袋を つける',
+              'リーダーに 電話を かける',
+              '作業を 終わらせる'
+            ],
+            correctAnswerIndex: 1,
+            explanation: 'Instruksi pemimpin: 「機械を動かす前に、必ず安全メガネと手袋をつけてください」 (Sebelum menyalakan mesin, pastikan memakai kacamata pelindung dan sarung tangan).',
+            indonesianTranslation: 'Apa yang harus dilakukan sebelum menyalakan mesin?'
           }
         ]
       }
@@ -902,7 +938,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
     subtitle: 'Simulasi Latihan Tingkat N2 (Bukan Soal Resmi JLPT)',
     description: 'Paket simulasi latihan internal ZENORA untuk Kanji formal, kosakata bisnis, tata bahasa, bacaan artikel, dan Choukai tingkat N2.',
     totalTimeMinutes: 30,
-    totalQuestions: 4,
+    totalQuestions: 6,
     maxScore: 180,
     passingScore: 90,
     badgeColor: '#299B78',
@@ -984,6 +1020,34 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             correctAnswerIndex: 0,
             explanation: 'Kepala bagian meminta proposal dikirim via email paling lambat Rabu pukul 15.00.',
             indonesianTranslation: 'Apa yang dikatakan kepala bagian mengenai tenggat waktu pengumpulan?'
+          },
+          {
+            id: 'n2_q5',
+            mondaiNumber: 5,
+            mondaiTitle: '問題５　次の 文の（　）に 入れるのに 最もよいものを えらびなさい。',
+            questionNumber: 5,
+            questionText: '今回の 失敗を（　）、チーム全体の 連携を 見直す ことに した。',
+            options: ['きっかけに', '限りに', '問わず', 'よそに'],
+            correctAnswerIndex: 0,
+            explanation: '「〜をきっかけに」 berarti "menjadikan ~ sebagai momentum/titik awal untuk melakukan perubahan".',
+            indonesianTranslation: 'Menjadikan kegagalan kali ini sebagai titik tolak, kami memutuskan untuk meninjau ulang kerja sama seluruh tim.'
+          },
+          {
+            id: 'n2_q6',
+            mondaiNumber: 6,
+            mondaiTitle: '問題６　文章を 読んで 質問に 答えなさい。',
+            questionNumber: 6,
+            passageText: '新しい システムの 導入には 一時的な 負担が 伴うが、長期的には 業務時間の 大幅な 削減が 期待できる。',
+            questionText: '新しい システムに ついて 正しい ものは どれか。',
+            options: [
+              '短期的には 負担があるが、長期的には 業務時間削減に つながる',
+              '導入直後から 何の 負担も 発生しない',
+              '長期的には 業務時間が 増えてしまう',
+              '導入を 中止すべきだと 述べている'
+            ],
+            correctAnswerIndex: 0,
+            explanation: 'Teks menyatakan adanya beban sementara (一時的な負担), namun secara jangka panjang diharapkan mengurangi jam kerja secara signifikan.',
+            indonesianTranslation: 'Manakah pernyataan yang benar mengenai sistem baru tersebut?'
           }
         ]
       }
@@ -1000,7 +1064,7 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
     subtitle: 'Simulasi Latihan Tingkat N1 (Bukan Soal Resmi JLPT)',
     description: 'Paket simulasi latihan internal ZENORA untuk Kanji tingkat lanjut, tata bahasa akademis/editorial, dan pemahaman bacaan tingkat N1.',
     totalTimeMinutes: 25,
-    totalQuestions: 3,
+    totalQuestions: 5,
     maxScore: 180,
     passingScore: 100,
     badgeColor: '#D6A044',
@@ -1065,6 +1129,28 @@ export const JLPT_EXAM_PACKAGES: ExamPackage[] = [
             correctAnswerIndex: 0,
             explanation: 'Penulis menekankan pentingnya tidak bergantung sepenuhnya pada alat, melainkan menggunakannya secara aktif/subjektif (主体的に使いこなす).',
             indonesianTranslation: 'Sikap apa yang ditegaskan oleh penulis?'
+          },
+          {
+            id: 'n1_q4',
+            mondaiNumber: 4,
+            mondaiTitle: '問題４　___の ことばの 意味に 最も 近いものを えらびなさい。',
+            questionNumber: 4,
+            questionText: '彼は どんな 困難にも <u>屈せず</u>、研究を 続けた。',
+            options: ['負けず', '気づかず', '頼らず', '迷わず'],
+            correctAnswerIndex: 0,
+            explanation: '「屈する（くっする）」 berarti menyerah/tunduk pada tekanan, sehingga 「屈せず」 bermakna "tidak menyerah / tidak kalah (負けず)".',
+            indonesianTranslation: 'Ia tidak menyerah pada kesulitan apa pun dan terus melanjutkan penelitiannya.'
+          },
+          {
+            id: 'n1_q5',
+            mondaiNumber: 5,
+            mondaiTitle: '問題５　（　）に 入れるのに 最もよいものを えらびなさい。',
+            questionNumber: 5,
+            questionText: '当事者の 同意（　）、個人情報を 第三者に 提供することは 許されない。',
+            options: ['なくして', 'ながらに', '極まって', 'あっての'],
+            correctAnswerIndex: 0,
+            explanation: '「〜なくして（は）」 merupakan ungkapan formal N1 yang berarti "tanpa adanya ~ (sesuatu tidak dapat terjadi/dibenarkan)".',
+            indonesianTranslation: 'Tanpa persetujuan pihak yang bersangkutan, memberikan data pribadi kepada pihak ketiga tidak dapat dibenarkan.'
           }
         ]
       }
