@@ -1,1450 +1,1298 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Briefcase,
   Award,
-  FileCheck,
-  CheckCircle2,
-  ArrowRight,
   ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Compass,
+  Factory,
+  Flag,
+  HeartHandshake,
+  Home,
+  Hotel,
+  Languages,
+  Layers,
+  MessageSquare,
+  Play,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Sprout,
+  Target,
+  Utensils,
+  Volume2,
+  XCircle,
+} from 'lucide-react';
+import { sound, speakJapanese } from '../utils/audio';
+import { SSW_ALL_SECTORS } from '../data/ssw';
+import { SswContentRenderer } from './SswContentRenderer';
+import { FuriganaText } from './FuriganaText';
+import { enqueueSmartReviewItem, getSmartReviewStats, loadSmartReviewStore } from '../utils/smartReviewService';
+import { showToast } from '../utils/toastService';
+import {
+  buildSswPracticeQuestions,
+  computeSswRecommendations,
+  evaluateSswTopics,
+  getSswExamBlueprint,
+  loadSswEcosystemState,
+  loadSswProgress,
+  recordSswPracticeSession,
+  recordSswSimulation,
+  saveSswEcosystemState,
+  saveSswProgress,
+  SswPracticeCategory,
+  SswPracticeMode,
+} from '../utils/sswProgressService';
+import type {
+  SswLessonChapter,
+  SswQuizQuestion,
+  SswSectorData,
+  SswSectorId,
+  SswUserProgress,
+} from '../types/ssw';
+
+interface SswSectionProps {
+  onNavigateToJft?: () => void;
+  onNavigateToBab?: (bab: number) => void;
+}
+
+type SswPrimaryTab = 'beranda' | 'bidang' | 'materi' | 'latihan' | 'simulasi' | 'evaluasi';
+type SswMaterialSubTab = 'bahasa' | 'kosakata' | 'teknis' | 'keselamatan' | 'situasi';
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   HeartHandshake,
   Utensils,
   Factory,
   Sprout,
-  Building2,
   Hotel,
-  ShieldCheck,
-  ExternalLink,
-  BookOpen,
-  Languages,
-  Clock,
-  Sparkles,
-  ChevronRight,
-  Layers,
-  Target,
-  MessageSquare,
-  AlertTriangle,
-  Info,
-  GraduationCap,
-  BarChart3,
-  RotateCcw,
-  Eye,
-  LucideIcon,
-  ListChecks,
-  Brain,
-  Lightbulb,
-  Users,
-  Image as ImageIcon,
-  ZoomIn,
-  X,
-  Compass,
-  TrendingUp,
-  MapPin,
-  Check,
-  Building
-} from 'lucide-react';
-import { sound } from '../utils/audio';
-import { SSW_ALL_SECTORS } from '../data/ssw';
-import { SswContentRenderer } from './SswContentRenderer';
-import { FuriganaText } from './FuriganaText';
-import type { SswSectorData, SswSectorId, SswLessonChapter, SswQuizQuestion, SswCategoryType, SswUserProgress } from '../types/ssw';
-
-// ── Icon Map ──
-const ICON_MAP: Record<string, LucideIcon> = {
-  HeartHandshake, Utensils, Factory, Sprout, Hotel, Building2
+  Building2,
 };
 
-// ── Category Metadata ──
-const CATEGORY_META: Record<SswCategoryType, { label: string; icon: LucideIcon; color: string; bg: string }> = {
-  pengenalan: { label: 'Pengenalan Bidang', icon: BookOpen, color: 'text-[var(--secondary-accent)]', bg: 'bg-[var(--accent)]/15 border-[var(--accent)]/30' },
-  kosakata: { label: 'Kosakata Kerja', icon: Languages, color: 'text-[#E9BD72]', bg: 'bg-[#E9BD72]/15 border-[#E9BD72]/30' },
-  komunikasi: { label: 'Komunikasi Kerja', icon: MessageSquare, color: 'text-[#45C6A5]', bg: 'bg-[#45C6A5]/15 border-[#45C6A5]/30' },
-  keterampilan: { label: 'Keterampilan & K3', icon: ShieldCheck, color: 'text-[var(--primary-deep)]', bg: 'bg-[var(--primary-deep)]/15 border-[var(--primary-deep)]/30' },
-  persiapan_ujian: { label: 'Persiapan Ujian', icon: Target, color: 'text-[var(--accent-violet)]', bg: 'bg-[var(--accent-violet-soft)] border-[var(--border)]' }
-};
-
-// Sector Color Accents
-const SECTOR_ACCENTS: Record<SswSectorId, { gradient: string; glow: string; border: string }> = {
-  kaigo: {
-    gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-surface)]',
-    glow: 'rgba(57, 120, 214,0.3)',
-    border: 'border-[var(--primary)]/40'
-  },
-  food_service: {
-    gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]',
-    glow: 'rgba(124,108,240,0.3)',
-    border: 'border-[#7C6CF0]/40'
-  },
-  manufacturing: {
-    gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[#172554]',
-    glow: 'rgba(50,155,255,0.3)',
-    border: 'border-[var(--accent)]/40'
-  },
-  agriculture: {
-    gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[#064E3B]',
-    glow: 'rgba(0,214,163,0.3)',
-    border: 'border-[#45C6A5]/40'
-  },
-  hospitality: {
-    gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]',
-    glow: 'rgba(131, 183, 238,0.3)',
-    border: 'border-[var(--secondary)]/40'
-  },
-  building_cleaning: {
-    gradient: 'from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)]',
-    glow: 'rgba(36, 86, 166,0.3)',
-    border: 'border-[var(--primary-deep)]/40'
-  }
-};
-
-// ── Storage Keys ──
-const SSW_PROGRESS_KEY = 'zenora_ssw_progress_v1';
-
-const loadSswProgress = (): SswUserProgress => {
-  try {
-    const raw = localStorage.getItem(SSW_PROGRESS_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return {
-    completedLessonIds: [],
-    lastActiveSectorId: 'kaigo',
-    quizScores: {}
-  };
-};
-
-const saveSswProgress = (p: SswUserProgress) => {
-  try {
-    localStorage.setItem(SSW_PROGRESS_KEY, JSON.stringify(p));
-  } catch {}
-};
-
-// ── Props ──
-interface SswSectionProps {
-  onNavigateToJft: () => void;
-  onNavigateToBab?: (bab: number) => void;
-}
-
-// ── Main Component ──
-export const SswSection: React.FC<SswSectionProps> = ({
-  onNavigateToJft,
-  onNavigateToBab
-}) => {
-  // View states
-  const [view, setView] = useState<'hub' | 'sector' | 'chapter' | 'quiz' | 'exam'>('hub');
-  const [selectedSectorId, setSelectedSectorId] = useState<SswSectorId>('kaigo');
-  const [selectedChapterId, setSelectedChapterId] = useState<string>('');
+export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
+  const [primaryTab, setPrimaryTab] = useState<SswPrimaryTab>('beranda');
   const [progress, setProgress] = useState<SswUserProgress>(loadSswProgress);
+  const [ecoState, setEcoState] = useState(loadSswEcosystemState);
 
-  // Quiz state
-  const [quizQuestions, setQuizQuestions] = useState<SswQuizQuestion[]>([]);
-  const [quizTitle, setQuizTitle] = useState('');
-  const [quizCurrentIdx, setQuizCurrentIdx] = useState(0);
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
-  const [quizShowReview, setQuizShowReview] = useState(false);
+  const [selectedSectorId, setSelectedSectorId] = useState<SswSectorId>(
+    () => loadSswProgress().lastActiveSectorId || 'kaigo'
+  );
+  const [fieldDetailId, setFieldDetailId] = useState<SswSectorId | null>(null);
+  const [materialSubTab, setMaterialSubTab] = useState<SswMaterialSubTab>('bahasa');
+  const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
+  const [vocabSearch, setVocabSearch] = useState('');
 
-  // Image preview modal state
-  const [previewImage, setPreviewImage] = useState<{ url: string; title: string; caption?: string } | null>(null);
+  // Practice State
+  const [practiceCategory, setPracticeCategory] = useState<SswPracticeCategory>('language');
+  const [practiceMode, setPracticeMode] = useState<SswPracticeMode>('guided');
+  const [practiceCount, setPracticeCount] = useState<number>(5);
+  const [practiceActive, setPracticeActive] = useState(false);
+  const [practiceQuestions, setPracticeQuestions] = useState<SswQuizQuestion[]>([]);
+  const [practiceIdx, setPracticeIdx] = useState(0);
+  const [practiceAnswers, setPracticeAnswers] = useState<Record<string, number>>({});
+  const [practiceSubmitted, setPracticeSubmitted] = useState(false);
+  const [practiceStartMs, setPracticeStartMs] = useState(0);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && previewImage) {
-        setPreviewImage(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [previewImage]);
+  // Simulation State
+  const [simActive, setSimActive] = useState(false);
+  const [simSubmitted, setSimSubmitted] = useState(false);
+  const [simIdx, setSimIdx] = useState(0);
+  const [simAnswers, setSimAnswers] = useState<Record<string, number>>({});
+  const [simFlagged, setSimFlagged] = useState<Record<string, boolean>>({});
+  const [simRemainingSec, setSimRemainingSec] = useState(0);
+  const [simStartMs, setSimStartMs] = useState(0);
+  const [simConfirmOpen, setSimConfirmOpen] = useState(false);
 
-  // Save progress on change
-  useEffect(() => {
-    saveSswProgress(progress);
-  }, [progress]);
+  const activeSector: SswSectorData = useMemo(
+    () => SSW_ALL_SECTORS.find((s) => s.id === selectedSectorId) || SSW_ALL_SECTORS[0],
+    [selectedSectorId]
+  );
 
-  // Derived data
-  const selectedSector = SSW_ALL_SECTORS.find(s => s.id === selectedSectorId) || SSW_ALL_SECTORS[0];
-  const selectedChapter = selectedSector.chapters.find(ch => ch.id === selectedChapterId);
-  const SectorIcon = ICON_MAP[selectedSector.iconName] || Briefcase;
+  const totalChaptersAll = useMemo(
+    () => SSW_ALL_SECTORS.reduce((s, sec) => s + sec.chapters.length, 0),
+    []
+  );
+  const srStats = useMemo(() => getSmartReviewStats(loadSmartReviewStore('guest')), [primaryTab]);
 
-  // Global progress calculation across all sectors
-  const { totalAllChapters, completedAllChapters, overallPercentage } = useMemo(() => {
-    const total = SSW_ALL_SECTORS.reduce((acc, s) => acc + s.chapters.length, 0);
-    const completed = progress.completedLessonIds.length;
-    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-    return { totalAllChapters: total, completedAllChapters: completed, overallPercentage: pct };
-  }, [progress.completedLessonIds]);
-
-  const markChapterComplete = useCallback((chapterId: string) => {
-    setProgress(prev => ({
-      ...prev,
-      completedLessonIds: prev.completedLessonIds.includes(chapterId)
-        ? prev.completedLessonIds
-        : [...prev.completedLessonIds, chapterId]
-    }));
-  }, []);
-
-  const openSector = (id: SswSectorId) => {
+  const selectActiveSector = (id: SswSectorId) => {
     sound.playClick();
     setSelectedSectorId(id);
-    setProgress(prev => ({ ...prev, lastActiveSectorId: id }));
-    setView('sector');
+    setActiveChapterId(null);
+    const nextProg: SswUserProgress = { ...progress, lastActiveSectorId: id };
+    setProgress(nextProg);
+    saveSswProgress(nextProg);
   };
 
-  const openChapter = (chapterId: string) => {
+  const openChapter = (ch: SswLessonChapter) => {
     sound.playClick();
-    setSelectedChapterId(chapterId);
-    setProgress(prev => ({ ...prev, lastActiveChapterId: chapterId }));
-    setView('chapter');
+    setActiveChapterId(ch.id);
+    const nextEco = { ...ecoState, lastActiveChapterId: ch.id };
+    setEcoState(nextEco);
+    saveSswEcosystemState(nextEco);
   };
 
-  const startQuiz = (questions: SswQuizQuestion[], title: string) => {
-    sound.playClick();
-    setQuizQuestions(questions);
-    setQuizTitle(title);
-    setQuizCurrentIdx(0);
-    setQuizAnswers({});
-    setQuizSubmitted(false);
-    setQuizShowReview(false);
-    setView('quiz');
+  const toggleChapterCompleted = (chapterId: string) => {
+    sound.playCorrect();
+    const exists = progress.completedLessonIds.includes(chapterId);
+    const nextIds = exists
+      ? progress.completedLessonIds.filter((id) => id !== chapterId)
+      : [...progress.completedLessonIds, chapterId];
+    const nextProg: SswUserProgress = { ...progress, completedLessonIds: nextIds };
+    setProgress(nextProg);
+    saveSswProgress(nextProg);
   };
 
-  const startExamSimulation = () => {
-    sound.playClick();
-    const exam = selectedSector.examSimulation;
-    setQuizQuestions(exam.questions);
-    setQuizTitle(exam.title);
-    setQuizCurrentIdx(0);
-    setQuizAnswers({});
-    setQuizSubmitted(false);
-    setQuizShowReview(false);
-    setView('exam');
-  };
-
-  const submitQuiz = () => {
-    setQuizSubmitted(true);
-    const correctCount = quizQuestions.reduce((acc, q) => {
-      return acc + (quizAnswers[q.id] === q.correctAnswerIndex ? 1 : 0);
-    }, 0);
-    const quizId = `${selectedSectorId}_${view === 'exam' ? 'exam' : selectedChapterId}`;
-    setProgress(prev => ({
-      ...prev,
-      quizScores: {
-        ...prev.quizScores,
-        [quizId]: {
-          score: correctCount,
-          total: quizQuestions.length,
-          percentage: Math.round((correctCount / quizQuestions.length) * 100),
-          date: new Date().toISOString()
+  // Simulation Timer
+  useEffect(() => {
+    if (!simActive || simSubmitted || simRemainingSec <= 0) return;
+    const t = setInterval(() => {
+      setSimRemainingSec((s) => {
+        if (s <= 1) {
+          clearInterval(t);
+          return 0;
         }
-      }
-    }));
-  };
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [simActive, simSubmitted, simRemainingSec]);
 
-  const goBack = () => {
-    sound.playClick();
-    if (view === 'chapter') setView('sector');
-    else if (view === 'sector') setView('hub');
-    else if (view === 'quiz' || view === 'exam') setView(selectedChapterId ? 'chapter' : 'sector');
-    else setView('hub');
-  };
+  const sectorCompletedCount = activeSector.chapters.filter((c) =>
+    progress.completedLessonIds.includes(c.id)
+  ).length;
+  const sectorProgressPct =
+    activeSector.chapters.length > 0
+      ? Math.round((sectorCompletedCount / activeSector.chapters.length) * 100)
+      : 0;
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // VIEW: HUB — PREMIUM JAPANESE CAREER ACADEMY
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  if (view === 'hub') {
-    const featuredSector = SSW_ALL_SECTORS.find(s => s.id === progress.lastActiveSectorId) || SSW_ALL_SECTORS[0];
-    const FeaturedIcon = ICON_MAP[featuredSector.iconName] || Briefcase;
-    const featuredCompleted = featuredSector.chapters.filter(ch => progress.completedLessonIds.includes(ch.id)).length;
-    const featuredPct = Math.round((featuredCompleted / featuredSector.chapters.length) * 100);
+  const totalPracticeDone = ecoState.practiceHistory.length;
+  const avgPracticeAcc = useMemo(() => {
+    if (ecoState.practiceHistory.length === 0) return 0;
+    const sum = ecoState.practiceHistory.reduce((s, r) => s + r.accuracy, 0);
+    return Math.round(sum / ecoState.practiceHistory.length);
+  }, [ecoState.practiceHistory]);
 
+  const lastChapter = useMemo(() => {
+    if (!ecoState.lastActiveChapterId) return activeSector.chapters[0];
     return (
-      <div className="space-y-10 text-left pb-20 animate-fade-in font-['Plus_Jakarta_Sans',sans-serif]">
-        
-        {/* ── 1. CINEMATIC HERO SECTION ── */}
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--primary)]/30 shadow-[0_24px_70px_-15px_rgba(8,21,47,0.95),0_0_50px_rgba(57, 120, 214,0.2)] bg-[var(--bg-sidebar)] min-h-[420px] flex items-center">
-          
-          {/* Background image & deep gradients */}
-          <div 
-            className="absolute inset-0 bg-cover bg-center opacity-45 scale-105 transition-transform duration-1000"
-            style={{ backgroundImage: `url('/assets/ssw/ssw-hero-career.jpg')` }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-sidebar)] via-[var(--bg-sidebar)]/85 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-sidebar)] via-transparent to-transparent" />
+      activeSector.chapters.find((c) => c.id === ecoState.lastActiveChapterId) ||
+      activeSector.chapters[0]
+    );
+  }, [activeSector, ecoState.lastActiveChapterId]);
 
-          {/* Hero Content */}
-          <div className="relative z-10 p-6 sm:p-10 lg:p-12 w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              
-              {/* Left Column: 8 cols */}
-              <div className="lg:col-span-8 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--bg-elevated)]/90 border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs font-black tracking-wider uppercase font-mono shadow-sm">
-                  <Sparkles className="w-4 h-4 text-[#E9BD72]" />
-                  Specified Skilled Worker · 特定技能 (Tokutei Ginou)
-                </div>
+  const recommendations = useMemo(
+    () => computeSswRecommendations(activeSector, progress, ecoState),
+    [activeSector, progress, ecoState]
+  );
 
-                <div className="space-y-2">
-                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[var(--text-primary)] tracking-tight font-['Manrope'] leading-[1.1]">
-                    Your Journey to <br />
-                    <span className="bg-gradient-to-r from-[var(--primary)] via-[var(--primary-deep)] to-[var(--accent)] bg-clip-text text-transparent">
-                      Work in Japan
-                    </span>
-                  </h1>
-                  <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed max-w-2xl pt-1">
-                    Akademi persiapan komprehensif visa kerja terampil Jepang (SSW 1 & SSW 2). Kuasai kurikulum resmi, komunikasi kerja (Ho-Ren-So), standar keselamatan, dan simulasi ujian teknis sesuai standar kementerian Jepang.
-                  </p>
-                </div>
+  const topicEvaluations = useMemo(
+    () => evaluateSswTopics(activeSector.id, ecoState),
+    [activeSector.id, ecoState]
+  );
 
-                {/* CTA Buttons */}
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  <button
-                    onClick={() => openSector(featuredSector.id)}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl neon-btn-primary text-white text-xs sm:text-sm font-black shadow-lg transition-all active:scale-95 cursor-pointer"
-                  >
-                    <Briefcase className="w-4 h-4" />
-                    <span>Lanjutkan Belajar: {featuredSector.japaneseName}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+  const blueprint = useMemo(() => getSswExamBlueprint(activeSector), [activeSector]);
 
-                  <button
-                    onClick={() => { sound.playClick(); onNavigateToJft(); }}
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[var(--bg-surface)]/90 hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-                  >
-                    <FileCheck className="w-4 h-4 text-[var(--secondary-accent)]" />
-                    <span>Simulasi CBT JFT-Basic A2</span>
-                  </button>
-                </div>
-              </div>
+  // Aggregated key terms / vocabulary for Kosakata Bidang
+  const sectorVocab = useMemo(() => {
+    const seen = new Set<string>();
+    return activeSector.chapters.flatMap((ch) =>
+      ch.keyTerms
+        .filter((t) => {
+          const k = `${t.japanese}:${t.kana}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .map((t) => ({ ...t, chapterTitle: ch.title }))
+    );
+  }, [activeSector]);
 
-              {/* Right Column: 4 cols - Readiness Circular Gauge Widget */}
-              <div className="lg:col-span-4">
-                <div className="rounded-2xl bg-[var(--bg-surface)]/80 backdrop-blur-xl border border-[var(--primary)]/35 p-6 space-y-4 shadow-2xl">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wider">
-                      Kesiapan Karier SSW
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--primary)]/20 text-[var(--text-primary)] border border-[var(--primary)]/30 text-[10px] font-bold">
-                      Progress Global
-                    </span>
-                  </div>
+  const filteredVocab = useMemo(() => {
+    const q = vocabSearch.trim().toLowerCase();
+    if (!q) return sectorVocab;
+    return sectorVocab.filter(
+      (v) =>
+        v.japanese.toLowerCase().includes(q) ||
+        v.kana.toLowerCase().includes(q) ||
+        v.romaji.toLowerCase().includes(q) ||
+        v.indonesian.toLowerCase().includes(q) ||
+        v.chapterTitle.toLowerCase().includes(q)
+    );
+  }, [sectorVocab, vocabSearch]);
 
-                  <div className="flex items-center gap-5">
-                    {/* Circular percentage */}
-                    <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-                      <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                        <path
-                          className="text-[var(--bg-base)]"
-                          strokeWidth="3.5"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                        <path
-                          className="text-[var(--primary)]"
-                          strokeDasharray={`${overallPercentage}, 100`}
-                          strokeWidth="3.5"
-                          strokeLinecap="round"
-                          stroke="currentColor"
-                          fill="none"
-                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                        />
-                      </svg>
-                      <div className="absolute text-center">
-                        <span className="text-2xl font-black text-[var(--text-primary)] font-['Manrope']">{overallPercentage}%</span>
-                        <span className="text-[9px] text-[var(--text-muted)] block uppercase">Selesai</span>
-                      </div>
-                    </div>
+  // Available questions for current practice category
+  const availablePracticePool = useMemo(
+    () => buildSswPracticeQuestions(activeSector, practiceCategory, 50),
+    [activeSector, practiceCategory]
+  );
 
-                    <div className="space-y-1.5 flex-1">
-                      <div className="text-xs font-bold text-[var(--text-primary)]">
-                        {completedAllChapters} dari {totalAllChapters} Bab Selesai
-                      </div>
-                      <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                        {overallPercentage >= 60 
-                          ? 'Kesiapan Anda tinggi! Latih ujian CBT per sektor.' 
-                          : 'Selesaikan materi dasar dan kuasai kosakata per sektor.'}
-                      </p>
-                    </div>
-                  </div>
+  const startPracticeSession = () => {
+    const qs = availablePracticePool.slice(0, Math.min(practiceCount, availablePracticePool.length));
+    if (qs.length === 0) {
+      showToast('Belum ada soal valid untuk kategori ini.', 'warning');
+      return;
+    }
+    sound.playClick();
+    setPracticeQuestions(qs);
+    setPracticeIdx(0);
+    setPracticeAnswers({});
+    setPracticeSubmitted(false);
+    setPracticeStartMs(Date.now());
+    setPracticeActive(true);
+  };
 
-                  <div className="pt-3 border-t border-[var(--primary)]/15 flex items-center justify-between text-xs text-[var(--text-muted)]">
-                    <span>Sektor Terakhir:</span>
-                    <span className="text-[var(--text-primary)] font-bold">{featuredSector.japaneseName} ({featuredPct}%)</span>
-                  </div>
-                </div>
-              </div>
+  const finishPracticeSession = () => {
+    if (practiceSubmitted) return;
+    setPracticeSubmitted(true);
+    let score = 0;
+    practiceQuestions.forEach((q) => {
+      const picked = practiceAnswers[q.id];
+      if (picked === q.correctAnswerIndex) {
+        score++;
+      } else {
+        enqueueSmartReviewItem({
+          sourceType: 'vocabulary',
+          sourceId: `ssw-${q.id}`,
+          prompt: q.questionText,
+          reading: activeSector.name,
+          meaningId: q.options[q.correctAnswerIndex] || '',
+          hint: q.explanation,
+          level: 'N4',
+        });
+      }
+    });
+    const total = practiceQuestions.length;
+    const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+    const durationSeconds = Math.max(1, Math.round((Date.now() - practiceStartMs) / 1000));
+    const nextEco = recordSswPracticeSession(
+      {
+        id: `ssw-prac-${Date.now()}`,
+        date: new Date().toISOString(),
+        sectorId: activeSector.id,
+        category: practiceCategory,
+        mode: practiceMode,
+        score,
+        total,
+        accuracy,
+        durationSeconds,
+      },
+      `${activeSector.id}:${practiceCategory}`
+    );
+    setEcoState(nextEco);
+    sound.playFanfare();
+  };
 
+  const startSimulation = () => {
+    if (activeSector.examSimulation.questions.length === 0) return;
+    sound.playClick();
+    setSimIdx(0);
+    setSimAnswers({});
+    setSimFlagged({});
+    setSimSubmitted(false);
+    setSimConfirmOpen(false);
+    setSimRemainingSec(blueprint.simulationDurationMinutes * 60);
+    setSimStartMs(Date.now());
+    setSimActive(true);
+  };
+
+  const finishSimulation = () => {
+    if (simSubmitted) return;
+    setSimConfirmOpen(false);
+    setSimSubmitted(true);
+    const qs = activeSector.examSimulation.questions;
+    let score = 0;
+    qs.forEach((q: SswQuizQuestion) => {
+      if (simAnswers[q.id] === q.correctAnswerIndex) score++;
+    });
+    const total = qs.length;
+    const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+    const durationSeconds = Math.max(1, Math.round((Date.now() - simStartMs) / 1000));
+
+    const nextEco = recordSswSimulation({
+      id: `ssw-sim-${Date.now()}`,
+      date: new Date().toISOString(),
+      sectorId: activeSector.id,
+      title: `${activeSector.name} · Simulasi Latihan`,
+      score,
+      total,
+      accuracy,
+      durationSeconds,
+      passedNote: `Akurasi simulasi latihan: ${accuracy}% (bukan kelulusan sertifikasi resmi)`,
+      topicBreakdown: [{ topic: activeSector.name, correct: score, total }],
+    });
+    setEcoState(nextEco);
+    sound.playFanfare();
+  };
+
+  const PRIMARY_TABS: Array<{
+    id: SswPrimaryTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: 'beranda', label: 'Beranda SSW', icon: Home },
+    { id: 'bidang', label: 'Bidang SSW', icon: Briefcase },
+    { id: 'materi', label: 'Materi Belajar', icon: BookOpen },
+    { id: 'latihan', label: 'Latihan', icon: Target },
+    { id: 'simulasi', label: 'Simulasi Ujian', icon: Award },
+    { id: 'evaluasi', label: 'Progres & Evaluasi', icon: BarChart3 },
+  ];
+
+  const ActiveSectorIcon = ICON_MAP[activeSector.iconName] || Briefcase;
+
+  return (
+    <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
+      {/* ── HEADER & 6-SECTION NAVIGATION ── */}
+      <header className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="mt-1 w-1.5 h-8 rounded-full bg-[var(--accent)] shrink-0" />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
+                SSW Learning Center
+              </h1>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                Pusat pembelajaran bahasa Jepang kerja, pengetahuan teknis, keselamatan (K3), dan persiapan ujian Tokutei Ginou.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] shrink-0">
+            <ActiveSectorIcon className="w-4 h-4 text-[var(--accent)]" />
+            <div className="text-xs">
+              <span className="text-[var(--text-muted)] block text-[10px] font-bold uppercase">Bidang Aktif</span>
+              <strong className="text-[var(--text-primary)]">
+                {activeSector.name} ({sectorProgressPct}%)
+              </strong>
             </div>
           </div>
         </div>
 
-        {/* ── 2. TWO MANDATORY REQUIREMENTS ROADMAP ── */}
-        <div className="space-y-4">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-2.5">
-              <ShieldCheck className="w-6 h-6 text-[var(--primary)]" />
-              2 Syarat Mutlak Visa Kerja Tokutei Ginou
-            </h2>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Untuk memperoleh visa SSW 1 dari Imigrasi Jepang, kedua sertifikasi berikut wajib dimiliki
-            </p>
+        <nav aria-label="Navigasi SSW Center" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
+          {PRIMARY_TABS.map((t) => {
+            const Icon = t.icon;
+            const active = primaryTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setPrimaryTab(t.id);
+                  if (t.id !== 'bidang') setFieldDetailId(null);
+                }}
+                className={`px-3 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[var(--accent)] text-[#10151C] shadow-xs'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{t.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* ── 1. BERANDA SSW ── */}
+      {primaryTab === 'beranda' && (
+        <div className="space-y-6 animate-fade-in">
+          {/* Continue Learning */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--accent)]/35 shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                Continue Learning · {activeSector.name}
+              </span>
+              <h2 className="text-base sm:text-lg font-black text-[var(--text-primary)]">
+                {lastChapter
+                  ? `Bab ${lastChapter.chapterNumber}: ${lastChapter.title}`
+                  : `Mulai Belajar ${activeSector.name}`}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Progres materi bidang ini: {sectorCompletedCount}/{activeSector.chapters.length} bab selesai ({sectorProgressPct}%)
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPrimaryTab('materi');
+                if (lastChapter) openChapter(lastChapter);
+              }}
+              className="px-5 py-3 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 inline-flex items-center gap-2 shrink-0 cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>{ecoState.lastActiveChapterId ? 'Lanjutkan Belajar' : 'Mulai Belajar'}</span>
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* Requirement 1 */}
-            <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 p-6 sm:p-8 space-y-5 shadow-lg flex flex-col justify-between hover:border-[var(--primary)]/60 transition-all">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 text-[var(--text-primary)] text-xs font-bold font-mono">
-                    Syarat #1 · Bahasa Jepang
-                  </span>
-                  <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
-                    <CheckCircle2 className="w-4 h-4" /> Standar A2
-                  </span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
-                  Lulus JFT-Basic A2 atau JLPT N4
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Kemampuan percakapan praktis sehari-hari dan di tempat kerja. Ujian resmi diselenggarakan menggunakan komputer (CBT) dengan passing score:
-                </p>
-
-                <ul className="space-y-2 pt-2 text-xs text-[var(--text-primary)]">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span><strong>JFT-Basic A2:</strong> Skor minimal 200 / 250 (Penyelenggara: The Japan Foundation)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[var(--primary)] shrink-0" />
-                    <span><strong>JLPT N4:</strong> Lulus skor total minimal 90 / 180</span>
-                  </li>
-                </ul>
+          {/* 6 Learning Progress Metrics */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { label: 'Materi Selesai', value: progress.completedLessonIds.length, cls: 'text-[var(--success)]' },
+              { label: 'Belum Dipelajari', value: Math.max(0, totalChaptersAll - progress.completedLessonIds.length), cls: 'text-[var(--text-primary)]' },
+              { label: 'Latihan Selesai', value: totalPracticeDone, cls: 'text-[var(--accent)]' },
+              { label: 'Akurasi Latihan', value: `${avgPracticeAcc}%`, cls: 'text-[var(--accent)]' },
+              { label: 'Simulasi Dikerjakan', value: ecoState.simulationHistory.length, cls: 'text-[var(--text-primary)]' },
+              { label: 'Perlu Review (SRS)', value: srStats.dueTodayTotal, cls: 'text-[var(--warning)]' },
+            ].map((m) => (
+              <div key={m.label} className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)]">
+                <span className="text-[11px] font-semibold text-[var(--text-muted)] block">{m.label}</span>
+                <strong className={`text-xl font-black mt-1 block ${m.cls}`}>{m.value}</strong>
               </div>
+            ))}
+          </div>
 
-              <div className="pt-4 border-t border-[var(--primary)]/15 flex items-center justify-between">
-                <span className="text-xs text-[var(--text-muted)]">Simulasi CBT tersedia gratis</span>
+          {/* Selected SSW Field + Quick Actions */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                  Bidang SSW Terpilih
+                </span>
+                <span className="text-xs font-bold text-[var(--text-muted)]">{activeSector.japaneseName}</span>
+              </div>
+              <h3 className="text-base font-black text-[var(--text-primary)]">{activeSector.name}</h3>
+              <p className="text-xs text-[var(--text-secondary)]">{activeSector.tagline}</p>
+              <div className="flex flex-wrap gap-2 pt-1">
                 <button
-                  onClick={() => { sound.playClick(); onNavigateToJft(); }}
-                  className="text-xs font-black text-[var(--primary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer"
+                  type="button"
+                  onClick={() => setPrimaryTab('materi')}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
                 >
-                  <span>Buka Simulasi CBT</span>
-                  <ArrowRight className="w-4 h-4" />
+                  Lihat Materi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrimaryTab('latihan')}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                >
+                  Mulai Latihan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrimaryTab('bidang')}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Ganti Bidang
                 </button>
               </div>
             </div>
 
-            {/* Requirement 2 */}
-            <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--accent)]/30 p-6 sm:p-8 space-y-5 shadow-lg flex flex-col justify-between hover:border-[var(--accent)]/60 transition-all">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full bg-[var(--bg-sidebar)] border border-[var(--accent)]/30 text-[var(--secondary-accent)] text-xs font-bold font-mono">
-                    Syarat #2 · Keterampilan Teknis
-                  </span>
-                  <span className="text-xs font-bold text-[var(--secondary-accent)] flex items-center gap-1">
-                    <Award className="w-4 h-4" /> Skill Test
-                  </span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
-                  Lulus Ujian Keahlian Bidang (Tokutei Ginou)
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                  Ujian evaluasi pengetahuan teori dan tes praktik kerja sesuai bidang pekerjaan yang Anda pilih. Materi mencakup SOP, sanitasi, dan keselamatan kerja:
-                </p>
-
-                <ul className="space-y-2 pt-2 text-xs text-[var(--text-primary)]">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[var(--secondary-accent)] shrink-0" />
-                    <span>Tersedia kurikulum 5 bab lengkap per sektor industri</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[var(--secondary-accent)] shrink-0" />
-                    <span>Latihan soal bergambar standar OTAFF & Prometric</span>
-                  </li>
-                </ul>
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                Aksi Cepat &amp; Persiapan JFT-Basic
+              </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  { label: 'Pilih Bidang', tab: 'bidang' as SswPrimaryTab },
+                  { label: 'Lanjutkan Materi', tab: 'materi' as SswPrimaryTab },
+                  { label: 'Mulai Latihan', tab: 'latihan' as SswPrimaryTab },
+                  { label: 'Simulasi Ujian', tab: 'simulasi' as SswPrimaryTab },
+                ].map((qa) => (
+                  <button
+                    key={qa.tab}
+                    type="button"
+                    onClick={() => setPrimaryTab(qa.tab)}
+                    className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] text-left flex items-center justify-between cursor-pointer"
+                  >
+                    <span>{qa.label}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  </button>
+                ))}
               </div>
-
-              <div className="pt-4 border-t border-[var(--accent)]/15 flex items-center justify-between">
-                <span className="text-xs text-[var(--text-muted)]">6 Sektor Industri Resmi</span>
-                <span className="text-xs font-bold text-[var(--secondary-accent)]">Pilih Sektor di Bawah ↓</span>
-              </div>
+              {onNavigateToJft && (
+                <button
+                  type="button"
+                  onClick={onNavigateToJft}
+                  className="w-full py-2 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-xs font-bold text-[var(--accent)] cursor-pointer"
+                >
+                  Buka Simulasi JFT-Basic A2 (Bahasa Jepang Umum SSW)
+                </button>
+              )}
             </div>
+          </div>
 
+          {/* Recommended Learning */}
+          <div className="space-y-3">
+            <h2 className="text-sm font-black text-[var(--text-primary)] flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-[var(--accent)]" />
+              <span>Rekomendasi Pembelajaran</span>
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {recommendations.map((rec) => (
+                <div key={rec.id} className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col justify-between gap-3">
+                  <div className="space-y-1">
+                    <h3 className="text-xs font-black text-[var(--text-primary)]">{rec.title}</h3>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{rec.reason}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPrimaryTab(rec.targetSection)}
+                    className="w-full py-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold cursor-pointer"
+                  >
+                    {rec.ctaLabel}
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+      )}
 
-        {/* ── 3. INDUSTRY SECTOR EXPLORER (Asymmetric Layout) ── */}
-        <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--primary-deep)] uppercase tracking-wider mb-1">
-                <Compass className="w-3.5 h-3.5" /> Eksplorasi Sektor Industri (産業分野)
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope']">
-                Pilih Sektor Karier Anda di Jepang
-              </h2>
+      {/* ── 2. BIDANG SSW (DAFTAR & DETAIL BIDANG) ── */}
+      {primaryTab === 'bidang' && (
+        <div className="space-y-5 animate-fade-in">
+          {!fieldDetailId ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {SSW_ALL_SECTORS.map((sec) => {
+                const Icon = ICON_MAP[sec.iconName] || Briefcase;
+                const done = sec.chapters.filter((c) => progress.completedLessonIds.includes(c.id)).length;
+                const pct = sec.chapters.length > 0 ? Math.round((done / sec.chapters.length) * 100) : 0;
+                const isSelected = sec.id === selectedSectorId;
+                return (
+                  <div
+                    key={sec.id}
+                    className={`p-5 rounded-2xl bg-[var(--bg-card)] border flex flex-col justify-between gap-4 ${
+                      isSelected ? 'border-[var(--accent)]' : 'border-[var(--border)]'
+                    }`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        {isSelected && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold">
+                            Bidang Aktif
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <span className="text-[11px] font-bold text-[var(--text-muted)]">{sec.japaneseName}</span>
+                        <h3 className="text-base font-black text-[var(--text-primary)]">{sec.name}</h3>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1">{sec.tagline}</p>
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {sec.chapters.length} Bab · {sec.chapters.reduce((s, c) => s + c.keyTerms.length, 0)} Istilah Kerja · {sec.examSimulation.questions.length} Soal Simulasi
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                        <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFieldDetailId(sec.id)}
+                        className="flex-1 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                      >
+                        Lihat Bidang
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectActiveSector(sec.id);
+                          setPrimaryTab('materi');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Pilih
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <span className="text-xs text-[var(--text-secondary)]">
-              6 Sektor Resmi dengan Kurikulum Pembelajaran Mandiri
-            </span>
-          </div>
+          ) : (
+            (() => {
+              const sec = SSW_ALL_SECTORS.find((s) => s.id === fieldDetailId) || activeSector;
+              return (
+                <div className="space-y-5">
+                  <button
+                    type="button"
+                    onClick={() => setFieldDetailId(null)}
+                    className="px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Kembali ke Daftar Bidang</span>
+                  </button>
 
-          {/* Featured Sector Card (Large Asymmetric Display) */}
-          <div 
-            onClick={() => openSector(featuredSector.id)}
-            className="group relative overflow-hidden rounded-2xl border border-[var(--primary)]/40 bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] p-6 sm:p-10 shadow-[0_20px_50px_rgba(8,21,47,0.8)] cursor-pointer hover:border-[var(--primary)] transition-all duration-300"
-          >
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              
-              <div className="space-y-4 max-w-2xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/40 flex items-center justify-center text-[var(--primary)] shadow-inner group-hover:scale-110 transition-transform">
-                    <FeaturedIcon className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#E9BD72] block">
-                      ★ Sektor Paling Populer & Sedang Anda Pelajari
-                    </span>
-                    <h3 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] font-['Manrope'] flex items-center gap-3">
-                      {featuredSector.japaneseName}
-                      <span className="text-lg sm:text-xl font-bold text-[var(--text-secondary)]">
-                        ({featuredSector.name})
-                      </span>
-                    </h3>
+                  <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs font-bold text-[var(--accent)]">{sec.japaneseName}</span>
+                        <h2 className="text-xl font-black text-[var(--text-primary)]">{sec.name}</h2>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1">{sec.overview.workEnvironment}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectActiveSector(sec.id);
+                          setPrimaryTab('materi');
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Jadikan Bidang Aktif &amp; Belajar
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2">
+                        <strong className="text-[var(--text-primary)] block">Tugas Utama Pekerjaan</strong>
+                        <ul className="space-y-1 text-[var(--text-secondary)] list-disc pl-4">
+                          {sec.overview.mainDuties.map((d) => (
+                            <li key={d}>{d}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5">
+                        <strong className="text-[var(--text-primary)] block">Informasi Ujian Keterampilan</strong>
+                        <p className="text-[var(--text-secondary)]">Nama Ujian: {sec.overview.technicalExamName}</p>
+                        <p className="text-[var(--text-secondary)]">Penyelenggara: {sec.overview.examOrganizer}</p>
+                        <p className="text-[var(--text-secondary)]">Kriteria: {sec.overview.passRequirement}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
+              );
+            })()
+          )}
+        </div>
+      )}
 
-                <p className="text-sm sm:text-base text-[var(--text-primary)] leading-relaxed">
-                  {featuredSector.tagline}
-                </p>
+      {/* ── 3. MATERI BELAJAR (5 SUB-BAGIAN TERSTRUKTUR) ── */}
+      {primaryTab === 'materi' && (
+        <div className="space-y-5 animate-fade-in">
+          {activeChapterId ? (
+            (() => {
+              const chIdx = activeSector.chapters.findIndex((c) => c.id === activeChapterId);
+              const ch = activeSector.chapters[chIdx];
+              if (!ch) return null;
+              const isDone = progress.completedLessonIds.includes(ch.id);
+              const prevCh = chIdx > 0 ? activeSector.chapters[chIdx - 1] : null;
+              const nextCh = chIdx < activeSector.chapters.length - 1 ? activeSector.chapters[chIdx + 1] : null;
 
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2">
-                  {featuredSector.overview.workEnvironment}
-                </p>
+              return (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveChapterId(null)}
+                      className="px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Kembali ke Daftar Materi</span>
+                    </button>
 
-                {/* Badges & Meta */}
-                <div className="flex flex-wrap gap-2 pt-1">
-                  <span className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--text-primary)] text-xs font-bold">
-                    Ujian: {featuredSector.overview.technicalExamName}
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
-                    Kelulusan: {featuredSector.overview.passRequirement}
-                  </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleChapterCompleted(ch.id)}
+                      className={`px-4 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1.5 cursor-pointer ${
+                        isDone
+                          ? 'bg-[var(--success)]/20 text-[var(--success)] border border-[var(--success)]/40'
+                          : 'bg-[var(--accent)] text-[#10151C]'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{isDone ? 'Selesai Dipelajari' : 'Tandai Selesai'}</span>
+                    </button>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-5">
+                    <div>
+                      <span className="text-xs font-bold text-[var(--accent)]">{ch.japaneseTitle}</span>
+                      <h2 className="text-xl font-black text-[var(--text-primary)]">{ch.title}</h2>
+                      <p className="text-xs text-[var(--text-muted)] mt-1">
+                        Sumber: {ch.officialReference.agency} · {ch.officialReference.documentTitle}
+                      </p>
+                    </div>
+                    <SswContentRenderer content={ch.contentExplanation} />
+                    {ch.importantPoints.length > 0 && (
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5 text-xs">
+                        <strong className="text-[var(--text-primary)] block">Poin Penting:</strong>
+                        <ul className="list-disc pl-4 space-y-1 text-[var(--text-secondary)]">
+                          {ch.importantPoints.map((pt) => (
+                            <li key={pt}>{pt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {ch.workplaceCaseStudy && (
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 text-xs">
+                        <strong className="text-[var(--accent)] block">Situasi Kerja: {ch.workplaceCaseStudy.title}</strong>
+                        <p className="text-[var(--text-secondary)]">{ch.workplaceCaseStudy.scenario}</p>
+                        <p className="text-[var(--text-primary)] font-semibold">Intisari: {ch.workplaceCaseStudy.takeaway}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      disabled={!prevCh}
+                      onClick={() => prevCh && openChapter(prevCh)}
+                      className="px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+                    >
+                      ← Bab Sebelumnya
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!nextCh}
+                      onClick={() => nextCh && openChapter(nextCh)}
+                      className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black disabled:opacity-40 cursor-pointer"
+                    >
+                      Bab Berikutnya →
+                    </button>
+                  </div>
                 </div>
+              );
+            })()
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] w-fit">
+                {(
+                  [
+                    { id: 'bahasa', label: 'Bahasa Jepang Kerja', icon: MessageSquare },
+                    { id: 'kosakata', label: `Kosakata Bidang (${sectorVocab.length})`, icon: Languages },
+                    { id: 'teknis', label: 'Pengetahuan Teknis', icon: Layers },
+                    { id: 'keselamatan', label: 'Keselamatan Kerja (K3)', icon: ShieldCheck },
+                    { id: 'situasi', label: 'Situasi Kerja', icon: Compass },
+                  ] as const
+                ).map((sub) => {
+                  const Icon = sub.icon;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setMaterialSubTab(sub.id)}
+                      className={`px-3 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                        materialSubTab === sub.id
+                          ? 'bg-[var(--accent)] text-[#10151C]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{sub.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Progress & CTA */}
-              <div className="rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 p-5 min-w-[260px] space-y-4 shrink-0">
-                <div>
-                  <div className="flex items-center justify-between text-xs font-bold mb-1.5">
-                    <span className="text-[var(--text-secondary)]">Progres Kurikulum</span>
-                    <span className="text-[var(--primary-deep)] font-mono">{featuredCompleted} / {featuredSector.chapters.length} Bab</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[#45C6A5] transition-all duration-700"
-                      style={{ width: `${featuredPct}%` }}
+              {materialSubTab === 'kosakata' ? (
+                <div className="space-y-4">
+                  <div className="relative max-w-md">
+                    <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={vocabSearch}
+                      onChange={(e) => setVocabSearch(e.target.value)}
+                      placeholder="Cari kosakata kerja, kana, arti..."
+                      className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
                     />
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {filteredVocab.map((v, idx) => (
+                      <div key={`${v.japanese}-${idx}`} className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-lg font-black text-[var(--text-primary)]">
+                              <FuriganaText text={v.japanese} />
+                            </p>
+                            <p className="text-xs text-[var(--accent)] font-semibold">{v.kana} · {v.romaji}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => speakJapanese(v.kana)}
+                            className="p-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--accent)] cursor-pointer"
+                            title="Putar audio"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <p className="text-xs font-bold text-[var(--text-primary)]">{v.indonesian}</p>
+                        {v.note && (
+                          <p className="text-[11px] text-[var(--text-secondary)] border-t border-[var(--border)] pt-2">
+                            {v.note}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            enqueueSmartReviewItem({
+                              sourceType: 'vocabulary',
+                              sourceId: `ssw-${activeSector.id}-${v.japanese}`,
+                              prompt: v.japanese,
+                              reading: v.kana,
+                              meaningId: v.indonesian,
+                              hint: `${activeSector.name} · ${v.chapterTitle}`,
+                              level: 'N4',
+                            });
+                            showToast(`"${v.japanese}" ditambahkan ke Smart Review`, 'success');
+                          }}
+                          className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                        >
+                          + Tambah ke Smart Review
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {activeSector.chapters
+                    .filter((ch) => {
+                      if (materialSubTab === 'bahasa') return ch.category === 'pengenalan' || ch.category === 'komunikasi' || ch.category === 'kosakata';
+                      if (materialSubTab === 'teknis') return ch.category === 'keterampilan' || ch.category === 'persiapan_ujian';
+                      if (materialSubTab === 'keselamatan') return ch.category === 'keterampilan';
+                      return Boolean(ch.workplaceCaseStudy);
+                    })
+                    .map((ch) => {
+                      const isDone = progress.completedLessonIds.includes(ch.id);
+                      return (
+                        <div key={ch.id} className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="font-bold text-[var(--accent)]">Bab {ch.chapterNumber} · ~{ch.estimatedMinutes} mnt</span>
+                              {isDone && (
+                                <span className="text-[var(--success)] font-bold inline-flex items-center gap-1">
+                                  <CheckCircle2 className="w-3.5 h-3.5" /> Selesai
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-sm font-black text-[var(--text-primary)]">{ch.title}</h3>
+                            <p className="text-xs text-[var(--text-secondary)]">{ch.summary}</p>
+                            <p className="text-[10px] text-[var(--text-muted)]">
+                              Sumber: {ch.officialReference.agency} ({ch.officialReference.source})
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openChapter(ch)}
+                            className="w-full py-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold hover:brightness-110 cursor-pointer"
+                          >
+                            Buka Pelajaran
+                          </button>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ── 4. LATIHAN SSW ── */}
+      {primaryTab === 'latihan' && (
+        <div className="space-y-5 animate-fade-in">
+          {!practiceActive ? (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {(
+                  [
+                    { id: 'language', title: 'Latihan Bahasa', desc: 'Kosakata kerja, ungkapan & komunikasi.' },
+                    { id: 'technical', title: 'Latihan Pengetahuan', desc: 'Prosedur, istilah & konsep teknis bidang.' },
+                    { id: 'safety', title: 'Latihan Keselamatan', desc: 'Risiko K3, tanda peringatan & darurat.' },
+                    { id: 'mixed', title: 'Latihan Campuran', desc: 'Gabungan seluruh kategori bidang.' },
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setPracticeCategory(cat.id)}
+                    className={`p-4 rounded-2xl border text-left cursor-pointer space-y-1 ${
+                      practiceCategory === cat.id
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent)]'
+                        : 'bg-[var(--bg-card)] border-[var(--border)]'
+                    }`}
+                  >
+                    <p className="text-xs font-black text-[var(--text-primary)]">{cat.title}</p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{cat.desc}</p>
+                  </button>
+                ))}
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <label className="text-xs space-y-1">
+                  <span className="font-bold text-[var(--text-secondary)] block">Mode Latihan</span>
+                  <select
+                    value={practiceMode}
+                    onChange={(e) => setPracticeMode(e.target.value as SswPracticeMode)}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-primary)] font-bold"
+                  >
+                    <option value="guided">Guided Practice</option>
+                    <option value="standard">Standard Practice</option>
+                    <option value="challenge">Challenge Practice</option>
+                    <option value="mixed">Mixed Practice</option>
+                  </select>
+                </label>
+
+                <label className="text-xs space-y-1">
+                  <span className="font-bold text-[var(--text-secondary)] block">
+                    Jumlah Soal (Tersedia: {availablePracticePool.length})
+                  </span>
+                  <select
+                    value={practiceCount}
+                    onChange={(e) => setPracticeCount(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-primary)] font-bold"
+                  >
+                    {[5, 10, 15].map((n) => (
+                      <option key={n} value={n}>
+                        {Math.min(n, availablePracticePool.length)} Soal
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
                 <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openSector(featuredSector.id);
-                  }}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-black shadow-md transition-all flex items-center justify-center gap-2 group-hover:brightness-110"
+                  type="button"
+                  onClick={startPracticeSession}
+                  className="py-2.5 px-4 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Buka Sektor Lengkap</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Mulai Latihan</span>
                 </button>
               </div>
-
             </div>
-          </div>
-
-          {/* Remaining 5 Sectors Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {SSW_ALL_SECTORS.filter(s => s.id !== featuredSector.id).map((sector) => {
-              const Icon = ICON_MAP[sector.iconName] || Briefcase;
-              const completedCh = sector.chapters.filter(ch => progress.completedLessonIds.includes(ch.id)).length;
-              const totalCh = sector.chapters.length;
-              const pct = Math.round((completedCh / totalCh) * 100);
-              const accent = SECTOR_ACCENTS[sector.id] || SECTOR_ACCENTS.kaigo;
-
+          ) : (
+            (() => {
+              const q = practiceQuestions[practiceIdx];
+              if (!q) return null;
+              const picked = practiceAnswers[q.id];
+              const isGuidedFeedback = practiceMode === 'guided' && picked !== undefined;
               return (
-                <div
-                  key={sector.id}
-                  onClick={() => openSector(sector.id)}
-                  className={`group rounded-2xl bg-gradient-to-br ${accent.gradient} border ${accent.border} p-6 flex flex-col justify-between cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(8,21,47,0.9)]`}
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/30 flex items-center justify-center text-[var(--primary)] group-hover:scale-110 transition-transform">
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${sector.badgeColor}`}>
-                        {sector.badge}
-                      </span>
-                    </div>
+                <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-5 max-w-3xl mx-auto">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-[var(--accent)]">
+                      {activeSector.name} · Soal {practiceIdx + 1} / {practiceQuestions.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPracticeActive(false)}
+                      className="px-3 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)] cursor-pointer"
+                    >
+                      Keluar
+                    </button>
+                  </div>
 
-                    <div>
-                      <h3 className="text-xl font-black text-[var(--text-primary)] font-['Manrope'] group-hover:text-[var(--primary-deep)] transition-colors">
-                        {sector.japaneseName}
-                      </h3>
-                      <p className="text-xs font-bold text-[var(--text-secondary)] mt-0.5">
-                        {sector.name}
-                      </p>
-                    </div>
-
-                    <p className="text-xs text-[var(--text-primary)] leading-relaxed line-clamp-2">
-                      {sector.tagline}
+                  {q.situation && (
+                    <p className="text-xs text-[var(--text-secondary)] p-3 rounded-xl bg-[var(--bg-elevated)]">
+                      {q.situation}
                     </p>
+                  )}
+                  <p className="text-base font-bold text-[var(--text-primary)]">{q.questionText}</p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {q.options.map((opt, idx) => {
+                      const chosen = picked === idx;
+                      let cls = 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-primary)]';
+                      if (practiceSubmitted || isGuidedFeedback) {
+                        if (idx === q.correctAnswerIndex) cls = 'bg-[var(--success)]/15 border-[var(--success)] text-[var(--success)]';
+                        else if (chosen) cls = 'bg-[var(--destructive)]/15 border-[var(--destructive)] text-[var(--destructive)]';
+                      } else if (chosen) {
+                        cls = 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--text-primary)]';
+                      }
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={practiceSubmitted || isGuidedFeedback}
+                          onClick={() => {
+                            sound.playClick();
+                            setPracticeAnswers((prev) => ({ ...prev, [q.id]: idx }));
+                          }}
+                          className={`p-3.5 rounded-xl border text-xs font-bold text-left cursor-pointer ${cls}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-[var(--primary)]/15 space-y-2">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-[var(--text-muted)]">Progres Bab</span>
-                      <span className="text-[var(--primary)] font-bold">{completedCh} / {totalCh}</span>
+                  {(practiceSubmitted || isGuidedFeedback) && (
+                    <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-secondary)]">
+                      <strong className="text-[var(--text-primary)] block mb-1">Pembahasan:</strong>
+                      {q.explanation}
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[var(--bg-sidebar)] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  )}
 
-        </div>
-
-        {/* ── 4. JAPANESE WORKPLACE CULTURE & CAREER GUIDES (HO-REN-SO) ── */}
-        <div className="rounded-2xl bg-gradient-to-br from-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/30 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-3 text-[#E9BD72]">
-            <Award className="w-6 h-6" />
-            <div>
-              <h3 className="text-lg sm:text-xl font-black text-[var(--text-primary)] font-['Manrope']">
-                Kunci Sukses Bekerja di Perusahaan Jepang: 報連相 (Ho-Ren-So)
-              </h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Tiga pilar komunikasi mutlak yang wajib dikuasai pekerja terampil asing
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 space-y-2">
-              <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase block">
-                1. 報告 (HOUKOKU) · Laporan
-              </span>
-              <p className="text-xs text-[var(--text-primary)] leading-relaxed">
-                Melaporkan perkembangan dan hasil tugas kepada atasan secara berkala, terutama saat tugas selesai atau terjadi kendala tak terduga.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 space-y-2">
-              <span className="text-xs font-mono font-bold text-[var(--secondary-accent)] uppercase block">
-                2. 連絡 (RENRAKU) · Kontak / Informasi
-              </span>
-              <p className="text-xs text-[var(--text-primary)] leading-relaxed">
-                Menyampaikan fakta dan informasi penting kepada rekan kerja atau tim tanpa opini pribadi, memastikan semua pihak memahami situasi.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 space-y-2">
-              <span className="text-xs font-mono font-bold text-[#45C6A5] uppercase block">
-                3. 相談 (SOUDAN) · Konsultasi
-              </span>
-              <p className="text-xs text-[var(--text-primary)] leading-relaxed">
-                Meminta saran atau berdiskusi dengan atasan atau senior saat Anda ragu, bingung, atau menghadapi masalah sebelum mengambil keputusan.
-              </p>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    );
-  }
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // VIEW: SECTOR — ROADMAP KURIKULUM & SECTOR PROFILE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  if (view === 'sector') {
-    const completedChapters = selectedSector.chapters.filter(ch => progress.completedLessonIds.includes(ch.id)).length;
-    const totalChapters = selectedSector.chapters.length;
-    const pct = Math.round((completedChapters / totalChapters) * 100);
-
-    return (
-      <div className="space-y-8 text-left pb-20 animate-fade-in font-['Plus_Jakarta_Sans',sans-serif]">
-        
-        {/* Back navigation */}
-        <button
-          onClick={goBack}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4 text-[var(--primary)]" />
-          <span>Kembali ke Akademi Karier SSW</span>
-        </button>
-
-        {/* Sector Hero Profile */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-elevated)] border border-[var(--primary)]/30 p-6 sm:p-10 shadow-xl">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/40 flex items-center justify-center text-[var(--primary)] shadow-inner">
-                  <SectorIcon className="w-8 h-8" />
-                </div>
-                <div>
-                  <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border inline-block mb-1 ${selectedSector.badgeColor}`}>
-                    {selectedSector.badge}
-                  </span>
-                  <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] font-['Manrope']">
-                    {selectedSector.japaneseName}
-                  </h1>
-                  <p className="text-sm font-bold text-[var(--text-secondary)]">{selectedSector.name} ({selectedSector.romajiName})</p>
-                </div>
-              </div>
-
-              <p className="text-sm sm:text-base text-[var(--text-primary)] max-w-2xl leading-relaxed pt-1">
-                {selectedSector.tagline}
-              </p>
-            </div>
-
-            {/* Exam Simulation CTA & Stats */}
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-              <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/25 text-center">
-                <span className="text-[10px] font-mono text-[var(--text-muted)] uppercase font-bold block">
-                  Progres Kurikulum Sektor
-                </span>
-                <span className="text-2xl font-black text-[var(--primary-deep)] font-['Manrope']">
-                  {completedChapters} / {totalChapters} Bab ({pct}%)
-                </span>
-              </div>
-
-              <button
-                onClick={startExamSimulation}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-lg transition-all active:scale-95 cursor-pointer"
-              >
-                <GraduationCap className="w-4 h-4" />
-                <span>Simulasi Skill Test {selectedSector.japaneseName}</span>
-              </button>
-            </div>
-
-          </div>
-
-          {/* Sector Overview Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 pt-6 border-t border-[var(--primary)]/15">
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[var(--primary)]/15 space-y-1.5">
-              <span className="text-[10px] font-black text-[var(--primary)] uppercase tracking-wider flex items-center gap-1.5">
-                <Building className="w-3.5 h-3.5" /> Lingkungan Kerja di Jepang
-              </span>
-              <p className="text-xs text-[var(--text-primary)] leading-relaxed">
-                {selectedSector.overview.workEnvironment}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/60 border border-[var(--primary)]/15 space-y-1.5">
-              <span className="text-[10px] font-black text-[var(--secondary-accent)] uppercase tracking-wider flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5" /> Standar Ujian Keahlian (Skill Test)
-              </span>
-              <p className="text-xs text-[var(--text-primary)] font-bold">
-                {selectedSector.overview.technicalExamName}
-              </p>
-              <p className="text-[11px] text-[var(--text-secondary)]">
-                Penyelenggara: {selectedSector.overview.examOrganizer} · Standar Lulus: {selectedSector.overview.passRequirement}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ── INTERACTIVE LEARNING ROADMAP (Timeline) ── */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
-                Roadmap Kurikulum Pembelajaran ({totalChapters} Bab)
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                Pelajari setiap bab secara berurutan untuk mempersiapkan diri menghadapi ujian resmi
-              </p>
-            </div>
-          </div>
-
-          {/* Timeline Nodes */}
-          <div className="space-y-3 relative before:absolute before:inset-0 before:left-7 before:w-0.5 before:bg-gradient-to-b before:from-[var(--primary)] before:via-[var(--accent)] before:to-transparent">
-            {selectedSector.chapters.map((ch, idx) => {
-              const catMeta = CATEGORY_META[ch.category];
-              const CatIcon = catMeta.icon;
-              const isCompleted = progress.completedLessonIds.includes(ch.id);
-              const quizKey = `${selectedSectorId}_${ch.id}`;
-              const quizResult = progress.quizScores[quizKey];
-
-              return (
-                <div
-                  key={ch.id}
-                  onClick={() => openChapter(ch.id)}
-                  className={`relative pl-14 p-5 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 group ${
-                    isCompleted
-                      ? 'bg-[var(--bg-surface)] border-emerald-500/35 hover:border-emerald-500/60 shadow-md'
-                      : 'bg-[var(--bg-surface)] border-[var(--primary)]/25 hover:border-[var(--primary)]/60 hover:shadow-[0_8px_24px_rgba(57,120,214,0.2)]'
-                  }`}
-                >
-                  {/* Timeline Badge Node */}
-                  <div className={`absolute left-4 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center font-black text-xs z-10 ${
-                    isCompleted
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'bg-[var(--bg-elevated)] border-2 border-[var(--primary)] text-[var(--text-primary)]'
-                  }`}>
-                    {isCompleted ? <Check className="w-4 h-4" /> : ch.chapterNumber}
-                  </div>
-
-                  <div className="space-y-1 flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${catMeta.bg} ${catMeta.color}`}>
-                        <CatIcon className="w-3 h-3 inline mr-1" />
-                        {catMeta.label}
-                      </span>
-                      <span className="text-[10px] font-mono text-[var(--text-muted)] flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> ~{ch.estimatedMinutes} menit
-                      </span>
-                      {isCompleted && (
-                        <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" /> Selesai
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="text-base sm:text-lg font-black text-[var(--text-primary)] font-['Manrope'] group-hover:text-[var(--primary-deep)] transition-colors truncate">
-                      Bab {ch.chapterNumber}: {ch.title}
-                    </h3>
-                    <p className="text-xs text-[var(--text-muted)] font-mono japanese-text truncate">
-                      {ch.japaneseTitle}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    {quizResult && (
-                      <span className={`px-2.5 py-1 rounded-xl text-xs font-mono font-bold ${
-                        quizResult.percentage >= 70
-                          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                          : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                      }`}>
-                        Skor: {quizResult.percentage}%
-                      </span>
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      disabled={practiceIdx === 0}
+                      onClick={() => setPracticeIdx((i) => Math.max(0, i - 1))}
+                      className="px-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    >
+                      Sebelumnya
+                    </button>
+                    {practiceIdx + 1 < practiceQuestions.length ? (
+                      <button
+                        type="button"
+                        onClick={() => setPracticeIdx((i) => i + 1)}
+                        className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Berikutnya
+                      </button>
+                    ) : !practiceSubmitted ? (
+                      <button
+                        type="button"
+                        onClick={finishPracticeSession}
+                        className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Selesaikan &amp; Nilai
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPracticeActive(false)}
+                        className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Selesai
+                      </button>
                     )}
-                    <ChevronRight className="w-5 h-5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />
                   </div>
                 </div>
               );
-            })}
-          </div>
+            })()
+          )}
         </div>
+      )}
 
-        {/* Official References */}
-        <div className="rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 p-6 space-y-3">
-          <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider flex items-center gap-2">
-            <Info className="w-4 h-4" /> Dokumen Referensi Resmi & Standar Kurikulum
-          </span>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-            {selectedSector.officialReferences.map((ref, i) => (
-              <div key={i} className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/15 text-xs">
-                <span className="font-bold text-[var(--text-primary)] block">{ref.title}</span>
-                <span className="text-[var(--text-muted)] block text-[11px] mt-0.5">{ref.agency} — {ref.description}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </div>
-    );
-  }
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // VIEW: CHAPTER — DETAIL PEMBELAJARAN BAB LENGKAP
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  if (view === 'chapter' && selectedChapter) {
-    const ch = selectedChapter;
-    const catMeta = CATEGORY_META[ch.category];
-    const CatIcon = catMeta.icon;
-    const isCompleted = progress.completedLessonIds.includes(ch.id);
-
-    const currentIdx = selectedSector.chapters.findIndex(c => c.id === ch.id);
-    const nextChapter = selectedSector.chapters[currentIdx + 1];
-    const prevChapter = selectedSector.chapters[currentIdx - 1];
-
-    return (
-      <div className="space-y-6 text-left pb-20 max-w-4xl mx-auto animate-fade-in font-['Plus_Jakarta_Sans',sans-serif]">
-        
-        {/* Top Navigation */}
-        <div className="flex items-center justify-between">
-          <button
-            onClick={goBack}
-            className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4 text-[var(--primary)]" />
-            <span>Kembali ke Kurikulum {selectedSector.japaneseName}</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            {prevChapter && (
-              <button
-                onClick={() => openChapter(prevChapter.id)}
-                className="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-              >
-                ← Bab {prevChapter.chapterNumber}
-              </button>
-            )}
-            {nextChapter && (
-              <button
-                onClick={() => openChapter(nextChapter.id)}
-                className="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-              >
-                Bab {nextChapter.chapterNumber} →
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Chapter Hero */}
-        <div className="rounded-2xl bg-gradient-to-br from-[var(--bg-sidebar)] via-[var(--bg-surface)] to-[var(--bg-surface)] border border-[var(--primary)]/35 p-6 sm:p-8 space-y-3 shadow-xl">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${catMeta.bg} ${catMeta.color}`}>
-              <CatIcon className="w-3.5 h-3.5 inline mr-1" />
-              {catMeta.label}
-            </span>
-            <span className="text-xs font-mono text-[var(--text-muted)]">
-              Bab {ch.chapterNumber} · ~{ch.estimatedMinutes} menit
-            </span>
-            {isCompleted && (
-              <span className="text-xs text-emerald-400 font-bold flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Selesai
-              </span>
-            )}
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope']">
-            Bab {ch.chapterNumber}: {ch.title}
-          </h1>
-          <p className="text-base text-[var(--text-primary)] font-mono japanese-text">
-            {ch.japaneseTitle}
-          </p>
-        </div>
-
-        {/* Objectives */}
-        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 space-y-3">
-          <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider flex items-center gap-2">
-            <Target className="w-4 h-4" /> Tujuan Pembelajaran (Gool)
-          </span>
-          <ul className="space-y-2 pt-1">
-            {ch.objectives.map((obj, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span>{obj}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Main Content Explanation (SswContentRenderer) */}
-        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 sm:p-8 space-y-4">
-          <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider flex items-center gap-2">
-            <BookOpen className="w-4 h-4" /> Materi & Pembahasan Lengkap
-          </span>
-          <div className="ssw-content-text pt-2 leading-relaxed text-sm sm:text-base text-[var(--text-primary)]">
-            <SswContentRenderer content={ch.contentExplanation} />
-          </div>
-        </div>
-
-        {/* Key Terms */}
-        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 space-y-4">
-          <span className="text-xs font-mono font-bold text-[#E9BD72] uppercase tracking-wider flex items-center gap-2">
-            <Languages className="w-4 h-4" /> Istilah Kunci Tempat Kerja ({ch.keyTerms.length})
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            {ch.keyTerms.map((term, i) => (
-              <div key={i} className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 space-y-1.5">
-                <div className="text-xl font-bold text-[var(--text-primary)] mb-1">
-                  <FuriganaText text={term.japanese} reading={term.kana} />
+      {/* ── 5. SIMULASI UJIAN SSW (TERPISAH + BLUEPRINT TERVERIFIKASI) ── */}
+      {primaryTab === 'simulasi' && (
+        <div className="space-y-5 animate-fade-in">
+          {!simActive ? (
+            <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold">
+                    Blueprint Ujian Bidang · {activeSector.name}
+                  </span>
+                  <h2 className="text-lg font-black text-[var(--text-primary)]">{blueprint.examName}</h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Penyelenggara Resmi: {blueprint.organizer} · Bahasa: {blueprint.languageOptions}
+                  </p>
                 </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-mono text-[var(--primary)] font-bold">{term.kana}</span>
-                  <span className="text-[var(--text-muted)]">({term.romaji})</span>
-                </div>
-                <p className="text-xs text-[var(--text-primary)] font-medium pt-1 border-t border-[var(--primary)]/15">
-                  {term.indonesian}
-                </p>
-                {term.note && <p className="text-[10px] text-[var(--text-muted)] italic">※ {term.note}</p>}
+                <button
+                  type="button"
+                  onClick={startSimulation}
+                  className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Mulai Simulasi ({activeSector.examSimulation.questions.length} Soal · {blueprint.simulationDurationMinutes} mnt)</span>
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-secondary)] space-y-1">
+                <p><strong className="text-[var(--text-primary)]">Kriteria Resmi:</strong> {blueprint.officialPassNote}</p>
+                <p><strong className="text-[var(--text-primary)]">Catatan:</strong> Simulasi ini adalah latihan persiapan internal ZENORA berdasarkan contoh soal terkurasi, bukan ujian sertifikasi resmi Prometric/penyelenggara.</p>
+              </div>
+            </div>
+          ) : (
+            (() => {
+              const qs = activeSector.examSimulation.questions;
+              const q = qs[simIdx];
+              if (!q) return null;
+              const mm = String(Math.floor(simRemainingSec / 60)).padStart(2, '0');
+              const ss = String(simRemainingSec % 60).padStart(2, '0');
+              const correctCount = qs.filter((item: SswQuizQuestion) => simAnswers[item.id] === item.correctAnswerIndex).length;
 
-        {/* Case Study */}
-        {ch.workplaceCaseStudy && (
-          <div className="rounded-2xl bg-[var(--bg-surface)] border border-amber-500/30 p-6 space-y-4">
-            <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-              <Users className="w-4 h-4" /> Studi Kasus & Percakapan Kerja Nyata
-            </span>
-            <h3 className="text-base font-black text-[var(--text-primary)]">{ch.workplaceCaseStudy.title}</h3>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-sidebar)]/60 p-4 rounded-2xl border border-[var(--primary)]/15 italic">
-              {ch.workplaceCaseStudy.scenario}
+              if (simSubmitted) {
+                const acc = qs.length > 0 ? Math.round((correctCount / qs.length) * 100) : 0;
+                return (
+                  <div className="space-y-4">
+                    <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+                      <h2 className="text-lg font-black text-[var(--text-primary)]">Hasil Simulasi · {activeSector.name}</h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        Benar: <strong className="text-[var(--accent)]">{correctCount}/{qs.length}</strong> ({acc}%) · Bukan klaim kelulusan resmi.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setSimActive(false)}
+                        className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Kembali ke Blueprint Simulasi
+                      </button>
+                    </div>
+                    <div className="space-y-2.5">
+                      {qs.map((item, i) => (
+                        <div key={item.id} className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs space-y-1">
+                          <div className="flex items-center justify-between font-bold">
+                            <span>Soal {i + 1}: {item.questionText}</span>
+                            {simAnswers[item.id] === item.correctAnswerIndex ? (
+                              <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />
+                            ) : (
+                              <XCircle className="w-4 h-4 text-[var(--destructive)] shrink-0" />
+                            )}
+                          </div>
+                          <p className="text-[var(--success)]">Kunci: {item.options[item.correctAnswerIndex]}</p>
+                          <p className="text-[var(--text-secondary)]">{item.explanation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[var(--accent)]">
+                      Simulasi {activeSector.name} · Soal {simIdx + 1}/{qs.length}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono font-bold text-[var(--text-primary)] inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[var(--accent)]" /> {mm}:{ss}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSimFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                          simFlagged[q.id] ? 'bg-[var(--warning)]/20 border-[var(--warning)] text-[var(--warning)]' : 'bg-[var(--bg-elevated)] border-[var(--border)]'
+                        }`}
+                      >
+                        <Flag className="w-3 h-3" /> Tandai
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="text-base font-bold text-[var(--text-primary)]">{q.questionText}</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {q.options.map((opt, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSimAnswers((prev) => ({ ...prev, [q.id]: idx }))}
+                        className={`p-3.5 rounded-xl border text-xs font-bold text-left cursor-pointer ${
+                          simAnswers[q.id] === idx
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--text-primary)]'
+                            : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      disabled={simIdx === 0}
+                      onClick={() => setSimIdx((i) => Math.max(0, i - 1))}
+                      className="px-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold disabled:opacity-40 cursor-pointer"
+                    >
+                      Sebelumnya
+                    </button>
+                    {simIdx + 1 < qs.length ? (
+                      <button
+                        type="button"
+                        onClick={() => setSimIdx((i) => i + 1)}
+                        className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Berikutnya
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setSimConfirmOpen(true)}
+                        className="px-5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                      >
+                        Kumpulkan Ujian
+                      </button>
+                    )}
+                  </div>
+
+                  {simConfirmOpen && (
+                    <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--accent)]/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <span>Konfirmasi: akhiri simulasi dan lihat hasil &amp; pembahasan?</span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSimConfirmOpen(false)}
+                          className="px-3 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] cursor-pointer"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="button"
+                          onClick={finishSimulation}
+                          className="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-[#10151C] font-black cursor-pointer"
+                        >
+                          Ya, Kumpulkan
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
+          )}
+        </div>
+      )}
+
+      {/* ── 6. PROGRES & EVALUASI SSW ── */}
+      {primaryTab === 'evaluasi' && (
+        <div className="space-y-5 animate-fade-in">
+          <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+            <h2 className="text-base font-black text-[var(--text-primary)]">
+              Analisis Topik · {activeSector.name}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Topik dengan percobaan &lt; 3 soal ditandai sebagai &ldquo;Not Yet Assessed&rdquo; agar evaluasi tetap akurat.
             </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {topicEvaluations.map((ev) => (
+                <div key={ev.topicKey} className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p className="font-bold text-[var(--text-primary)]">{ev.label}</p>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      {ev.attempts > 0 ? `${ev.correct}/${ev.attempts} benar` : 'Belum ada percobaan'}
+                    </p>
+                  </div>
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                      ev.tier === 'Strong'
+                        ? 'bg-[var(--success)]/15 text-[var(--success)]'
+                        : ev.tier === 'Developing'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : ev.tier === 'Needs Improvement'
+                        ? 'bg-[var(--warning)]/15 text-[var(--warning)]'
+                        : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {ev.tier}
+                    {ev.accuracy !== null ? ` (${ev.accuracy}%)` : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
 
-            {ch.workplaceCaseStudy.dialogue && ch.workplaceCaseStudy.dialogue.length > 0 && (
-              <div className="space-y-3 pt-2">
-                {ch.workplaceCaseStudy.dialogue.map((d, i) => (
-                  <div key={i} className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)]/50 border border-[var(--primary)]/15 space-y-1">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="font-black text-[var(--primary)]">{d.speaker}</span>
-                      <span className="text-[var(--text-muted)]">({d.role})</span>
-                    </div>
-                    <div className="text-base text-[var(--text-primary)] font-medium py-1">
-                      <FuriganaText text={d.japanese} reading={d.kana} />
-                    </div>
-                    <p className="text-xs text-[var(--text-muted)]">{d.kana}</p>
-                    <p className="text-xs text-[var(--text-secondary)]">→ {d.indonesian}</p>
+          <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+            <h3 className="text-sm font-black text-[var(--text-primary)]">
+              Riwayat Simulasi SSW ({ecoState.simulationHistory.length})
+            </h3>
+            {ecoState.simulationHistory.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">Belum ada riwayat simulasi ujian SSW tersimpan.</p>
+            ) : (
+              <div className="space-y-2">
+                {ecoState.simulationHistory.map((sim) => (
+                  <div key={sim.id} className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[var(--text-primary)]">{sim.title}</span>
+                    <span className="text-[var(--accent)] font-bold">{sim.score}/{sim.total} ({sim.accuracy}%)</span>
+                    <span className="text-[var(--text-muted)]">{sim.date.slice(0, 10)}</span>
                   </div>
                 ))}
               </div>
             )}
-
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-              <span className="text-[10px] font-bold text-emerald-400 uppercase block mb-1">Pelajaran Penting:</span>
-              <p className="text-xs text-[var(--text-primary)]">{ch.workplaceCaseStudy.takeaway}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Visual Diagram */}
-        {ch.visualDiagram && (
-          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 space-y-4">
-            <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider flex items-center gap-2">
-              <BarChart3 className="w-4 h-4" /> {ch.visualDiagram.title}
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {ch.visualDiagram.items.map((item, i) => (
-                <div key={i} className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/70 border border-[var(--primary)]/20 space-y-1">
-                  <span className="text-xs font-bold text-[var(--text-primary)] block">{item.label}</span>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.description}</p>
-                  {item.highlight && <span className="text-[10px] font-mono text-[var(--primary)] font-bold block pt-1">{item.highlight}</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Illustrations Gallery */}
-        {ch.illustrations && ch.illustrations.length > 0 && (
-          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-[var(--primary)] uppercase tracking-wider flex items-center gap-2">
-                <ImageIcon className="w-4 h-4" /> Galeri Ilustrasi & Diagram Resmi ({ch.illustrations.length})
-              </span>
-              <span className="text-[10px] text-[var(--text-muted)] italic">Klik gambar untuk memperbesar</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {ch.illustrations.map((item, i) => (
-                <div
-                  key={i}
-                  onClick={() => {
-                    sound.playClick();
-                    setPreviewImage({ url: item.url, title: item.title, caption: item.caption });
-                  }}
-                  className="group cursor-pointer rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 hover:border-[var(--primary)]/60 overflow-hidden flex flex-col hover:shadow-lg transition-all"
-                >
-                  <div className="relative aspect-4/3 bg-black/40 flex items-center justify-center p-2">
-                    <img
-                      src={item.url}
-                      alt={item.title}
-                      className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                      <ZoomIn className="w-5 h-5 text-[var(--text-primary)]" />
-                    </div>
-                  </div>
-                  <div className="p-3">
-                    <h4 className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--primary-deep)] transition-colors">{item.title}</h4>
-                    <p className="text-[10px] text-[var(--text-secondary)] line-clamp-2 mt-1">{item.caption}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Important Points & Summary */}
-        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/25 p-6 space-y-4">
-          <span className="text-xs font-mono font-bold text-[#E9BD72] uppercase tracking-wider flex items-center gap-2">
-            <Lightbulb className="w-4 h-4" /> Poin Penting & Rangkuman
-          </span>
-          <ul className="space-y-2">
-            {ch.importantPoints.map((pt, i) => (
-              <li key={i} className="flex items-start gap-2 text-xs text-[var(--text-primary)] leading-relaxed">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E9BD72] mt-1.5 shrink-0" />
-                <span>{pt}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] pt-3 border-t border-[var(--primary)]/15 leading-relaxed">
-            {ch.summary}
-          </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          {ch.practiceQuestions.length > 0 && (
-            <button
-              onClick={() => startQuiz(ch.practiceQuestions, `Latihan Bab ${ch.chapterNumber}: ${ch.title}`)}
-              className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs sm:text-sm font-black shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Brain className="w-4 h-4" />
-              <span>Mulai Latihan Soal ({ch.practiceQuestions.length} Soal)</span>
-            </button>
-          )}
-
-          {!isCompleted && (
-            <button
-              onClick={() => { markChapterComplete(ch.id); sound.playClick(); }}
-              className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs sm:text-sm font-black shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Tandai Bab Selesai</span>
-            </button>
-          )}
-
-          {nextChapter && (
-            <button
-              onClick={() => openChapter(nextChapter.id)}
-              className="flex-1 py-3.5 px-5 rounded-2xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--text-primary)] text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Bab Berikutnya</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        {/* Lightbox Image Preview Modal */}
-        {previewImage && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
-            onClick={() => setPreviewImage(null)}
-          >
-            <div
-              className="relative max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/40 shadow-2xl overflow-hidden"
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="p-4 border-b border-[var(--primary)]/20 flex items-center justify-between bg-[var(--bg-surface)]">
-                <div>
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">{previewImage.title}</h3>
-                  {previewImage.caption && <p className="text-xs text-[var(--text-secondary)]">{previewImage.caption}</p>}
-                </div>
-                <button onClick={() => setPreviewImage(null)} className="p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="p-4 flex items-center justify-center bg-black/60 overflow-auto">
-                <img src={previewImage.url} alt={previewImage.title} className="max-h-[75vh] w-auto max-w-full object-contain rounded-xl" />
-              </div>
-            </div>
-          </div>
-        )}
-
-      </div>
-    );
-  }
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // VIEW: QUIZ / EXAM — SSW CBT SIMULATION ENGINE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  if ((view === 'quiz' || view === 'exam') && quizQuestions.length > 0) {
-    const q = quizQuestions[quizCurrentIdx];
-    const isExam = view === 'exam';
-    const totalQuestions = quizQuestions.length;
-    const answeredCount = Object.keys(quizAnswers).length;
-
-    // Results
-    if (quizSubmitted && !quizShowReview) {
-      const correctCount = quizQuestions.reduce((acc, qu) => acc + (quizAnswers[qu.id] === qu.correctAnswerIndex ? 1 : 0), 0);
-      const percentage = Math.round((correctCount / totalQuestions) * 100);
-      const passingMark = isExam ? (selectedSector.examSimulation.passingScorePercentage || 60) : 60;
-      const passed = percentage >= passingMark;
-
-      return (
-        <div className="space-y-6 text-left pb-20 max-w-3xl mx-auto animate-fade-in font-['Plus_Jakarta_Sans',sans-serif]">
-          <button onClick={goBack} className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-            <ArrowLeft className="w-4 h-4 text-[var(--primary)]" />
-            <span>Kembali</span>
-          </button>
-
-          <div className={`rounded-2xl border p-8 sm:p-10 text-center space-y-6 ${
-            passed ? 'bg-[var(--bg-surface)] border-emerald-500/40 shadow-sm' : 'bg-[var(--bg-surface)] border-amber-500/40'
-          }`}>
-            <div className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center ${
-              passed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
-            }`}>
-              {passed ? <CheckCircle2 className="w-10 h-10" /> : <AlertTriangle className="w-10 h-10" />}
-            </div>
-
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] font-['Manrope']">
-                {passed ? 'Selamat! Anda Lulus Evaluasi 🎉' : 'Belum Mencapai Nilai Kelulusan'}
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                {passed 
-                  ? `Skor Anda melampaui passing mark ${passingMark}% untuk ${quizTitle}` 
-                  : `Passing mark standar adalah ${passingMark}%. Ulangi materi dan coba lagi.`}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center gap-8 pt-2">
-              <div>
-                <span className={`text-4xl sm:text-5xl font-black font-mono ${passed ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {percentage}%
-                </span>
-                <span className="text-xs text-[var(--text-muted)] block font-bold mt-1">Skor Akhir</span>
-              </div>
-              <div className="w-px h-12 bg-[var(--primary)]/20" />
-              <div>
-                <span className="text-4xl sm:text-5xl font-black font-mono text-[var(--primary)]">
-                  {correctCount}/{totalQuestions}
-                </span>
-                <span className="text-xs text-[var(--text-muted)] block font-bold mt-1">Jawaban Benar</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-3 pt-4">
-              <button
-                onClick={() => setQuizShowReview(true)}
-                className="px-6 py-3 rounded-2xl bg-[var(--bg-elevated)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/40 text-[var(--text-primary)] text-xs sm:text-sm font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <Eye className="w-4 h-4 text-[var(--primary)]" />
-                <span>Lihat Pembahasan Jawaban</span>
-              </button>
-
-              <button
-                onClick={() => { setQuizCurrentIdx(0); setQuizAnswers({}); setQuizSubmitted(false); }}
-                className="px-6 py-3 rounded-2xl bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] border border-[var(--primary)]/25 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Ulangi Ujian</span>
-              </button>
-            </div>
           </div>
         </div>
-      );
-    }
-
-    // Review mode
-    if (quizSubmitted && quizShowReview) {
-      return (
-        <div className="space-y-6 text-left pb-20 max-w-3xl mx-auto animate-fade-in font-['Plus_Jakarta_Sans',sans-serif]">
-          <button onClick={() => setQuizShowReview(false)} className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-            <ArrowLeft className="w-4 h-4 text-[var(--primary)]" />
-            <span>Kembali ke Ringkasan Nilai</span>
-          </button>
-
-          <h2 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] font-['Manrope']">
-            Pembahasan & Evaluasi Jawaban ({totalQuestions} Soal)
-          </h2>
-
-          <div className="space-y-4">
-            {quizQuestions.map((qu, idx) => {
-              const userAnswer = quizAnswers[qu.id];
-              const isCorrect = userAnswer === qu.correctAnswerIndex;
-
-              return (
-                <div
-                  key={qu.id}
-                  className={`rounded-2xl border p-6 space-y-3 ${
-                    isCorrect ? 'bg-[var(--bg-surface)] border-emerald-500/30' : 'bg-[var(--bg-surface)] border-red-500/30'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-bold font-mono">
-                    <span className={isCorrect ? 'text-emerald-400' : 'text-red-400'}>
-                      {isCorrect ? '✓ Benar' : '✗ Salah'} · Soal {idx + 1}
-                    </span>
-                  </div>
-
-                  <div className="text-sm sm:text-base text-[var(--text-primary)] font-bold leading-relaxed pt-1">
-                    <FuriganaText text={qu.questionText} />
-                  </div>
-
-                  {qu.situation && <p className="text-xs text-[var(--text-muted)] italic">Situasi: {qu.situation}</p>}
-                  {qu.translation && <p className="text-xs text-[var(--text-secondary)]">Terjemahan: {qu.translation}</p>}
-
-                  <div className="space-y-2 pt-1">
-                    {qu.options.map((opt, oi) => (
-                      <div
-                        key={oi}
-                        className={`p-3 rounded-xl text-xs flex items-start gap-2.5 ${
-                          oi === qu.correctAnswerIndex
-                            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold'
-                            : oi === userAnswer && oi !== qu.correctAnswerIndex
-                            ? 'bg-red-500/20 border border-red-500/40 text-red-300'
-                            : 'bg-[var(--bg-sidebar)]/40 text-[var(--text-muted)]'
-                        }`}
-                      >
-                        <span className="font-mono font-bold shrink-0">{oi + 1}.</span>
-                        <div className="flex-1 leading-relaxed">
-                          <FuriganaText text={opt} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-[var(--bg-sidebar)] border border-[var(--primary)]/20 text-xs">
-                    <span className="font-bold text-[var(--primary)] block mb-1">Penjelasan Pembahasan:</span>
-                    <p className="text-[var(--text-secondary)] leading-relaxed">{qu.explanation}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
-
-    // Active Quiz Question Interface
-    return (
-      <div className="space-y-6 text-left pb-20 max-w-3xl mx-auto animate-fade-in font-['Plus_Jakarta_Sans',sans-serif]">
-        
-        {/* Header bar */}
-        <div className="flex items-center justify-between">
-          <button onClick={goBack} className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
-            <ArrowLeft className="w-4 h-4 text-[var(--primary)]" />
-            <span>Keluar Latihan</span>
-          </button>
-          <span className="text-xs font-mono font-bold text-[var(--primary-deep)]">
-            Soal {quizCurrentIdx + 1} dari {totalQuestions}
-          </span>
-        </div>
-
-        {/* Progress bar */}
-        <div className="w-full h-2 rounded-full bg-[var(--bg-sidebar)] overflow-hidden border border-[var(--primary)]/20">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] transition-all duration-300"
-            style={{ width: `${((quizCurrentIdx + 1) / totalQuestions) * 100}%` }}
-          />
-        </div>
-
-        {/* Question card */}
-        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--primary)]/30 p-6 sm:p-8 space-y-5 shadow-xl">
-          <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--primary)]/30 text-[var(--text-primary)] text-xs font-bold font-mono">
-              {isExam ? 'Ujian Keahlian Teknis' : 'Latihan Bab'}
-            </span>
-            <div className="text-base sm:text-lg text-[var(--text-primary)] font-bold leading-relaxed pt-2">
-              <FuriganaText text={q.questionText} />
-            </div>
-          </div>
-
-          {q.situation && (
-            <p className="text-xs text-[var(--text-secondary)] italic bg-[var(--bg-sidebar)]/60 p-3 rounded-xl border border-[var(--primary)]/15">
-              Situasi: {q.situation}
-            </p>
-          )}
-
-          {q.passageText && (
-            <div className="text-xs sm:text-sm text-[var(--text-primary)] bg-[var(--bg-sidebar)] p-4 rounded-2xl border border-[var(--primary)]/20 whitespace-pre-line leading-relaxed">
-              <FuriganaText text={q.passageText} />
-            </div>
-          )}
-
-          {q.translation && (
-            <p className="text-xs text-[var(--text-muted)]">
-              Arti: {q.translation}
-            </p>
-          )}
-
-          {/* Options */}
-          <div className="space-y-3 pt-2">
-            {q.options.map((opt, oi) => {
-              const isSelected = quizAnswers[q.id] === oi;
-              return (
-                <button
-                  key={oi}
-                  onClick={() => {
-                    sound.playClick();
-                    setQuizAnswers(prev => ({ ...prev, [q.id]: oi }));
-                  }}
-                  className={`w-full p-4 rounded-2xl text-left text-xs sm:text-sm transition-all flex items-start gap-3.5 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[var(--bg-elevated)] border-2 border-[var(--primary)] text-[var(--text-primary)] shadow-sm'
-                      : 'bg-[var(--bg-sidebar)]/80 border border-[var(--primary)]/20 text-[var(--text-secondary)] hover:border-[var(--primary)]/50 hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs ${
-                    isSelected ? 'bg-[var(--primary)] text-white' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--primary)]/20'
-                  }`}>
-                    {oi + 1}
-                  </span>
-                  <div className="flex-1 pt-0.5 leading-relaxed">
-                    <FuriganaText text={opt} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Footer Navigation */}
-        <div className="flex items-center justify-between gap-3">
-          <button
-            onClick={() => { if (quizCurrentIdx > 0) { sound.playClick(); setQuizCurrentIdx(prev => prev - 1); } }}
-            disabled={quizCurrentIdx === 0}
-            className="px-4 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--primary)]/20 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 cursor-pointer"
-          >
-            ← Sebelumnya
-          </button>
-
-          <div className="flex gap-1.5 overflow-x-auto max-w-[200px] sm:max-w-md">
-            {quizQuestions.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => { sound.playClick(); setQuizCurrentIdx(idx); }}
-                className={`w-7 h-7 rounded-lg text-[10px] font-bold shrink-0 transition-all ${
-                  idx === quizCurrentIdx
-                    ? 'bg-[var(--primary)] text-white shadow-md'
-                    : quizAnswers[quizQuestions[idx].id] !== undefined
-                    ? 'bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--primary)]/40'
-                    : 'bg-[var(--bg-sidebar)] text-[var(--text-muted)] border border-[var(--primary)]/15'
-                }`}
-              >
-                {idx + 1}
-              </button>
-            ))}
-          </div>
-
-          {quizCurrentIdx < totalQuestions - 1 ? (
-            <button
-              onClick={() => { sound.playClick(); setQuizCurrentIdx(prev => prev + 1); }}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[var(--primary-deep)] to-[var(--primary)] text-white text-xs font-bold shadow-md transition-all cursor-pointer"
-            >
-              Selanjutnya →
-            </button>
-          ) : (
-            <button
-              onClick={submitQuiz}
-              disabled={answeredCount < totalQuestions}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-black shadow-lg transition-all active:scale-95 disabled:opacity-40 cursor-pointer"
-            >
-              Kumpulkan ({answeredCount}/{totalQuestions})
-            </button>
-          )}
-        </div>
-
-      </div>
-    );
-  }
-
-  return <div className="text-center text-[var(--text-muted)] py-20">Memuat SSW Career Academy...</div>;
+      )}
+    </div>
+  );
 };

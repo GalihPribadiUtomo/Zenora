@@ -561,3 +561,18 @@ test('Kanji Center is restructured into 4 primary tabs with 6 Mastery Dimensions
   assert.match(krc, /Review Hari Ini/);
   assert.match(krc, /Terlambat Diulang/);
 });
+
+test('SSW Center is restructured into 6 primary tabs with Blueprint Simulation, Topic Evaluation & Smart Review integration', () => {
+  const sswSec = fs.readFileSync(path.join(root, 'src/components/SswSection.tsx'), 'utf8');
+  for (const label of ['Beranda SSW', 'Bidang SSW', 'Materi Belajar', 'Latihan', 'Simulasi Ujian', 'Progres & Evaluasi']) {
+    assert.ok(sswSec.includes(label), `Missing SSW Center primary tab: ${label}`);
+  }
+  assert.match(sswSec, /enqueueSmartReviewItem/);
+  assert.match(sswSec, /getSswExamBlueprint/);
+  assert.match(sswSec, /evaluateSswTopics/);
+
+  const sswSvc = fs.readFileSync(path.join(root, 'src/utils/sswProgressService.ts'), 'utf8');
+  assert.match(sswSvc, /buildSswPracticeQuestions/);
+  assert.match(sswSvc, /Not Yet Assessed/);
+  assert.match(sswSvc, /computeSswRecommendations/);
+});
