@@ -33,8 +33,11 @@ import {
 import { sound, speakJapanese } from '../utils/audio';
 import { SSW_ALL_SECTORS } from '../data/ssw';
 import {
+  auditSswFieldInventory,
   computeSswFieldCompleteness,
+  getChapterCurriculumLevel,
   SSW_CATALOG_META,
+  SSW_CURRICULUM_LEVEL_META,
   SSW_GROUP_LABELS,
 } from '../data/ssw/sswCatalogMeta';
 import { SswContentRenderer } from './SswContentRenderer';
@@ -57,6 +60,7 @@ import {
   SswPracticeMode,
 } from '../utils/sswProgressService';
 import type {
+  SswCurriculumLevel,
   SswFieldGroup,
   SswLessonChapter,
   SswQuizQuestion,
@@ -93,6 +97,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
   const [fieldDetailId, setFieldDetailId] = useState<SswSectorId | null>(null);
   const [catalogSearch, setCatalogSearch] = useState('');
   const [catalogGroup, setCatalogGroup] = useState<SswFieldGroup | 'ALL'>('ALL');
+  const [curriculumLevelFilter, setCurriculumLevelFilter] = useState<SswCurriculumLevel | 'ALL'>('ALL');
   const [catalogSswType, setCatalogSswType] = useState<'ALL' | 'ssw1' | 'ssw2'>('ALL');
   const [catalogStatus, setCatalogStatus] = useState<'ALL' | 'unstarted' | 'in_progress' | 'completed'>('ALL');
   const [materialSubTab, setMaterialSubTab] = useState<SswMaterialSubTab>('bahasa');
@@ -793,6 +798,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
               const sec = SSW_ALL_SECTORS.find((s) => s.id === fieldDetailId) || activeSector;
               const meta = SSW_CATALOG_META[sec.id];
               const completeness = computeSswFieldCompleteness(sec);
+              const inv = auditSswFieldInventory(sec);
               return (
                 <div className="space-y-5">
                   <button
@@ -848,11 +854,22 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                       </div>
                     </div>
 
-                    {/* Content Completeness Tracker */}
-                    <div className="pt-2 space-y-2">
-                      <strong className="text-xs font-black text-[var(--text-primary)] block">
-                        Indikator Kelengkapan Materi Bidang
-                      </strong>
+                    {/* Content Completeness & Inventory Audit Tracker */}
+                    <div className="pt-2 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-xs font-black text-[var(--text-primary)] block">
+                          Audit Kurikulum &amp; Kelengkapan Materi Bidang
+                        </strong>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                            inv.overallStatus === 'Complete'
+                              ? 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30'
+                              : 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30'
+                          }`}
+                        >
+                          Status Audit: {inv.overallStatus} · {inv.levelsCovered}/4 Level Kurikulum
+                        </span>
+                      </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
                         {completeness.map((row) => (
                           <div key={row.component} className="p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[11px]">
@@ -913,7 +930,12 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
 
                   <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-5">
                     <div>
-                      <span className="text-xs font-bold text-[var(--accent)]">{ch.japaneseTitle}</span>
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-black">
+                          {SSW_CURRICULUM_LEVEL_META[getChapterCurriculumLevel(ch)].shortLabel} · {SSW_CURRICULUM_LEVEL_META[getChapterCurriculumLevel(ch)].label}
+                        </span>
+                        <span className="text-xs font-bold text-[var(--accent)]">{ch.japaneseTitle}</span>
+                      </div>
                       <h2 className="text-xl font-black text-[var(--text-primary)]">{ch.title}</h2>
                       <p className="text-xs text-[var(--text-muted)] mt-1">
                         Sumber: {ch.officialReference.agency} · {ch.officialReference.documentTitle}
@@ -923,6 +945,35 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                       <SswContentRenderer content={ch.contentExplanation} />
                     </div>
                     <SswVisualLearning sector={activeSector} chapter={ch} />
+                    {ch.grammarNotes && ch.grammarNotes.length > 0 && (
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3 text-xs">
+                        <strong className="text-[var(--accent)] block">Pola Tata Bahasa &amp; Ekspresi Kerja</strong>
+                        <div className="space-y-2.5">
+                          {ch.grammarNotes.map((gn) => (
+                            <div key={gn.pattern} className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-black text-[var(--text-primary)]">{gn.pattern}</span>
+                                <span className="text-[11px] font-semibold text-[var(--accent)]">{gn.meaning}</span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 pt-1">
+                                <p className="text-[var(--text-primary)]">
+                                  <FuriganaText text={gn.exampleJp} />
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => speakJapanese(gn.exampleJp)}
+                                  className="p-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--accent)] cursor-pointer shrink-0"
+                                  title="Putar audio contoh kalimat"
+                                >
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              <p className="text-[11px] text-[var(--text-secondary)]">{gn.exampleId}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                     {ch.importantPoints.length > 0 && (
                       <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5 text-xs">
                         <strong className="text-[var(--text-primary)] block">Poin Penting:</strong>
@@ -933,10 +984,46 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                         </ul>
                       </div>
                     )}
+                    {ch.commonMistakes && ch.commonMistakes.length > 0 && (
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5 text-xs">
+                        <strong className="text-[var(--text-primary)] block">Kesalahan Umum yang Harus Dihindari:</strong>
+                        <ul className="list-disc pl-4 space-y-1 text-[var(--text-secondary)]">
+                          {ch.commonMistakes.map((cm) => (
+                            <li key={cm}>{cm}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     {ch.workplaceCaseStudy && (
-                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2 text-xs">
+                      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2.5 text-xs">
                         <strong className="text-[var(--accent)] block">Situasi Kerja: {ch.workplaceCaseStudy.title}</strong>
                         <p className="text-[var(--text-secondary)]">{ch.workplaceCaseStudy.scenario}</p>
+                        {ch.workplaceCaseStudy.dialogue && ch.workplaceCaseStudy.dialogue.length > 0 && (
+                          <div className="space-y-2 pt-1">
+                            {ch.workplaceCaseStudy.dialogue.map((dl, dlIdx) => (
+                              <div key={`${dl.speaker}-${dlIdx}`} className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-bold text-[var(--accent)]">
+                                    {dl.speaker} <span className="text-[var(--text-muted)] font-normal">({dl.role})</span>
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => speakJapanese(dl.kana || dl.japanese)}
+                                    className="p-1.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--accent)] cursor-pointer shrink-0"
+                                    title="Putar dialog"
+                                  >
+                                    <Volume2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                                <p className="text-sm font-bold text-[var(--text-primary)]">
+                                  <FuriganaText text={dl.japanese} />
+                                </p>
+                                <p className="text-[11px] text-[var(--text-muted)]">{dl.kana}</p>
+                                <p className="text-[11px] text-[var(--text-secondary)]">{dl.indonesian}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                         <p className="text-[var(--text-primary)] font-semibold">Intisari: {ch.workplaceCaseStudy.takeaway}</p>
                       </div>
                     )}
@@ -1054,43 +1141,78 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {activeSector.chapters
-                    .filter((ch) => {
-                      if (materialSubTab === 'bahasa') return ch.category === 'pengenalan' || ch.category === 'komunikasi' || ch.category === 'kosakata';
-                      if (materialSubTab === 'teknis') return ch.category === 'keterampilan' || ch.category === 'persiapan_ujian';
-                      if (materialSubTab === 'keselamatan') return ch.category === 'keterampilan';
-                      return Boolean(ch.workplaceCaseStudy);
-                    })
-                    .map((ch) => {
-                      const isDone = progress.completedLessonIds.includes(ch.id);
-                      return (
-                        <div key={ch.id} className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col justify-between gap-3">
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-bold text-[var(--accent)]">Bab {ch.chapterNumber} · ~{ch.estimatedMinutes} mnt</span>
-                              {isDone && (
-                                <span className="text-[var(--success)] font-bold inline-flex items-center gap-1">
-                                  <CheckCircle2 className="w-3.5 h-3.5" /> Selesai
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setCurriculumLevelFilter('ALL')}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                        curriculumLevelFilter === 'ALL'
+                          ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                          : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      Semua Level
+                    </button>
+                    {(['level_1_foundation', 'level_2_basic', 'level_3_technical', 'level_4_exam'] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setCurriculumLevelFilter(lvl)}
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                          curriculumLevelFilter === lvl
+                            ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                            : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {SSW_CURRICULUM_LEVEL_META[lvl].shortLabel} · {SSW_CURRICULUM_LEVEL_META[lvl].label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeSector.chapters
+                      .filter((ch) => {
+                        if (curriculumLevelFilter !== 'ALL' && getChapterCurriculumLevel(ch) !== curriculumLevelFilter) {
+                          return false;
+                        }
+                        if (materialSubTab === 'bahasa') return ch.category === 'pengenalan' || ch.category === 'komunikasi' || ch.category === 'kosakata';
+                        if (materialSubTab === 'teknis') return ch.category === 'keterampilan' || ch.category === 'persiapan_ujian';
+                        if (materialSubTab === 'keselamatan') return ch.category === 'keterampilan';
+                        return Boolean(ch.workplaceCaseStudy);
+                      })
+                      .map((ch) => {
+                        const isDone = progress.completedLessonIds.includes(ch.id);
+                        const chLevel = SSW_CURRICULUM_LEVEL_META[getChapterCurriculumLevel(ch)];
+                        return (
+                          <div key={ch.id} className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col justify-between gap-3">
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px]">
+                                <span className="font-bold text-[var(--accent)]">
+                                  {chLevel.shortLabel} · Bab {ch.chapterNumber} · ~{ch.estimatedMinutes} mnt
                                 </span>
-                              )}
+                                {isDone && (
+                                  <span className="text-[var(--success)] font-bold inline-flex items-center gap-1">
+                                    <CheckCircle2 className="w-3.5 h-3.5" /> Selesai
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="text-sm font-black text-[var(--text-primary)]">{ch.title}</h3>
+                              <p className="text-xs text-[var(--text-secondary)]">{ch.summary}</p>
+                              <p className="text-[10px] text-[var(--text-muted)]">
+                                Sumber: {ch.officialReference.agency} ({ch.officialReference.source})
+                              </p>
                             </div>
-                            <h3 className="text-sm font-black text-[var(--text-primary)]">{ch.title}</h3>
-                            <p className="text-xs text-[var(--text-secondary)]">{ch.summary}</p>
-                            <p className="text-[10px] text-[var(--text-muted)]">
-                              Sumber: {ch.officialReference.agency} ({ch.officialReference.source})
-                            </p>
+                            <button
+                              type="button"
+                              onClick={() => openChapter(ch)}
+                              className="w-full py-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold hover:brightness-110 cursor-pointer"
+                            >
+                              Buka Pelajaran
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => openChapter(ch)}
-                            className="w-full py-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold hover:brightness-110 cursor-pointer"
-                          >
-                            Buka Pelajaran
-                          </button>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                  </div>
                 </div>
               )}
             </>

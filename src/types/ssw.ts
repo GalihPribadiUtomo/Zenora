@@ -37,6 +37,14 @@ export type SswCategoryType =
   | 'keterampilan'    // D. Pengetahuan & Keterampilan Kerja (K3, SOP, Teknis)
   | 'persiapan_ujian';// E. Persiapan Ujian (Kisi-kisi, Contoh Soal & Pembahasan)
 
+export type SswCurriculumLevel =
+  | 'level_1_foundation'
+  | 'level_2_basic'
+  | 'level_3_technical'
+  | 'level_4_exam';
+
+export type SswAuditStatus = 'Complete' | 'Incomplete' | 'Outdated' | 'Inaccurate' | 'Missing' | 'Draft';
+
 export interface SswVocabItem {
   id: string;
   kanji: string;
@@ -101,10 +109,18 @@ export interface SswIllustration {
   tag?: string;
 }
 
+export interface SswGrammarNote {
+  pattern: string;
+  meaning: string;
+  exampleJp: string;
+  exampleId: string;
+}
+
 export interface SswLessonChapter {
   id: string;
   sectorId: SswSectorId;
   category: SswCategoryType;
+  curriculumLevel?: SswCurriculumLevel;
   chapterNumber: number;
   title: string;
   japaneseTitle: string;
@@ -112,6 +128,8 @@ export interface SswLessonChapter {
   objectives: string[];
   contentExplanation: string; // Penjelasan materi komprehensif Bahasa Indonesia
   keyTerms: SswKeyTerm[];
+  grammarNotes?: SswGrammarNote[];
+  commonMistakes?: string[];
   illustrations?: SswIllustration[];
   workplaceCaseStudy?: {
     title: string;

@@ -579,10 +579,17 @@ test('SSW Center is restructured into 5-section Professional Learning Hub with 1
   const sswIdx = fs.readFileSync(path.join(root, 'src/data/ssw/index.ts'), 'utf8');
   assert.match(sswIdx, /LINEN_SUPPLY_SECTOR_DATA/);
   assert.match(sswIdx, /RESOURCE_CIRCULATION_SECTOR_DATA/);
+  assert.match(sswIdx, /applySswCurriculumEnrichment/);
 
   const sswMeta = fs.readFileSync(path.join(root, 'src/data/ssw/sswCatalogMeta.ts'), 'utf8');
   assert.match(sswMeta, /computeSswFieldCompleteness/);
+  assert.match(sswMeta, /SSW_CURRICULUM_LEVEL_META/);
+  assert.match(sswMeta, /auditSswFieldInventory/);
   assert.match(sswMeta, /ssw2Available/);
+
+  assert.match(sswSec, /grammarNotes/);
+  assert.match(sswSec, /commonMistakes/);
+  assert.match(sswSec, /auditSswFieldInventory/);
 
   const sswVis = fs.readFileSync(path.join(root, 'src/components/SswVisualLearning.tsx'), 'utf8');
   assert.match(sswVis, /Interactive Diagram Explorer/);

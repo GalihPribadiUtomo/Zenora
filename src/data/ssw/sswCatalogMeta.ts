@@ -1,4 +1,49 @@
-import type { SswFieldGroup, SswSectorData, SswSectorId } from '../../types/ssw';
+import type {
+  SswAuditStatus,
+  SswCurriculumLevel,
+  SswFieldGroup,
+  SswLessonChapter,
+  SswSectorData,
+  SswSectorId,
+} from '../../types/ssw';
+
+export const SSW_CURRICULUM_LEVEL_META: Record<
+  SswCurriculumLevel,
+  { id: SswCurriculumLevel; label: string; shortLabel: string; description: string }
+> = {
+  level_1_foundation: {
+    id: 'level_1_foundation',
+    label: 'Level 1 · Foundation',
+    shortLabel: 'L1 Foundation',
+    description: 'Pengenalan industri, istilah dasar, kosakata umum, dan tanggung jawab kerja.',
+  },
+  level_2_basic: {
+    id: 'level_2_basic',
+    label: 'Level 2 · Basic Knowledge',
+    shortLabel: 'L2 Basic',
+    description: 'Komunikasi tempat kerja, instruksi kerja, peralatan, dan konsep dasar.',
+  },
+  level_3_technical: {
+    id: 'level_3_technical',
+    label: 'Level 3 · Technical Competency',
+    shortLabel: 'L3 Technical',
+    description: 'Prosedur operasional, kontrol kualitas, keselamatan kerja (K3), dan studi kasus.',
+  },
+  level_4_exam: {
+    id: 'level_4_exam',
+    label: 'Level 4 · Exam Preparation',
+    shortLabel: 'L4 Exam Prep',
+    description: 'Review topik, latihan campuran, dan persiapan evaluasi keterampilan bidang.',
+  },
+};
+
+export function getChapterCurriculumLevel(ch: SswLessonChapter): SswCurriculumLevel {
+  if (ch.curriculumLevel) return ch.curriculumLevel;
+  if (ch.category === 'pengenalan' || ch.category === 'kosakata') return 'level_1_foundation';
+  if (ch.category === 'komunikasi') return 'level_2_basic';
+  if (ch.category === 'keterampilan') return 'level_3_technical';
+  return 'level_4_exam';
+}
 
 export interface SswFieldClassificationMeta {
   id: SswSectorId;
@@ -302,4 +347,44 @@ export function computeSswFieldCompleteness(sector: SswSectorData): SswCompleten
       detail: `${sector.examSimulation.questions.length} soal simulasi`,
     },
   ];
+}
+
+export interface SswFieldInventorySummary {
+  fieldId: SswSectorId;
+  chapters: number;
+  levelsCovered: number;
+  terms: number;
+  dialogues: number;
+  practiceQuestions: number;
+  simQuestions: number;
+  overallStatus: SswAuditStatus;
+}
+
+export function auditSswFieldInventory(sector: SswSectorData): SswFieldInventorySummary {
+  const levels = new Set(sector.chapters.map((c) => getChapterCurriculumLevel(c)));
+  const terms = sector.chapters.reduce((s, c) => s + c.keyTerms.length, 0);
+  const dialogues = sector.chapters.filter(
+    (c) => Boolean(c.workplaceCaseStudy?.dialogue && c.workplaceCaseStudy.dialogue.length > 0)
+  ).length;
+  const practiceQuestions = sector.chapters.reduce((s, c) => s + c.practiceQuestions.length, 0);
+  const simQuestions = sector.examSimulation.questions.length;
+
+  const isComplete =
+    sector.chapters.length >= 4 &&
+    levels.size >= 4 &&
+    terms >= 12 &&
+    dialogues >= 1 &&
+    practiceQuestions >= 4 &&
+    simQuestions >= 2;
+
+  return {
+    fieldId: sector.id,
+    chapters: sector.chapters.length,
+    levelsCovered: levels.size,
+    terms,
+    dialogues,
+    practiceQuestions,
+    simQuestions,
+    overallStatus: isComplete ? 'Complete' : 'Incomplete',
+  };
 }

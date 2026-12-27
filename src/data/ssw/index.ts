@@ -25,8 +25,9 @@ import {
   TIMBER_INDUSTRY_SECTOR_DATA,
   RESOURCE_CIRCULATION_SECTOR_DATA,
 } from './sswExpandedGroupDE';
+import { applySswCurriculumEnrichment } from './sswCurriculumEnrichment';
 
-export const SSW_ALL_SECTORS: SswSectorData[] = [
+const RAW_SECTORS: SswSectorData[] = [
   KAIGO_SECTOR_DATA,
   BUILDING_CLEANING_SECTOR_DATA,
   LINEN_SUPPLY_SECTOR_DATA,
@@ -47,6 +48,8 @@ export const SSW_ALL_SECTORS: SswSectorData[] = [
   TIMBER_INDUSTRY_SECTOR_DATA,
   RESOURCE_CIRCULATION_SECTOR_DATA,
 ];
+
+export const SSW_ALL_SECTORS: SswSectorData[] = RAW_SECTORS.map(applySswCurriculumEnrichment);
 
 export const getSectorById = (id: SswSectorId): SswSectorData | undefined =>
   SSW_ALL_SECTORS.find(s => s.id === id);
