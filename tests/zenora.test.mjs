@@ -575,4 +575,16 @@ test('SSW Center is restructured into 6 primary tabs with Blueprint Simulation, 
   assert.match(sswSvc, /buildSswPracticeQuestions/);
   assert.match(sswSvc, /Not Yet Assessed/);
   assert.match(sswSvc, /computeSswRecommendations/);
+
+  const sswIdx = fs.readFileSync(path.join(root, 'src/data/ssw/index.ts'), 'utf8');
+  assert.match(sswIdx, /LINEN_SUPPLY_SECTOR_DATA/);
+  assert.match(sswIdx, /RESOURCE_CIRCULATION_SECTOR_DATA/);
+
+  const sswMeta = fs.readFileSync(path.join(root, 'src/data/ssw/sswCatalogMeta.ts'), 'utf8');
+  assert.match(sswMeta, /computeSswFieldCompleteness/);
+  assert.match(sswMeta, /ssw2Available/);
+
+  const sswVis = fs.readFileSync(path.join(root, 'src/components/SswVisualLearning.tsx'), 'utf8');
+  assert.match(sswVis, /Interactive Diagram Explorer/);
+  assert.match(sswVis, /WORKPLACE_SAFETY_SIGNS/);
 });

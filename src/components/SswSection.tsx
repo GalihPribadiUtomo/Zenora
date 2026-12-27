@@ -32,7 +32,13 @@ import {
 } from 'lucide-react';
 import { sound, speakJapanese } from '../utils/audio';
 import { SSW_ALL_SECTORS } from '../data/ssw';
+import {
+  computeSswFieldCompleteness,
+  SSW_CATALOG_META,
+  SSW_GROUP_LABELS,
+} from '../data/ssw/sswCatalogMeta';
 import { SswContentRenderer } from './SswContentRenderer';
+import { SswVisualLearning } from './SswVisualLearning';
 import { FuriganaText } from './FuriganaText';
 import { enqueueSmartReviewItem, getSmartReviewStats, loadSmartReviewStore } from '../utils/smartReviewService';
 import { showToast } from '../utils/toastService';
@@ -51,6 +57,7 @@ import {
   SswPracticeMode,
 } from '../utils/sswProgressService';
 import type {
+  SswFieldGroup,
   SswLessonChapter,
   SswQuizQuestion,
   SswSectorData,
@@ -84,6 +91,10 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
     () => loadSswProgress().lastActiveSectorId || 'kaigo'
   );
   const [fieldDetailId, setFieldDetailId] = useState<SswSectorId | null>(null);
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [catalogGroup, setCatalogGroup] = useState<SswFieldGroup | 'ALL'>('ALL');
+  const [catalogSswType, setCatalogSswType] = useState<'ALL' | 'ssw1' | 'ssw2'>('ALL');
+  const [catalogStatus, setCatalogStatus] = useState<'ALL' | 'unstarted' | 'in_progress' | 'completed'>('ALL');
   const [materialSubTab, setMaterialSubTab] = useState<SswMaterialSubTab>('bahasa');
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [vocabSearch, setVocabSearch] = useState('');
@@ -545,73 +556,168 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
         </div>
       )}
 
-      {/* ── 2. BIDANG SSW (DAFTAR & DETAIL BIDANG) ── */}
+      {/* ── 2. BIDANG SSW (KATALOG 19 BIDANG & DETAIL BIDANG) ── */}
       {primaryTab === 'bidang' && (
         <div className="space-y-5 animate-fade-in">
           {!fieldDetailId ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {SSW_ALL_SECTORS.map((sec) => {
-                const Icon = ICON_MAP[sec.iconName] || Briefcase;
+            (() => {
+              const q = catalogSearch.trim().toLowerCase();
+              const filteredSectors = SSW_ALL_SECTORS.filter((sec) => {
+                const meta = SSW_CATALOG_META[sec.id];
+                if (catalogGroup !== 'ALL' && meta?.group !== catalogGroup) return false;
+                if (catalogSswType === 'ssw2' && !meta?.ssw2Available) return false;
                 const done = sec.chapters.filter((c) => progress.completedLessonIds.includes(c.id)).length;
-                const pct = sec.chapters.length > 0 ? Math.round((done / sec.chapters.length) * 100) : 0;
-                const isSelected = sec.id === selectedSectorId;
+                if (catalogStatus === 'unstarted' && done > 0) return false;
+                if (catalogStatus === 'in_progress' && (done === 0 || done >= sec.chapters.length)) return false;
+                if (catalogStatus === 'completed' && done < sec.chapters.length) return false;
+                if (!q) return true;
                 return (
-                  <div
-                    key={sec.id}
-                    className={`p-5 rounded-2xl bg-[var(--bg-card)] border flex flex-col justify-between gap-4 ${
-                      isSelected ? 'border-[var(--accent)]' : 'border-[var(--border)]'
-                    }`}
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        {isSelected && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold">
-                            Bidang Aktif
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-bold text-[var(--text-muted)]">{sec.japaneseName}</span>
-                        <h3 className="text-base font-black text-[var(--text-primary)]">{sec.name}</h3>
-                        <p className="text-xs text-[var(--text-secondary)] mt-1">{sec.tagline}</p>
-                      </div>
-                      <div className="text-[11px] text-[var(--text-muted)]">
-                        {sec.chapters.length} Bab · {sec.chapters.reduce((s, c) => s + c.keyTerms.length, 0)} Istilah Kerja · {sec.examSimulation.questions.length} Soal Simulasi
-                      </div>
-                      <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-                        <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
+                  sec.name.toLowerCase().includes(q) ||
+                  sec.japaneseName.toLowerCase().includes(q) ||
+                  sec.romajiName.toLowerCase().includes(q) ||
+                  sec.tagline.toLowerCase().includes(q)
+                );
+              });
 
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setFieldDetailId(sec.id)}
-                        className="flex-1 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+              return (
+                <div className="space-y-4">
+                  {/* Catalog Filters */}
+                  <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+                    <div className="flex flex-col md:flex-row gap-3">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={catalogSearch}
+                          onChange={(e) => setCatalogSearch(e.target.value)}
+                          placeholder="Cari 19 bidang SSW (mis. Kaigo, Konstruksi, Penerbangan, Logistik)..."
+                          className="w-full pl-10 pr-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+                        />
+                      </div>
+                      <select
+                        aria-label="Filter Kelompok Bidang"
+                        value={catalogGroup}
+                        onChange={(e) => setCatalogGroup(e.target.value as SswFieldGroup | 'ALL')}
+                        className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)]"
                       >
-                        Lihat Bidang
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          selectActiveSector(sec.id);
-                          setPrimaryTab('materi');
-                        }}
-                        className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                        <option value="ALL">Semua Kelompok ({SSW_ALL_SECTORS.length} Bidang)</option>
+                        {(Object.keys(SSW_GROUP_LABELS) as SswFieldGroup[]).map((g) => (
+                          <option key={g} value={g}>
+                            {SSW_GROUP_LABELS[g]}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Filter Tipe SSW"
+                        value={catalogSswType}
+                        onChange={(e) => setCatalogSswType(e.target.value as 'ALL' | 'ssw1' | 'ssw2')}
+                        className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)]"
                       >
-                        Pilih
-                      </button>
+                        <option value="ALL">SSW (i) &amp; (ii)</option>
+                        <option value="ssw1">SSW (i) Tersedia (19 Bidang)</option>
+                        <option value="ssw2">Tersedia Jalur SSW (ii) (10 Bidang)</option>
+                      </select>
+                      <select
+                        aria-label="Filter Status Belajar"
+                        value={catalogStatus}
+                        onChange={(e) => setCatalogStatus(e.target.value as any)}
+                        className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)]"
+                      >
+                        <option value="ALL">Semua Status</option>
+                        <option value="unstarted">Belum Dimulai</option>
+                        <option value="in_progress">Sedang Dipelajari</option>
+                        <option value="completed">Selesai</option>
+                      </select>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+
+                  {filteredSectors.length === 0 ? (
+                    <div className="p-8 text-center rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-xs text-[var(--text-secondary)]">
+                      Tidak ada bidang SSW yang cocok dengan filter pencarian.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredSectors.map((sec) => {
+                        const Icon = ICON_MAP[sec.iconName] || Briefcase;
+                        const meta = SSW_CATALOG_META[sec.id];
+                        const done = sec.chapters.filter((c) => progress.completedLessonIds.includes(c.id)).length;
+                        const pct = sec.chapters.length > 0 ? Math.round((done / sec.chapters.length) * 100) : 0;
+                        const isSelected = sec.id === selectedSectorId;
+                        return (
+                          <div
+                            key={sec.id}
+                            className={`p-5 rounded-2xl bg-[var(--bg-card)] border flex flex-col justify-between gap-4 ${
+                              isSelected ? 'border-[var(--accent)]' : 'border-[var(--border)]'
+                            }`}
+                          >
+                            <div className="space-y-2.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                                  <Icon className="w-5 h-5" />
+                                </div>
+                                <div className="flex flex-wrap items-center justify-end gap-1">
+                                  <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border)] text-[10px] font-bold text-[var(--text-secondary)]">
+                                    SSW (i)
+                                  </span>
+                                  {meta?.ssw2Available && (
+                                    <span className="px-2 py-0.5 rounded-md bg-[var(--success)]/15 text-[var(--success)] text-[10px] font-bold">
+                                      SSW (ii)
+                                    </span>
+                                  )}
+                                  {isSelected && (
+                                    <span className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold">
+                                      Aktif
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-bold text-[var(--accent)] uppercase block">
+                                  #{String(meta?.order || 0).padStart(2, '0')} · {sec.japaneseName}
+                                </span>
+                                <h3 className="text-sm font-black text-[var(--text-primary)] mt-0.5">{sec.name}</h3>
+                                <p className="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">{sec.tagline}</p>
+                              </div>
+                              <div className="text-[11px] text-[var(--text-muted)]">
+                                {sec.chapters.length} Bab · {sec.chapters.reduce((s, c) => s + c.keyTerms.length, 0)} Istilah · {sec.examSimulation.questions.length} Soal
+                              </div>
+                              <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                                <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setFieldDetailId(sec.id)}
+                                className="flex-1 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                              >
+                                Lihat Bidang
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  selectActiveSector(sec.id);
+                                  setPrimaryTab('materi');
+                                }}
+                                className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer"
+                              >
+                                Pilih
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()
           ) : (
             (() => {
               const sec = SSW_ALL_SECTORS.find((s) => s.id === fieldDetailId) || activeSector;
+              const meta = SSW_CATALOG_META[sec.id];
+              const completeness = computeSswFieldCompleteness(sec);
               return (
                 <div className="space-y-5">
                   <button
@@ -620,13 +726,18 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                     className="px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Kembali ke Daftar Bidang</span>
+                    <span>Kembali ke Katalog 19 Bidang</span>
                   </button>
 
                   <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <span className="text-xs font-bold text-[var(--accent)]">{sec.japaneseName}</span>
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className="text-xs font-bold text-[var(--accent)]">{sec.japaneseName}</span>
+                          <span className="px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border)] text-[10px] font-bold">
+                            SSW (i) {meta?.ssw2Available ? '· SSW (ii) Tersedia' : '· Fokus SSW (i)'}
+                          </span>
+                        </div>
                         <h2 className="text-xl font-black text-[var(--text-primary)]">{sec.name}</h2>
                         <p className="text-xs text-[var(--text-secondary)] mt-1">{sec.overview.workEnvironment}</p>
                       </div>
@@ -652,13 +763,34 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                         </ul>
                       </div>
                       <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5">
-                        <strong className="text-[var(--text-primary)] block">Informasi Ujian Keterampilan</strong>
-                        <p className="text-[var(--text-secondary)]">Nama Ujian: {sec.overview.technicalExamName}</p>
+                        <strong className="text-[var(--text-primary)] block">Informasi Ujian &amp; Referensi</strong>
+                        <p className="text-[var(--text-secondary)]">Ujian: {sec.overview.technicalExamName}</p>
                         <p className="text-[var(--text-secondary)]">Penyelenggara: {sec.overview.examOrganizer}</p>
                         <p className="text-[var(--text-secondary)]">Kriteria: {sec.overview.passRequirement}</p>
+                        <p className="text-[var(--text-muted)] pt-1">
+                          Verifikasi Terakhir: {meta?.lastVerifiedDate || '2026-12'} · {meta?.officialAgency}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Content Completeness Tracker */}
+                    <div className="pt-2 space-y-2">
+                      <strong className="text-xs font-black text-[var(--text-primary)] block">
+                        Indikator Kelengkapan Materi Bidang
+                      </strong>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+                        {completeness.map((row) => (
+                          <div key={row.component} className="p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[11px]">
+                            <span className="text-[var(--text-muted)] block truncate">{row.component}</span>
+                            <strong className="text-[var(--accent)] block mt-0.5">{row.status}</strong>
+                            <span className="text-[10px] text-[var(--text-secondary)]">{row.detail}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
+
+                  <SswVisualLearning sector={sec} />
                 </div>
               );
             })()
@@ -713,6 +845,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                       </p>
                     </div>
                     <SswContentRenderer content={ch.contentExplanation} />
+                    <SswVisualLearning sector={activeSector} chapter={ch} />
                     {ch.importantPoints.length > 0 && (
                       <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5 text-xs">
                         <strong className="text-[var(--text-primary)] block">Poin Penting:</strong>

@@ -80,10 +80,10 @@ if (!KATAKANA_DATA.some((k) => k.group === 'modern')) {
   errors.push('Katakana missing group: modern');
 }
 
-// 4. Verify 6 SSW Sectors
+// 4. Verify all 19 SSW Sectors
 const { SSW_ALL_SECTORS } = loadTs('src/data/ssw/index.ts');
-if (!Array.isArray(SSW_ALL_SECTORS) || SSW_ALL_SECTORS.length !== 6) {
-  errors.push(`Expected 6 SSW sectors, got ${SSW_ALL_SECTORS?.length}`);
+if (!Array.isArray(SSW_ALL_SECTORS) || SSW_ALL_SECTORS.length !== 19) {
+  errors.push(`Expected 19 SSW sectors, got ${SSW_ALL_SECTORS?.length}`);
 }
 for (const s of SSW_ALL_SECTORS) {
   if (!s.chapters || s.chapters.length === 0) {

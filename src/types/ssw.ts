@@ -2,13 +2,33 @@
 // SSW (SPECIFIED SKILLED WORKER / TOKUTEI GINOU) TYPES — ZENORA
 // ============================================================================
 
-export type SswSectorId = 
-  | 'kaigo' 
-  | 'food_service' 
-  | 'manufacturing' 
-  | 'agriculture' 
-  | 'hospitality' 
-  | 'building_cleaning';
+export type SswSectorId =
+  | 'kaigo'
+  | 'building_cleaning'
+  | 'linen_supply'
+  | 'industrial_manufacturing'
+  | 'construction'
+  | 'shipbuilding'
+  | 'auto_maintenance'
+  | 'aviation'
+  | 'hospitality'
+  | 'auto_transport'
+  | 'railway'
+  | 'logistics_warehousing'
+  | 'agriculture'
+  | 'fishery'
+  | 'manufacturing'
+  | 'food_service'
+  | 'forestry'
+  | 'timber_industry'
+  | 'resource_circulation';
+
+export type SswFieldGroup =
+  | 'care_facility'
+  | 'industry_construction'
+  | 'transport_hospitality'
+  | 'agriculture_food'
+  | 'natural_resources';
 
 export type SswCategoryType = 
   | 'pengenalan'      // A. Pengenalan Bidang & Lingkungan Kerja
@@ -128,6 +148,11 @@ export interface SswSectorData {
   tagline: string;
   badge: string;
   badgeColor: string;
+  fieldGroup?: SswFieldGroup;
+  ssw1Available?: boolean;
+  ssw2Available?: boolean;
+  examBlueprintStatus?: 'verified' | 'practice_only';
+  lastVerifiedDate?: string;
   overview: SswSectorOverview;
   officialReferences: {
     title: string;
