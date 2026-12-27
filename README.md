@@ -45,7 +45,7 @@ Seluruh fitur berikut telah diverifikasi sesuai implementasi aktual di aplikasi:
 ### 2. Materi Pembelajaran Bahasa Jepang
 - **Hiragana & Katakana (`KanaSection`):** Memuat kategori *Gojuon*, *Dakuten*, *Handakuten*, *Youon*, *Kana Kecil*, *Bunyi Panjang*, dan *Bunyi Serapan*, dilengkapi *Stroke Order Player* serta kanvas latihan menulis (`KanaCanvasPractice`).
 - **Minna no Nihongo Bab 1–50 (`KotobaSection` & `ChapterDetail`):** Menyajikan 50 bab lengkap berisi **Kotoba** (kosakata), **Bunpou** (tata bahasa), **Bunkei** (pola kalimat), **Reibun** (contoh kalimat), **Kaiwa** (percakapan dengan audio pelafalan), daftar **Kanji** terkait bab, dan tab **Latihan** per bab.
-- **Kanji N5–N1 & Mastery Studio (`KanjiSection` & `KanjiMasteryStudio`):** Memuat 3.894 karakter Kanji (N5–N1) lengkap dengan arti Indonesia & Inggris, bacaan *Onyomi* dan *Kunyomi*, Jukugo, animasi urutan goresan **KanjiVG**, serta kanvas latihan menulis.
+- **Kanji N5–N1 & Mastery Studio (`KanjiSection` & `KanjiMasteryStudio`):** Memuat 6.351+ karakter Kanji (N5–N1) lengkap dengan arti Indonesia & Inggris, bacaan *Onyomi* dan *Kunyomi*, Jukugo, animasi urutan goresan **KanjiVG**, serta kanvas latihan menulis.
 - **Bank Kosakata N5–N1 (`VocabularyCenterSection`):** Memuat 10.000 entri kosakata unik dalam shard terkompresi (`public/vocab-shards/vocab-n{5..1}.json`).
 - **Persiapan SSW / *Tokutei Ginou* (`SswSection`):** Materi kosakata dan situasi kerja untuk 6 sektor (*Kaigo*, *Food Service*, *Manufacturing*, *Agriculture*, *Hospitality*, dan *Building Cleaning*) serta pintasan menuju simulasi JFT-Basic A2.
 

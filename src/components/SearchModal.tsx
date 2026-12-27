@@ -55,7 +55,7 @@ const COMMAND_PAGES: Array<{ tab: CommandNavTab; label: string; category: string
   { tab: 'beranda', label: 'Beranda', category: 'Utama', keywords: 'home dashboard ringkasan' },
   { tab: 'kotoba', label: 'Minna & Bank Kosakata N5–N1 (10.000 Kata)', category: 'Pembelajaran', keywords: 'minna no nihongo bab kosakata kotoba materi 10000 bank vocab' },
   { tab: 'kana', label: 'Hiragana & Katakana', category: 'Pembelajaran', keywords: 'kana huruf aksara hiragana katakana' },
-  { tab: 'kanji', label: 'Kanji N5–N1 (3.894 Karakter)', category: 'Pembelajaran', keywords: 'kanji huruf n5 n4 n3 n2 n1 goresan stroke order' },
+  { tab: 'kanji', label: 'Kanji N5–N1 (6.351+ Karakter)', category: 'Pembelajaran', keywords: 'kanji huruf n5 n4 n3 n2 n1 goresan stroke order' },
   { tab: 'grammar', label: 'Tata Bahasa N5–N1', category: 'Pembelajaran', keywords: 'bunpou grammar tata bahasa jlpt keigo' },
   { tab: 'skills', label: 'Skill & Bank JLPT', category: 'JLPT & Karier', keywords: 'listening speaking reading writing bank soal jlpt' },
   { tab: 'ssw', label: 'SSW (Tokutei Ginou)', category: 'JLPT & Karier', keywords: 'ssw tokutei ginou kerja jepang jft' },

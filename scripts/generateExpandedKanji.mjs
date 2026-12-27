@@ -181,7 +181,6 @@ for (const info of [...jlpt2Chars, ...jouyouChars, ...allVerifiedPool]) {
 
 let n1Count = 0;
 for (const info of [...jlpt1Chars, ...jouyouChars, ...allVerifiedPool]) {
-  if (n1Count >= 2050) break;
   if (existingKanji.has(info.kanji)) continue;
   existingKanji.add(info.kanji);
   allKanjiChars.add(info.kanji);
