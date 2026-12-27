@@ -588,4 +588,8 @@ test('SSW Center is restructured into 5-section Professional Learning Hub with 1
   assert.match(sswVis, /Interactive Diagram Explorer/);
   assert.match(sswVis, /WORKPLACE_SAFETY_SIGNS/);
   assert.match(sswVis, /Visual Vocabulary/);
+  assert.match(sswVis, /Interactive Hotspot/);
+
+  assert.match(sswSec, /Build Your Skills for Japan\./);
+  assert.match(sswSec, /Explore Fields/);
 });

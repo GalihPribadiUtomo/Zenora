@@ -422,9 +422,55 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
         </nav>
       </header>
 
-      {/* ── 1. BERANDA SSW ── */}
+      {/* ── 1. SSW OVERVIEW ── */}
       {primaryTab === 'beranda' && (
         <div className="space-y-6 animate-fade-in">
+          {/* Editorial Hero Banner */}
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--card-shadow)] grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-bold">
+                  19 Bidang SSW (i) · Visual Professional Learning Hub
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-[var(--text-primary)] font-['Manrope']">
+                  Build Your Skills for Japan.
+                </h2>
+                <p className="text-sm sm:text-[15px] leading-[1.65] text-[var(--text-secondary)]">
+                  Kuasai bahasa Jepang tempat kerja, prosedur teknis, keselamatan kerja (K3), dan persiapan ujian keterampilan untuk 19 bidang Tokutei Ginou.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPrimaryTab('bidang')}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black hover:brightness-110 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Briefcase className="w-3.5 h-3.5" />
+                  <span>Explore Fields (19)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPrimaryTab('materi');
+                    if (lastChapter) openChapter(lastChapter);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>Continue Learning</span>
+                </button>
+              </div>
+            </div>
+            <div className="lg:col-span-5 relative min-h-[180px] bg-[var(--bg-elevated)] border-t lg:border-t-0 lg:border-l border-[var(--border)]">
+              <img
+                src="/assets/homepage/zenora-hero-japan.jpg"
+                alt="Ilustrasi lingkungan pembelajaran profesional Jepang ZENORA"
+                loading="lazy"
+                className="w-full h-full object-cover opacity-85"
+              />
+            </div>
+          </div>
+
           {/* Continue Learning */}
           <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--accent)]/35 shadow-[var(--card-shadow)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
@@ -562,6 +608,51 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Explore SSW Fields Preview */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-black text-[var(--text-primary)]">
+                Explore SSW Fields (Preview 19 Bidang)
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPrimaryTab('bidang')}
+                className="text-xs font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Lihat Semua 19 Bidang</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {SSW_ALL_SECTORS.slice(0, 4).map((sec) => {
+                const Icon = ICON_MAP[sec.iconName] || Briefcase;
+                const meta = SSW_CATALOG_META[sec.id];
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => {
+                      setPrimaryTab('bidang');
+                      setFieldDetailId(sec.id);
+                    }}
+                    className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-left transition-all cursor-pointer space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span className="text-[10px] font-bold text-[var(--text-muted)]">
+                        {meta?.ssw2Available ? 'SSW (i) & (ii)' : 'SSW (i)'}
+                      </span>
+                    </div>
+                    <p className="text-xs font-black text-[var(--text-primary)] truncate">{sec.name}</p>
+                    <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2">{sec.tagline}</p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
