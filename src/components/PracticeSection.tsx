@@ -332,7 +332,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const activeMaterialMeta = MATERIAL_CATEGORIES.find((m) => m.id === activeMaterial) || null;
 
   return (
-    <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
+    <div className="space-y-4 text-left pb-12 max-w-6xl mx-auto">
       {/* ── CLEAN PAGE HEADER ── */}
       <header className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
         <div
@@ -343,14 +343,14 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/90 to-[var(--bg-card)]/45"
         />
-        <div className="relative px-6 py-6 sm:px-8 sm:py-7 space-y-2">
-          <div className="flex items-start gap-3.5">
-            <span className="mt-1 w-1.5 h-8 rounded-full bg-[var(--accent)] shrink-0" />
+        <div className="relative px-5 py-4 sm:px-7 sm:py-5 space-y-1.5">
+          <div className="flex items-start gap-3">
+            <span className="mt-1 w-1.5 h-7 rounded-full bg-[var(--accent)] shrink-0" />
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
                 Practice Center
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5 max-w-2xl">
                 Pilih jalur belajar, latihan materi per kategori, review terjadwal, atau simulasi ujian JLPT &amp; JFT-Basic dalam alur yang sederhana.
               </p>
             </div>
@@ -369,7 +369,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 key={t.id}
                 type="button"
                 onClick={() => selectPrimaryNav(t.id)}
-                className={`px-3 py-2.5 rounded-xl transition-all flex items-center justify-center sm:justify-start gap-2.5 text-left cursor-pointer border ${
+                className={`min-w-0 px-3 py-2.5 rounded-xl transition-all flex items-center justify-center sm:justify-start gap-2.5 text-left cursor-pointer border ${
                   active
                     ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] border-[var(--accent)]/40 shadow-xs'
                     : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]/60'

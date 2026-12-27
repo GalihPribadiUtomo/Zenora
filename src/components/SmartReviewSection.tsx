@@ -22,7 +22,6 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react';
-import { PageHeader } from './common/PageHeader';
 import { FuriganaText } from './FuriganaText';
 import { speakJapanese, sound } from '../utils/audio';
 import { KANJI_DATA } from '../data/kanjiData';
@@ -599,47 +598,58 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   // DASHBOARD / MANAGE / ANALYTICS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   return (
-    <div className="space-y-6 pb-16 max-w-6xl mx-auto text-left">
-      <PageHeader
-        sectionLabel="Latihan · Review"
-        title="Review Terjadwal (SM-2)"
-        badge="Spaced Repetition"
-        description="Sistem pengulangan terjadwal berbasis SM-2 untuk Kanji, Kosakata, dan Tata Bahasa yang terintegrasi di menu Latihan."
-        onNavigateHome={onNavigateHome}
-        rightSlot={
-          <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
-            {(
-              [
-                { id: 'dashboard', label: 'Review Hari Ini' },
-                { id: 'manage', label: 'Materi Terjadwal' },
-                { id: 'mistakes', label: `Jawaban Salah (${mistakes.length})` },
-                { id: 'unmastered', label: `Belum Dikuasai (${unmasteredItems.length})` },
-                { id: 'analytics', label: 'Riwayat Review' },
-              ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  if (t.id === 'mistakes') refreshMistakes();
-                  setViewTab(t.id);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                  viewTab === t.id ? 'bg-[var(--accent)] text-[#10151C]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+    <div className="space-y-4 pb-10 max-w-6xl mx-auto text-left">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                Review Terjadwal (SM-2)
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30">
+                Spaced Repetition
+              </span>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              Pengulangan terjadwal berbasis SM-2 untuk Kanji, Kosakata, dan Tata Bahasa.
+            </p>
           </div>
-        }
-      />
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+          {(
+            [
+              { id: 'dashboard', label: 'Review Hari Ini' },
+              { id: 'manage', label: 'Materi Terjadwal' },
+              { id: 'mistakes', label: `Jawaban Salah (${mistakes.length})` },
+              { id: 'unmastered', label: `Belum Dikuasai (${unmasteredItems.length})` },
+              { id: 'analytics', label: 'Riwayat Review' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                if (t.id === 'mistakes') refreshMistakes();
+                setViewTab(t.id);
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                viewTab === t.id
+                  ? 'bg-[var(--accent)] text-[#10151C]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {viewTab === 'dashboard' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Ringkasan Review (KPI Grid) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {[
               { label: 'Jatuh Tempo Hari Ini', value: stats.dueTodayTotal, cls: 'text-[var(--accent)]' },
               { label: 'Terlambat Diulang', value: stats.overdueCount, cls: 'text-[var(--warning)]' },
@@ -648,9 +658,9 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               { label: 'Akurasi Review', value: `${stats.accuracy}%`, cls: 'text-[var(--accent)]' },
               { label: 'Streak Review', value: `${stats.streakDays} Hari`, cls: 'text-[var(--warning)]' },
             ].map((c) => (
-              <div key={c.label} className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
-                <span className="text-[11px] text-[var(--text-muted)] block">{c.label}</span>
-                <strong className={`text-xl font-black mt-1 block ${c.cls}`}>{c.value}</strong>
+              <div key={c.label} className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] min-w-0">
+                <span className="text-[11px] text-[var(--text-muted)] block truncate">{c.label}</span>
+                <strong className={`text-lg sm:text-xl font-black mt-0.5 block ${c.cls}`}>{c.value}</strong>
               </div>
             ))}
           </div>
