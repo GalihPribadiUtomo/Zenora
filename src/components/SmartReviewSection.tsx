@@ -27,6 +27,13 @@ import { GRAMMAR_DATA } from '../data/grammarData';
 import { kanaToRomaji } from '../utils/kanaToRomaji';
 import { ExerciseQuestion } from '../types';
 import { getSavedMistakes, resolveMistake } from '../utils/exerciseGenerator';
+import { analyzeMistakeObjectives } from '../utils/mistakeAnalysisService';
+import {
+  listUnifiedNotebookEntries,
+  NotebookItemType,
+  savePersonalNote,
+  saveUnifiedNotebookEntry,
+} from '../utils/notesService';
 import {
   applySmartReviewSchedule,
   buildDailyReviewQueue,
@@ -101,6 +108,12 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
     () => Object.values(store.items).filter((item) => item.learningStatus !== 'Mastered'),
     [store.items]
   );
+  const mistakeAnalysis = useMemo(() => analyzeMistakeObjectives(), [viewTab, mistakes.length]);
+  const [notebookEntries, setNotebookEntries] = useState(() => listUnifiedNotebookEntries(userId));
+  const [nbLabel, setNbLabel] = useState('');
+  const [nbNote, setNbNote] = useState('');
+  const [nbType, setNbType] = useState<NotebookItemType>('vocabulary');
+  const [nbCollection, setNbCollection] = useState('Umum');
 
   const updateStore = (updater: (prev: SmartReviewStore) => SmartReviewStore) => {
     setStore((prev) => {
@@ -925,6 +938,40 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
                 )}
               </div>
 
+              {/* Deterministic Error Analysis by Learning Objective */}
+              <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2.5">
+                <h3 className="text-xs font-black uppercase tracking-wider text-[var(--accent)]">
+                  Analisis Kelemahan per Tujuan Belajar
+                </h3>
+                {mistakeAnalysis.objectives.length === 0 ? (
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Belum cukup data percobaan untuk menganalisis kelemahan per kategori (minimal 3 soal per kategori).
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    {mistakeAnalysis.objectives.map((obj) => (
+                      <div key={obj.objectiveId} className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs space-y-1">
+                        <div className="flex items-center justify-between font-bold">
+                          <span className="text-[var(--text-primary)]">{obj.label}</span>
+                          <span className={
+                            obj.status === 'insufficient_data'
+                              ? 'text-[var(--text-muted)]'
+                              : obj.status === 'weak'
+                              ? 'text-[var(--destructive)]'
+                              : obj.status === 'developing'
+                              ? 'text-[var(--warning)]'
+                              : 'text-[var(--success)]'
+                          }>
+                            {obj.accuracy === null ? 'Belum cukup data' : `${obj.accuracy}%`}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[var(--text-secondary)]">{obj.recommendedAction}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {mistakes.length === 0 ? (
                 <div className="p-8 text-center rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
                   <p className="text-sm font-bold text-[var(--text-primary)]">Belum ada catatan jawaban salah</p>
@@ -975,6 +1022,7 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
       )}
 
       {viewTab === 'unmastered' && (
+        <div className="space-y-4">
         <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1033,6 +1081,106 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               ))}
             </div>
           )}
+        </div>
+
+        {/* Unified Personal Learning Notebook */}
+        <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
+              Learning Notebook Pribadi ({notebookEntries.length})
+            </h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Simpan catatan mnemonik, kosakata, tata bahasa, atau kalimat penting per koleksi.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <select
+              value={nbType}
+              onChange={(e) => setNbType(e.target.value as NotebookItemType)}
+              className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+            >
+              <option value="vocabulary">Kosakata</option>
+              <option value="kanji">Kanji</option>
+              <option value="grammar">Tata Bahasa</option>
+              <option value="sentence">Kalimat</option>
+            </select>
+            <input
+              type="text"
+              value={nbLabel}
+              onChange={(e) => setNbLabel(e.target.value)}
+              placeholder="Judul / Kata (mis. 確認)"
+              className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+            />
+            <input
+              type="text"
+              value={nbCollection}
+              onChange={(e) => setNbCollection(e.target.value)}
+              placeholder="Koleksi (mis. Kerja / N3)"
+              className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={nbNote}
+                onChange={(e) => setNbNote(e.target.value)}
+                placeholder="Catatan singkat..."
+                className="flex-1 px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs text-[var(--text-primary)]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!nbLabel.trim() || !nbNote.trim()) return;
+                  saveUnifiedNotebookEntry(
+                    {
+                      key: `${nbType}:${nbLabel.trim()}`,
+                      materialType: nbType,
+                      label: nbLabel.trim(),
+                      collection: nbCollection.trim() || 'Umum',
+                      tags: [nbType],
+                      note: nbNote.trim(),
+                    },
+                    userId
+                  );
+                  setNbLabel('');
+                  setNbNote('');
+                  setNotebookEntries(listUnifiedNotebookEntries(userId));
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black cursor-pointer shrink-0"
+              >
+                Simpan
+              </button>
+            </div>
+          </div>
+          {notebookEntries.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {notebookEntries.map((entry) => (
+                <div key={entry.key} className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-start justify-between gap-2 text-xs">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold uppercase">
+                        {entry.materialType}
+                      </span>
+                      <span className="text-[10px] text-[var(--text-muted)]">{entry.collection}</span>
+                    </div>
+                    <p className="font-black text-[var(--text-primary)] truncate">{entry.label}</p>
+                    <p className="text-[var(--text-secondary)]">{entry.note}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      savePersonalNote(entry.key, '', userId);
+                      setNotebookEntries(listUnifiedNotebookEntries(userId));
+                    }}
+                    className="p-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--destructive)] cursor-pointer shrink-0"
+                    title="Hapus catatan"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
         </div>
       )}
 

@@ -19,6 +19,10 @@ import {
   FileText,
   ArrowLeft,
   Map,
+  Sliders,
+  CalendarCheck,
+  Lock,
+  Check,
 } from 'lucide-react';
 import { QuizMode, QuizSubject } from '../types';
 import { KOTOBA_DATA } from '../data/kotobaData';
@@ -29,17 +33,27 @@ import { JlptExamSection } from './JlptExamSection';
 import { ParticleConjugationDrill } from './ParticleConjugationDrill';
 import { DictationAndSentenceDrill } from './DictationAndSentenceDrill';
 import { SmartReviewSection } from './SmartReviewSection';
+import { InitialAssessmentPanel } from './InitialAssessmentPanel';
 import { loadChapterLesson, ChapterLesson } from '../data/materi';
 import {
+  computeLearningUnitStates,
   computePracticeRecommendations,
   LEARNING_STAGES,
+  LEARNING_UNITS,
   loadLastPracticeTab,
   PracticeCategoryId,
   saveLastPracticeTab,
+  UnitProgressState,
 } from '../utils/practicePathEngine';
 import { loadPracticeSessionHistory } from '../utils/kanjiPracticeEngine';
 import { getSmartReviewStats, loadSmartReviewStore } from '../utils/smartReviewService';
 import { getSavedMistakes } from '../utils/exerciseGenerator';
+import {
+  DailyPlannerTask,
+  generateDailyPlannerTasks,
+  updateDailyTaskStatus,
+} from '../utils/dailyPlannerService';
+import { loadLearningProfile, saveLearningProfile } from '../utils/learningProfileService';
 
 const KanjiPracticeCenter = lazy(() =>
   import('./KanjiPracticeCenter').then((m) => ({ default: m.KanjiPracticeCenter }))
@@ -126,6 +140,10 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const [activeExerciseBab, setActiveExerciseBab] = useState<number>(initialBab || 1);
   const [exerciseLesson, setExerciseLesson] = useState<ChapterLesson | null>(null);
   const [examPackageId, setExamPackageId] = useState<string | undefined>(initialExamPackageId);
+  const [showAssessment, setShowAssessment] = useState(false);
+  const [plannerTasks, setPlannerTasks] = useState<DailyPlannerTask[]>(() =>
+    generateDailyPlannerTasks('guest')
+  );
   const babScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -213,6 +231,20 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const recentKanjiSessions = useMemo(() => loadPracticeSessionHistory().slice(0, 4), [primaryNav]);
   const srsStats = useMemo(() => getSmartReviewStats(loadSmartReviewStore('guest')), [primaryNav]);
   const mistakeCount = useMemo(() => getSavedMistakes().length, [primaryNav]);
+  const learningProfile = useMemo(() => loadLearningProfile('guest'), [primaryNav, showAssessment]);
+  const unitStates = useMemo(
+    () => computeLearningUnitStates('guest', learnedKanjiIds.length),
+    [learnedKanjiIds.length, primaryNav]
+  );
+
+  const UNIT_STATE_BADGE: Record<UnitProgressState, { label: string; cls: string }> = {
+    locked: { label: 'Terkunci', cls: 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border)]' },
+    available: { label: 'Tersedia', cls: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30' },
+    in_progress: { label: 'Diproses', cls: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40' },
+    completed: { label: 'Selesai', cls: 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30' },
+    mastered: { label: 'Dikuasai', cls: 'bg-[var(--success)]/20 text-[var(--success)] border-[var(--success)]/40' },
+    needs_review: { label: 'Perlu Review', cls: 'bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/30' },
+  };
 
   const MATERIAL_CATEGORIES: Array<{
     id: MaterialCategoryId;
@@ -353,6 +385,98 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
       {/* ── 1. RINGKASAN ── */}
       {primaryNav === 'overview' && (
         <div className="space-y-6 animate-fade-in">
+          {showAssessment && (
+            <InitialAssessmentPanel
+              onClose={() => setShowAssessment(false)}
+              onStartLearningPath={() => {
+                setShowAssessment(false);
+                setPrimaryNav('learning-path');
+              }}
+            />
+          )}
+
+          {/* Learning Profile & Daily Planner Bar */}
+          <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                  Rencana Harian &amp; Profil Belajar
+                </span>
+                <h2 className="text-base font-black text-[var(--text-primary)]">
+                  Target {learningProfile.dailyTargetMinutes} Menit/Hari ·{' '}
+                  {learningProfile.latestAssessment
+                    ? `Evaluasi Awal ${learningProfile.latestAssessment.overallAccuracy}%`
+                    : 'Evaluasi Awal Opsional'}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setShowAssessment((v) => !v);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sliders className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>{showAssessment ? 'Tutup Assessment' : 'Atur Profil & Assessment'}</span>
+              </button>
+            </div>
+
+            {plannerTasks.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
+                  <CalendarCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>Agenda Hari Ini ({plannerTasks.filter((t) => t.status === 'completed').length}/{plannerTasks.length} selesai)</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {plannerTasks.map((task) => (
+                    <div
+                      key={task.id}
+                      className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
+                        task.status === 'completed'
+                          ? 'bg-[var(--bg-elevated)]/50 border-[var(--border)] opacity-75'
+                          : 'bg-[var(--bg-elevated)] border-[var(--border)]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className={`text-xs font-bold truncate ${task.status === 'completed' ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}`}>
+                          {task.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                          ~{task.estimatedMinutes} mnt · {task.description}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlannerTasks(
+                              updateDailyTaskStatus(
+                                task.id,
+                                task.status === 'completed' ? 'pending' : 'completed'
+                              )
+                            )
+                          }
+                          className="p-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] text-[var(--success)] cursor-pointer"
+                          title={task.status === 'completed' ? 'Batalkan selesai' : 'Tandai selesai'}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigateToLegacyTarget(task.targetTab)}
+                          className="px-2.5 py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-bold cursor-pointer"
+                        >
+                          Buka
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-between gap-4">
               <div className="space-y-1">
@@ -502,6 +626,57 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 </button>
               </div>
             ))}
+          </div>
+
+          {/* Learning Units Hierarchy & Explicit 6-State Progress */}
+          <div className="space-y-3 pt-2">
+            <div>
+              <h3 className="text-sm font-black text-[var(--text-primary)]">
+                Unit Pembelajaran &amp; Status Penguasaan
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Setiap unit memiliki prasyarat, kriteria penyelesaian, dan kriteria penguasaan (Mastery) yang terpisah.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {LEARNING_UNITS.map((unit) => {
+                const statusInfo = unitStates[unit.id] || { state: 'available' as UnitProgressState, reason: 'Siap dipelajari.' };
+                const badge = UNIT_STATE_BADGE[statusInfo.state];
+                const isLocked = statusInfo.state === 'locked';
+                return (
+                  <div
+                    key={unit.id}
+                    className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase text-[var(--text-muted)]">
+                          {unit.stageId.toUpperCase()} · ~{unit.estimatedMinutes} mnt
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 ${badge.cls}`}>
+                          {isLocked && <Lock className="w-2.5 h-2.5" />}
+                          {badge.label}
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-black text-[var(--text-primary)]">{unit.title}</h4>
+                      <p className="text-xs text-[var(--text-secondary)]">{unit.description}</p>
+                      <p className="text-[11px] text-[var(--text-muted)]">{statusInfo.reason}</p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isLocked}
+                      onClick={() => {
+                        saveLearningProfile({ currentStageId: unit.stageId, currentUnitId: unit.id }, 'guest');
+                        navigateToLegacyTarget(unit.targetTab);
+                      }}
+                      className="w-full py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] disabled:opacity-45 text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {isLocked ? 'Terkunci oleh Prasyarat' : 'Buka Unit Ini'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

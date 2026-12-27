@@ -4,7 +4,7 @@
 > **Repository:** https://github.com/GalihPribadiUtomo/Zenora  
 > **Hosting:** Vercel (`Production`) • **Backend & Auth:** Supabase PostgreSQL
 
-**ZENORA** adalah aplikasi web pembelajaran bahasa Jepang terstruktur untuk pemelajar pemula hingga tingkat dasar-menengah (setara **JLPT N5–N4** dan **JFT-Basic A2**) serta persiapan kerja **SSW (*Tokutei Ginou*)**. Aplikasi ini memadukan materi terstruktur, latihan interaktif, simulasi ujian, pelacakan progres, dan sinkronisasi cloud dengan tampilan **Luxury Arctic Blue** (*Light Mode* dan *Dark Mode*).
+**ZENORA** adalah aplikasi web pembelajaran bahasa Jepang terstruktur untuk pemelajar pemula hingga tingkat mahir (cakupan materi **JLPT N5–N1** dan persiapan kerja **JFT-Basic A2 / SSW *Tokutei Ginou***). Aplikasi ini memadukan materi terstruktur, *Initial Assessment* & *Learning Path*, *Practice Center* 5 bagian, *Smart Review (SM-2)*, simulasi ujian, analitik progres, dan sinkronisasi cloud dengan identitas visual **Graphite Silver** (*Silver Mist Light* dan *Graphite Noir Dark*).
 
 ---
 
@@ -45,13 +45,13 @@ Seluruh fitur berikut telah diverifikasi sesuai implementasi aktual di aplikasi:
 ### 2. Materi Pembelajaran Bahasa Jepang
 - **Hiragana & Katakana (`KanaSection`):** Memuat kategori *Gojuon*, *Dakuten*, *Handakuten*, *Youon*, *Kana Kecil*, *Bunyi Panjang*, dan *Bunyi Serapan*, dilengkapi *Stroke Order Player* serta kanvas latihan menulis (`KanaCanvasPractice`).
 - **Minna no Nihongo Bab 1–50 (`KotobaSection` & `ChapterDetail`):** Menyajikan 50 bab lengkap berisi **Kotoba** (kosakata), **Bunpou** (tata bahasa), **Bunkei** (pola kalimat), **Reibun** (contoh kalimat), **Kaiwa** (percakapan dengan audio pelafalan), daftar **Kanji** terkait bab, dan tab **Latihan** per bab.
-- **Kanji N5 & N4 (`KanjiSection` & `KanjiModal`):** Memuat 424 kanji (110 N5 dan 314 N4) lengkap dengan arti, bacaan *Onyomi* dan *Kunyomi*, contoh kata, animasi urutan goresan **KanjiVG**, serta kanvas latihan menulis.
+- **Kanji N5–N1 & Mastery Studio (`KanjiSection` & `KanjiMasteryStudio`):** Memuat 3.894 karakter Kanji (N5–N1) lengkap dengan arti Indonesia & Inggris, bacaan *Onyomi* dan *Kunyomi*, Jukugo, animasi urutan goresan **KanjiVG**, serta kanvas latihan menulis.
+- **Bank Kosakata N5–N1 (`VocabularyCenterSection`):** Memuat 10.000 entri kosakata unik dalam shard terkompresi (`public/vocab-shards/vocab-n{5..1}.json`).
 - **Persiapan SSW / *Tokutei Ginou* (`SswSection`):** Materi kosakata dan situasi kerja untuk 6 sektor (*Kaigo*, *Food Service*, *Manufacturing*, *Agriculture*, *Hospitality*, dan *Building Cleaning*) serta pintasan menuju simulasi JFT-Basic A2.
 
-### 3. Latihan, Simulasi Ujian & Evaluasi
-- **Latihan Bab 18 Mode (`ChapterExerciseSection`):** Menyediakan 18 mode latihan interaktif per bab — mencakup kosakata, tata bahasa, **Dokkai** (pemahaman bacaan), **Choukai** (mendengarkan audio), menyusun kalimat, dan menulis pada kanvas — lengkap dengan ulasan jawaban (*Answer Review*) di halaman hasil.
-- **Simulasi Ujian JLPT N5/N4 & JFT-Basic A2 (`JlptExamSection`):** Simulasi ujian berbatas waktu dengan bagian *Moji-Goi*, *Bunpou-Dokkai*, dan audio **Choukai** (disertai nada *chime* ujian), serta unduhan sertifikat hasil PNG.
-- **Latihan Klasik, SRS & Catatan Kesalahan (`PracticeSection`):** Kuis kosakata/kanji cepat, pengulangan terjadwal (*Spaced Repetition System*), dan *Mistake Notebook* untuk mengulang soal yang pernah dijawab salah.
+### 3. Practice Center, Assessment, Smart Review & Simulasi Ujian
+- **Practice Center 5 Bagian (`PracticeSection`):** Disederhanakan menjadi **Ringkasan** (Profil Belajar, *Initial Assessment* opsional, & *Daily Planner*), **Jalur Belajar** (4 Tahap & Unit dengan 6 status progres), **Latihan Materi** (7 kategori: *Foundation*, *Kanji 10 Mode*, *Kosakata*, *Grammar*, *Reading*, *Listening*, *Conversation*), **Review Terpadu** (*Smart Review SM-2*, *Jawaban Salah*, *Analisis Kelemahan*, & *Learning Notebook*), serta **Persiapan Ujian**.
+- **Simulasi Ujian JLPT N5–N1 & JFT-Basic (`JlptExamSection` & `JftBasicSection`):** Simulasi ujian berbatas waktu dengan *Sectional Practice* dan *Full Mock Exam*, autosave, audio **Choukai**, serta riwayat hasil tersimpan.
 
 ### 4. Analitik, Profil & Portal Admin
 - **Analitik Belajar (`AnalyticsSection`):** Visualisasi progres penguasaan kana, kosakata, kanji, riwayat skor latihan, dan aktivitas harian.

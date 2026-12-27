@@ -508,3 +508,32 @@ test('Practice Center navigation is restructured into 5 primary sections with un
   assert.ok(examSec.includes('JFT-Basic'));
   assert.ok(!examSec.includes('filterTabs'), 'Redundant filterTabs row should be removed');
 });
+
+test('Master Learning Ecosystem includes Learning Profile, Initial Assessment, 6-state Units, Daily Planner, Mistake Analysis & Unified Notebook', () => {
+  const lp = fs.readFileSync(path.join(root, 'src/utils/learningProfileService.ts'), 'utf8');
+  assert.match(lp, /loadLearningProfile/);
+  assert.match(lp, /saveLearningProfile/);
+
+  const assess = fs.readFileSync(path.join(root, 'src/utils/assessmentEngine.ts'), 'utf8');
+  assert.match(assess, /buildAssessmentQuestions/);
+  assert.match(assess, /evaluateAssessmentSession/);
+  assert.match(assess, /hiragana_recognition/);
+  assert.match(assess, /listening_comprehension/);
+
+  const pathEng = fs.readFileSync(path.join(root, 'src/utils/practicePathEngine.ts'), 'utf8');
+  assert.match(pathEng, /computeLearningUnitStates/);
+  assert.match(pathEng, /MASTERY_THRESHOLDS/);
+  assert.match(pathEng, /needs_review/);
+
+  const planner = fs.readFileSync(path.join(root, 'src/utils/dailyPlannerService.ts'), 'utf8');
+  assert.match(planner, /generateDailyPlannerTasks/);
+  assert.match(planner, /updateDailyTaskStatus/);
+
+  const ma = fs.readFileSync(path.join(root, 'src/utils/mistakeAnalysisService.ts'), 'utf8');
+  assert.match(ma, /analyzeMistakeObjectives/);
+  assert.match(ma, /Belum cukup data/);
+
+  const nb = fs.readFileSync(path.join(root, 'src/utils/notesService.ts'), 'utf8');
+  assert.match(nb, /saveUnifiedNotebookEntry/);
+  assert.match(nb, /listUnifiedNotebookEntries/);
+});
