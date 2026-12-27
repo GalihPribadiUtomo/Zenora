@@ -59,6 +59,10 @@ export const SswVisualLearning: React.FC<SswVisualLearningProps> = ({ sector, ch
   const [selectedStepIdx, setSelectedStepIdx] = useState(0);
   const [selectedSignId, setSelectedSignId] = useState(WORKPLACE_SAFETY_SIGNS[0].id);
   const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
+  const [matchedTerms, setMatchedTerms] = useState<Record<string, boolean>>({});
+  const [pickedTermJp, setPickedTermJp] = useState<string | null>(null);
+
+  const visualTerms = (chapter?.keyTerms || sector.chapters.flatMap((c) => c.keyTerms)).slice(0, 4);
 
   const activeSign =
     WORKPLACE_SAFETY_SIGNS.find((s) => s.id === selectedSignId) || WORKPLACE_SAFETY_SIGNS[0];
@@ -253,6 +257,95 @@ export const SswVisualLearning: React.FC<SswVisualLearningProps> = ({ sector, ch
           </div>
         </div>
       </div>
+
+      {/* 3. Interactive Visual Vocabulary Matching */}
+      {visualTerms.length >= 2 && (
+        <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                Visual Vocabulary · Latihan Cocokkan Istilah
+              </span>
+              <h4 className="text-sm font-black text-[var(--text-primary)]">
+                Cocokkan Istilah Kerja Jepang dengan Artinya
+              </h4>
+            </div>
+            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+              {Object.keys(matchedTerms).length}/{visualTerms.length} cocok
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-2">
+              {visualTerms.map((term) => {
+                const isDone = Boolean(matchedTerms[term.japanese]);
+                const isPicked = pickedTermJp === term.japanese;
+                return (
+                  <button
+                    key={term.japanese}
+                    type="button"
+                    disabled={isDone}
+                    onClick={() => {
+                      sound.playClick();
+                      setPickedTermJp(term.japanese);
+                      speakJapanese(term.kana);
+                    }}
+                    className={`w-full p-3 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer flex items-center justify-between ${
+                      isDone
+                        ? 'bg-[var(--success)]/15 border-[var(--success)]/40 text-[var(--success)] opacity-75'
+                        : isPicked
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--text-primary)]'
+                        : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span>
+                      {term.japanese}{' '}
+                      <span className="text-[11px] font-normal text-[var(--text-secondary)]">
+                        ({term.kana})
+                      </span>
+                    </span>
+                    <Volume2 className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-2">
+              {[...visualTerms]
+                .sort((a, b) => a.indonesian.localeCompare(b.indonesian))
+                .map((term) => {
+                  const isDone = Boolean(matchedTerms[term.japanese]);
+                  return (
+                    <button
+                      key={`id-${term.japanese}`}
+                      type="button"
+                      disabled={isDone || !pickedTermJp}
+                      onClick={() => {
+                        if (!pickedTermJp) return;
+                        if (pickedTermJp === term.japanese) {
+                          sound.playCorrect();
+                          setMatchedTerms((prev) => ({ ...prev, [term.japanese]: true }));
+                          setPickedTermJp(null);
+                        } else {
+                          sound.playIncorrect();
+                        }
+                      }}
+                      className={`w-full p-3 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
+                        isDone
+                          ? 'bg-[var(--success)]/15 border-[var(--success)]/40 text-[var(--success)]'
+                          : pickedTermJp
+                          ? 'bg-[var(--bg-elevated)] border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-elevated)]/60 border-[var(--border)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {term.indonesian}
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Asset Provenance Note */}
       <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)] px-1">

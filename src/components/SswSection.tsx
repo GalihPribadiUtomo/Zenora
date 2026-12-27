@@ -110,7 +110,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
   const [practiceSubmitted, setPracticeSubmitted] = useState(false);
   const [practiceStartMs, setPracticeStartMs] = useState(0);
 
-  // Simulation State
+  const [assessmentSubMode, setAssessmentSubMode] = useState<'practice' | 'exam'>('practice');
   const [simActive, setSimActive] = useState(false);
   const [simSubmitted, setSimSubmitted] = useState(false);
   const [simIdx, setSimIdx] = useState(0);
@@ -346,29 +346,39 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { id: 'beranda', label: 'Beranda SSW', icon: Home },
-    { id: 'bidang', label: 'Bidang SSW', icon: Briefcase },
-    { id: 'materi', label: 'Materi Belajar', icon: BookOpen },
-    { id: 'latihan', label: 'Latihan', icon: Target },
-    { id: 'simulasi', label: 'Simulasi Ujian', icon: Award },
-    { id: 'evaluasi', label: 'Progres & Evaluasi', icon: BarChart3 },
+    { id: 'beranda', label: 'SSW Overview', icon: Home },
+    { id: 'bidang', label: 'Field Explorer', icon: Briefcase },
+    { id: 'materi', label: 'Learning Academy', icon: BookOpen },
+    { id: 'latihan', label: 'Assessment & Exams', icon: Target },
+    { id: 'evaluasi', label: 'My Performance', icon: BarChart3 },
   ];
 
   const ActiveSectorIcon = ICON_MAP[activeSector.iconName] || Briefcase;
 
   return (
     <div className="space-y-6 text-left pb-16 max-w-6xl mx-auto">
-      {/* ── HEADER & 6-SECTION NAVIGATION ── */}
-      <header className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* ── PROFESSIONAL LEARNING HUB HEADER & 5-SECTION NAVIGATION ── */}
+      <header className="relative overflow-hidden rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] p-5 sm:p-6 space-y-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-15 bg-[url('/assets/homepage/zenora-hero-japan.jpg')] bg-cover bg-right"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/92 to-[var(--bg-card)]/65"
+        />
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="mt-1 w-1.5 h-8 rounded-full bg-[var(--accent)] shrink-0" />
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] block">
+                Professional Learning Hub · 19 Bidang SSW (i)
+              </span>
+              <h1 className="text-2xl sm:text-[32px] font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
                 SSW Learning Center
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
-                Pusat pembelajaran bahasa Jepang kerja, pengetahuan teknis, keselamatan (K3), dan persiapan ujian Tokutei Ginou.
+              <p className="text-sm sm:text-[15px] leading-[1.6] text-[var(--text-secondary)] mt-0.5 max-w-2xl">
+                Pelajari bahasa Jepang tempat kerja, pengetahuan teknis, keselamatan (K3), dan persiapan ujian Tokutei Ginou secara terstruktur.
               </p>
             </div>
           </div>
@@ -384,10 +394,10 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
           </div>
         </div>
 
-        <nav aria-label="Navigasi SSW Center" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
+        <nav aria-label="Navigasi SSW Center" className="relative grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
           {PRIMARY_TABS.map((t) => {
             const Icon = t.icon;
-            const active = primaryTab === t.id;
+            const active = primaryTab === t.id || (t.id === 'latihan' && primaryTab === 'simulasi');
             return (
               <button
                 key={t.id}
@@ -396,6 +406,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                   sound.playClick();
                   setPrimaryTab(t.id);
                   if (t.id !== 'bidang') setFieldDetailId(null);
+                  if (t.id === 'latihan') setAssessmentSubMode('practice');
                 }}
                 className={`px-3 py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   active
@@ -1021,9 +1032,42 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
         </div>
       )}
 
-      {/* ── 4. LATIHAN SSW ── */}
-      {primaryTab === 'latihan' && (
+      {/* ── 4. ASSESSMENT & EXAMS (LATIHAN TERARAH + SIMULASI UJIAN) ── */}
+      {(primaryTab === 'latihan' || primaryTab === 'simulasi') && (
         <div className="space-y-5 animate-fade-in">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] w-fit">
+            <button
+              type="button"
+              onClick={() => {
+                setPrimaryTab('latihan');
+                setAssessmentSubMode('practice');
+              }}
+              className={`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer ${
+                primaryTab === 'latihan' && assessmentSubMode === 'practice'
+                  ? 'bg-[var(--accent)] text-[#10151C]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Latihan Terarah
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPrimaryTab('latihan');
+                setAssessmentSubMode('exam');
+              }}
+              className={`px-4 py-2 rounded-lg text-xs font-bold cursor-pointer ${
+                primaryTab === 'simulasi' || assessmentSubMode === 'exam'
+                  ? 'bg-[var(--accent)] text-[#10151C]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Simulasi Ujian Bidang
+            </button>
+          </div>
+
+          {primaryTab === 'latihan' && assessmentSubMode === 'practice' && (
+            <>
           {!practiceActive ? (
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1194,12 +1238,11 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
               );
             })()
           )}
-        </div>
-      )}
+            </>
+          )}
 
-      {/* ── 5. SIMULASI UJIAN SSW (TERPISAH + BLUEPRINT TERVERIFIKASI) ── */}
-      {primaryTab === 'simulasi' && (
-        <div className="space-y-5 animate-fade-in">
+          {(primaryTab === 'simulasi' || assessmentSubMode === 'exam') && (
+            <>
           {!simActive ? (
             <div className="p-6 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1364,6 +1407,8 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                 </div>
               );
             })()
+          )}
+            </>
           )}
         </div>
       )}

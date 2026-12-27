@@ -562,10 +562,10 @@ test('Kanji Center is restructured into 4 primary tabs with 6 Mastery Dimensions
   assert.match(krc, /Terlambat Diulang/);
 });
 
-test('SSW Center is restructured into 6 primary tabs with Blueprint Simulation, Topic Evaluation & Smart Review integration', () => {
+test('SSW Center is restructured into 5-section Professional Learning Hub with 19 fields, Visual Learning & Blueprint Simulation', () => {
   const sswSec = fs.readFileSync(path.join(root, 'src/components/SswSection.tsx'), 'utf8');
-  for (const label of ['Beranda SSW', 'Bidang SSW', 'Materi Belajar', 'Latihan', 'Simulasi Ujian', 'Progres & Evaluasi']) {
-    assert.ok(sswSec.includes(label), `Missing SSW Center primary tab: ${label}`);
+  for (const label of ['SSW Overview', 'Field Explorer', 'Learning Academy', 'Assessment & Exams', 'My Performance']) {
+    assert.ok(sswSec.includes(label), `Missing SSW Center primary section: ${label}`);
   }
   assert.match(sswSec, /enqueueSmartReviewItem/);
   assert.match(sswSec, /getSswExamBlueprint/);
@@ -587,4 +587,5 @@ test('SSW Center is restructured into 6 primary tabs with Blueprint Simulation, 
   const sswVis = fs.readFileSync(path.join(root, 'src/components/SswVisualLearning.tsx'), 'utf8');
   assert.match(sswVis, /Interactive Diagram Explorer/);
   assert.match(sswVis, /WORKPLACE_SAFETY_SIGNS/);
+  assert.match(sswVis, /Visual Vocabulary/);
 });
