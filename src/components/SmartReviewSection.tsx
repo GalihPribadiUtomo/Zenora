@@ -16,6 +16,10 @@ import {
   ArrowLeft,
   BookX,
   RotateCcw,
+  BookOpen,
+  Languages,
+  Layers,
+  Sparkles,
   XCircle,
 } from 'lucide-react';
 import { PageHeader } from './common/PageHeader';
@@ -51,6 +55,7 @@ import {
 interface SmartReviewSectionProps {
   userId?: string;
   onNavigateHome?: () => void;
+  onBackToPractice?: () => void;
 }
 
 type ViewTab = 'dashboard' | 'manage' | 'mistakes' | 'unmastered' | 'analytics';
@@ -58,6 +63,7 @@ type ViewTab = 'dashboard' | 'manage' | 'mistakes' | 'unmastered' | 'analytics';
 export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   userId = 'guest',
   onNavigateHome,
+  onBackToPractice,
 }) => {
   const [store, setStore] = useState<SmartReviewStore>(() => loadSmartReviewStore(userId));
 
@@ -74,6 +80,8 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   const [currentIdx, setCurrentIdx] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [selectedSessionDetail, setSelectedSessionDetail] = useState<string | null>(null);
   const [sessionStartMs, setSessionStartMs] = useState<number>(0);
   const [sessionResults, setSessionResults] = useState<Array<{ item: SmartReviewItem; rating: ReviewRating }>>([]);
   const [isSessionDone, setIsSessionDone] = useState(false);
@@ -133,6 +141,20 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
     setCurrentIdx(0);
     setShowHint(false);
     setShowAnswer(false);
+    setConfirmExit(false);
+    setSessionResults([]);
+    setIsSessionDone(false);
+    setSessionStartMs(Date.now());
+  };
+
+  const startSingleItemReview = (item: SmartReviewItem) => {
+    sound.playClick();
+    setSessionCategory(item.sourceType);
+    setQueue([item]);
+    setCurrentIdx(0);
+    setShowHint(false);
+    setShowAnswer(false);
+    setConfirmExit(false);
     setSessionResults([]);
     setIsSessionDone(false);
     setSessionStartMs(Date.now());
@@ -338,19 +360,46 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
 
     return (
       <div className="space-y-6 pb-16 max-w-3xl mx-auto text-left animate-fade-in">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setQueue([])}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+            onClick={() => setConfirmExit(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer hover:border-[var(--accent)]/50"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Akhiri Sesi</span>
           </button>
           <span className="text-xs font-mono font-bold text-[var(--text-secondary)]">
-            {currentIdx + 1} / {queue.length} ({progressPct}%)
+            Soal {currentIdx + 1} dari {queue.length} ({progressPct}%)
           </span>
         </div>
+
+        {confirmExit && (
+          <div className="p-4 rounded-2xl bg-[var(--warning-bg)] border border-[var(--warning)]/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="font-semibold text-[var(--text-primary)]">
+              Sesi review belum selesai. Yakin ingin keluar?
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmExit(false)}
+                className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] font-bold text-[var(--text-primary)] cursor-pointer"
+              >
+                Lanjutkan Sesi
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmExit(false);
+                  setQueue([]);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[var(--destructive)] text-white font-bold cursor-pointer"
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="h-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] overflow-hidden">
           <div className="h-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${progressPct}%` }} />
@@ -366,8 +415,8 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
             </span>
           </div>
 
-          <div className="py-4 space-y-2">
-            <div className="text-4xl sm:text-5xl font-black kanji-font text-[var(--text-primary)]">
+          <div className="py-5 space-y-3">
+            <div className="text-4xl sm:text-5xl font-black kanji-font text-[var(--text-primary)] leading-relaxed">
               {showAnswer ? <FuriganaText text={item.prompt} reading={item.reading} /> : item.prompt}
             </div>
             <button
@@ -463,50 +512,84 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   if (isSessionDone) {
     const correct = sessionResults.filter((r) => r.rating !== 'again').length;
     const incorrect = sessionResults.filter((r) => r.rating === 'again').length;
+    const accuracyPct =
+      sessionResults.length > 0 ? Math.round((correct / sessionResults.length) * 100) : 0;
+    const repeatItems = sessionResults.filter((r) => r.rating === 'again').map((r) => r.item);
     const lastSession = store.sessions[0];
 
     return (
       <div className="space-y-6 pb-16 max-w-3xl mx-auto text-left animate-fade-in">
-        <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-5">
+        <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-5">
           <div className="flex items-center gap-3">
-            <CheckCircle2 className="w-7 h-7 text-[var(--success)]" />
+            <CheckCircle2 className="w-7 h-7 text-[var(--success)] shrink-0" />
             <div>
-              <h2 className="text-xl font-black text-[var(--text-primary)]">Sesi Smart Review Selesai!</h2>
+              <h2 className="text-xl font-black text-[var(--text-primary)]">Sesi Review Selesai!</h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Jadwal SRS setiap materi telah diperbarui sesuai performa belajarmu.
+                Jadwal SM-2 setiap materi telah diperbarui sesuai performa belajarmu.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
             <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
-              <span className="text-[var(--text-muted)] block">Total Materi</span>
+              <span className="text-[var(--text-muted)] block">Total Soal</span>
               <strong className="text-lg text-[var(--text-primary)]">{sessionResults.length}</strong>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
-              <span className="text-[var(--text-muted)] block">Berhasil Diingat</span>
+              <span className="text-[var(--text-muted)] block">Jawaban Benar</span>
               <strong className="text-lg text-[var(--success)]">{correct}</strong>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
-              <span className="text-[var(--text-muted)] block">Perlu Diulang</span>
+              <span className="text-[var(--text-muted)] block">Jawaban Salah</span>
               <strong className="text-lg text-[var(--destructive)]">{incorrect}</strong>
             </div>
             <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
-              <span className="text-[var(--text-muted)] block">Durasi Sesi</span>
-              <strong className="text-lg text-[var(--accent)]">{lastSession?.durationSeconds || 1}s</strong>
+              <span className="text-[var(--text-muted)] block">Akurasi</span>
+              <strong className="text-lg text-[var(--accent)]">{accuracyPct}%</strong>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+              <span className="text-[var(--text-muted)] block">Durasi</span>
+              <strong className="text-lg text-[var(--text-primary)]">{lastSession?.durationSeconds || 1}s</strong>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setQueue([]);
-              setIsSessionDone(false);
-            }}
-            className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-bold cursor-pointer"
-          >
-            Kembali ke Dashboard Smart Review
-          </button>
+          {repeatItems.length > 0 && (
+            <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-2">
+              <strong className="text-xs font-bold text-[var(--warning)] block">
+                Materi yang Perlu Diulang Kembali ({repeatItems.length})
+              </strong>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {repeatItems.map((ri) => (
+                  <div key={ri.key} className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[var(--text-primary)] truncate">{ri.prompt}</span>
+                    <span className="text-[var(--text-secondary)] truncate">{ri.meaningId}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => startReviewSession(sessionCategory)}
+              className="px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Review Lagi</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setQueue([]);
+                setIsSessionDone(false);
+                if (onBackToPractice) onBackToPractice();
+              }}
+              className="px-5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+            >
+              Kembali ke Latihan
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -518,10 +601,10 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   return (
     <div className="space-y-6 pb-16 max-w-6xl mx-auto text-left">
       <PageHeader
-        sectionLabel="Aktivitas"
-        title="Smart Review System"
+        sectionLabel="Latihan · Review"
+        title="Review Terjadwal (SM-2)"
         badge="Spaced Repetition"
-        description="Sistem pengulangan terjadwal berbasis SM-2 untuk Kanji, Kosakata, dan Tata Bahasa agar ingatan bertahan jangka panjang."
+        description="Sistem pengulangan terjadwal berbasis SM-2 untuk Kanji, Kosakata, dan Tata Bahasa yang terintegrasi di menu Latihan."
         onNavigateHome={onNavigateHome}
         rightSlot={
           <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
@@ -555,14 +638,14 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
 
       {viewTab === 'dashboard' && (
         <div className="space-y-5">
-          {/* KPI Grid */}
+          {/* Ringkasan Review (KPI Grid) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {[
               { label: 'Jatuh Tempo Hari Ini', value: stats.dueTodayTotal, cls: 'text-[var(--accent)]' },
               { label: 'Terlambat Diulang', value: stats.overdueCount, cls: 'text-[var(--warning)]' },
               { label: 'Selesai Hari Ini', value: stats.completedToday, cls: 'text-[var(--success)]' },
               { label: 'Segera Jatuh Tempo', value: stats.upcomingSoonCount, cls: 'text-[var(--text-primary)]' },
-              { label: 'Akurasi Ingatan', value: `${stats.accuracy}%`, cls: 'text-[var(--accent)]' },
+              { label: 'Akurasi Review', value: `${stats.accuracy}%`, cls: 'text-[var(--accent)]' },
               { label: 'Streak Review', value: `${stats.streakDays} Hari`, cls: 'text-[var(--warning)]' },
             ].map((c) => (
               <div key={c.label} className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)]">
@@ -572,21 +655,22 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
             ))}
           </div>
 
-          {/* Start Review Cards */}
-          <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
+          {/* Review Hari Ini */}
+          <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
                 <h2 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
                   <Repeat className="w-4 h-4 text-[var(--accent)]" />
-                  <span>Mulai Sesi Review Harian</span>
+                  <span>Review Hari Ini</span>
                 </h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Prioritas antrean: materi terlambat → jatuh tempo hari ini → materi baru/learning.
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Urutan prioritas: {stats.overdueCount} terlambat diulang → {stats.dueTodayTotal} jatuh tempo hari ini → materi learning/baru.
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <span className="text-[var(--text-secondary)]">Batas Harian:</span>
                 <select
+                  aria-label="Batas materi per sesi"
                   value={store.dailyLimit}
                   onChange={(e) =>
                     updateStore((prev) => ({ ...prev, dailyLimit: Number(e.target.value) }))
@@ -595,39 +679,68 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
                 >
                   {[10, 20, 30, 50].map((n) => (
                     <option key={n} value={n}>
-                      {n} materi/hari
+                      {n} materi/sesi
                     </option>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  disabled={buildDailyReviewQueue(store, 'all').length === 0}
+                  onClick={() => startReviewSession('all')}
+                  className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] font-black inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Mulai Review ({buildDailyReviewQueue(store, 'all').length})</span>
+                </button>
               </div>
             </div>
 
+            {/* 4 Kategori Review */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {(
                 [
-                  { id: 'all', title: 'Review Campuran', desc: 'Kanji, Kosakata & Grammar' },
-                  { id: 'kanji', title: 'Kanji Review', desc: 'Karakter, Onyomi/Kunyomi & arti' },
-                  { id: 'vocabulary', title: 'Vocabulary Review', desc: 'Kosakata, Kana & kalimat' },
-                  { id: 'grammar', title: 'Grammar Review', desc: 'Pola kalimat & fungsi' },
+                  { id: 'all', title: 'Review Campuran', desc: 'Menggabungkan Kanji, Kosakata & Grammar sesuai jadwal.', icon: Sparkles },
+                  { id: 'kanji', title: 'Kanji Review', desc: 'Onyomi, Kunyomi, arti & komponen Kanji.', icon: Layers },
+                  { id: 'vocabulary', title: 'Vocabulary Review', desc: 'Kana, Kanji, arti & contoh kalimat.', icon: Languages },
+                  { id: 'grammar', title: 'Grammar Review', desc: 'Pola kalimat, fungsi & contoh penggunaan.', icon: BookOpen },
                 ] as const
               ).map((cat) => {
+                const Icon = cat.icon;
                 const qLen = buildDailyReviewQueue(store, cat.id).length;
+                const allCat = Object.values(store.items).filter(
+                  (i) => cat.id === 'all' || i.sourceType === cat.id
+                );
+                const masteredCat = allCat.filter((i) => i.learningStatus === 'Mastered').length;
+                const pct = allCat.length > 0 ? Math.round((masteredCat / allCat.length) * 100) : 0;
                 return (
                   <button
                     key={cat.id}
                     type="button"
                     disabled={qLen === 0}
                     onClick={() => startReviewSession(cat.id)}
-                    className="p-4 rounded-2xl bg-[var(--bg-elevated)] hover:border-[var(--accent)]/60 border border-[var(--border)] text-left space-y-2 disabled:opacity-50 cursor-pointer transition-colors"
+                    className="p-4 rounded-2xl bg-[var(--bg-elevated)] hover:border-[var(--accent)]/60 border border-[var(--border)] text-left flex flex-col justify-between gap-3 disabled:opacity-50 cursor-pointer transition-colors"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-[var(--text-primary)]">{cat.title}</span>
-                      <Play className="w-4 h-4 text-[var(--accent)]" />
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="text-[11px] font-mono font-bold text-[var(--accent)]">
+                          {qLen} perlu diulang
+                        </span>
+                      </div>
+                      <span className="text-sm font-bold text-[var(--text-primary)] block">{cat.title}</span>
+                      <p className="text-xs text-[var(--text-secondary)]">{cat.desc}</p>
                     </div>
-                    <p className="text-xs text-[var(--text-secondary)]">{cat.desc}</p>
-                    <span className="text-[11px] font-mono text-[var(--accent)] block">
-                      {qLen} materi siap diulang
-                    </span>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+                        <span>Penguasaan: {masteredCat}/{allCat.length}</span>
+                        <span>{pct}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[var(--bg-surface)] overflow-hidden">
+                        <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
                   </button>
                 );
               })}
@@ -1057,25 +1170,37 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               {unmasteredItems.slice(0, 45).map((item) => (
                 <div
                   key={item.key}
-                  className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-start justify-between gap-2"
+                  className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-col justify-between gap-2.5"
                 >
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
-                        {item.sourceType}
-                      </span>
-                      <span className="text-[10px] font-bold text-[var(--warning)]">{item.learningStatus}</span>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)]">
+                          {item.sourceType}
+                        </span>
+                        <span className="text-[10px] font-bold text-[var(--warning)]">{item.learningStatus}</span>
+                      </div>
+                      <p className="text-sm font-black text-[var(--text-primary)] truncate">{item.prompt}</p>
+                      <p className="text-xs text-[var(--text-secondary)] truncate">{item.meaningId}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">
+                        Salah: {item.incorrectCount}× · Benar: {item.correctCount}×
+                      </p>
                     </div>
-                    <p className="text-sm font-black text-[var(--text-primary)] truncate">{item.prompt}</p>
-                    <p className="text-xs text-[var(--text-secondary)] truncate">{item.meaningId}</p>
+                    <button
+                      type="button"
+                      onClick={() => speakJapanese(item.prompt)}
+                      className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer shrink-0"
+                      title="Putar audio"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                   <button
                     type="button"
-                    onClick={() => speakJapanese(item.prompt)}
-                    className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer shrink-0"
-                    title="Putar audio"
+                    onClick={() => startSingleItemReview(item)}
+                    className="w-full py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-bold hover:brightness-110 cursor-pointer"
                   >
-                    <Volume2 className="w-3.5 h-3.5" />
+                    Ulangi Materi
                   </button>
                 </div>
               ))}
@@ -1204,30 +1329,54 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
           <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-3">
             <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-[var(--accent)]" />
-              <span>Riwayat Sesi Smart Review</span>
+              <span>Riwayat Review</span>
             </h3>
             {store.sessions.length === 0 ? (
               <p className="text-xs text-[var(--text-muted)]">
-                Belum ada riwayat sesi review. Mulai sesi pertamamu dari tab Dashboard!
+                Belum ada riwayat sesi review. Mulai sesi pertamamu dari tab Review Hari Ini!
               </p>
             ) : (
               <div className="space-y-2">
-                {store.sessions.map((s) => (
-                  <div
-                    key={s.id}
-                    className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <span className="font-mono text-[var(--text-secondary)]">{s.date.slice(0, 10)}</span>
-                    <span className="font-bold text-[var(--text-primary)] uppercase">{s.category}</span>
-                    <span className="text-[var(--success)] font-bold">
-                      Benar: {s.correct} / {s.total}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
-                      <Clock className="w-3.5 h-3.5" />
-                      {s.durationSeconds}s
-                    </span>
-                  </div>
-                ))}
+                {store.sessions.map((s) => {
+                  const acc = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+                  const isExpanded = selectedSessionDetail === s.id;
+                  return (
+                    <div key={s.id} className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSessionDetail(isExpanded ? null : s.id)}
+                        className="w-full p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-left cursor-pointer hover:bg-[var(--bg-card)]/40"
+                      >
+                        <span className="font-mono text-[var(--text-secondary)]">{s.date.slice(0, 10)}</span>
+                        <span className="font-bold text-[var(--text-primary)] uppercase">
+                          {s.category === 'all' ? 'Review Campuran' : `${s.category} Review`}
+                        </span>
+                        <span className="text-[var(--text-secondary)]">Soal: {s.total}</span>
+                        <span className="text-[var(--success)] font-bold">Benar: {s.correct}</span>
+                        <span className="text-[var(--destructive)] font-bold">Salah: {s.incorrect}</span>
+                        <span className="font-black text-[var(--accent)]">{acc}%</span>
+                        <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                          <Clock className="w-3.5 h-3.5" />
+                          {s.durationSeconds}s
+                        </span>
+                      </button>
+                      {isExpanded && (
+                        <div className="px-3 pb-3 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            ID Sesi: {s.id} · Akurasi {acc}% · Durasi {s.durationSeconds} detik
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => startReviewSession(s.category)}
+                            className="font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                          >
+                            Ulangi Kategori Ini →
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

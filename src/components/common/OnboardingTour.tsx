@@ -89,10 +89,10 @@ export const BASE_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'smart-review',
-    badge: '7 · Smart Review (SRS)',
-    title: 'Pengulangan Terjadwal Spaced Repetition',
+    badge: '7 · Review Terpadu (SM-2)',
+    title: 'Pengulangan Terjadwal di Menu Latihan',
     description:
-      'Jawaban salah atau materi yang ditandai sulit otomatis masuk antrean Due Today di Smart Review dengan pintasan keyboard Space & 1–4.',
+      'Jawaban salah atau materi yang ditandai sulit otomatis masuk antrean Review Hari Ini di menu Aktivitas → Latihan → Review dengan pintasan keyboard Space & 1–4.',
     highlights: ['Kanji, Kosakata & Tata Bahasa terpadu', 'Pintasan Space & 1–4'],
     selector: '[data-tour="continue-learning"]',
   },

@@ -85,9 +85,10 @@ interface PracticeSectionProps {
   initialExamPackageId?: string;
   onNavigateHome?: () => void;
   learnedKanjiIds?: number[];
+  userId?: string;
 }
 
-type PrimaryNavId = 'overview' | 'learning-path' | 'materials' | 'review' | 'exams';
+type PrimaryNavId = 'overview' | 'learning-path' | 'materials' | 'review' | 'history' | 'exams';
 type MaterialCategoryId =
   | 'foundation'
   | 'kanji-practice'
@@ -123,6 +124,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   initialExamPackageId,
   onNavigateHome,
   learnedKanjiIds = [],
+  userId = 'guest',
 }) => {
   const [primaryNav, setPrimaryNav] = useState<PrimaryNavId>(() =>
     initialBab ? 'materials' : mapLegacyToPrimary(initialPracticeType)
@@ -142,7 +144,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const [examPackageId, setExamPackageId] = useState<string | undefined>(initialExamPackageId);
   const [showAssessment, setShowAssessment] = useState(false);
   const [plannerTasks, setPlannerTasks] = useState<DailyPlannerTask[]>(() =>
-    generateDailyPlannerTasks('guest')
+    generateDailyPlannerTasks(userId)
   );
   const babScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -228,13 +230,14 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     () => computePracticeRecommendations(learnedKanjiIds.length),
     [learnedKanjiIds.length, primaryNav, activeMaterial]
   );
-  const recentKanjiSessions = useMemo(() => loadPracticeSessionHistory().slice(0, 4), [primaryNav]);
-  const srsStats = useMemo(() => getSmartReviewStats(loadSmartReviewStore('guest')), [primaryNav]);
+  const recentKanjiSessions = useMemo(() => loadPracticeSessionHistory().slice(0, 8), [primaryNav]);
+  const srStore = useMemo(() => loadSmartReviewStore(userId), [primaryNav, userId]);
+  const srsStats = useMemo(() => getSmartReviewStats(srStore), [srStore]);
   const mistakeCount = useMemo(() => getSavedMistakes().length, [primaryNav]);
-  const learningProfile = useMemo(() => loadLearningProfile('guest'), [primaryNav, showAssessment]);
+  const learningProfile = useMemo(() => loadLearningProfile(userId), [primaryNav, showAssessment, userId]);
   const unitStates = useMemo(
-    () => computeLearningUnitStates('guest', learnedKanjiIds.length),
-    [learnedKanjiIds.length, primaryNav]
+    () => computeLearningUnitStates(userId, learnedKanjiIds.length),
+    [learnedKanjiIds.length, primaryNav, userId]
   );
 
   const UNIT_STATE_BADGE: Record<UnitProgressState, { label: string; cls: string }> = {
@@ -322,6 +325,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     { id: 'learning-path', label: 'Jalur Belajar', sub: '4 Tahap Terstruktur', icon: Map },
     { id: 'materials', label: 'Latihan Materi', sub: '7 Kategori Materi', icon: Layers },
     { id: 'review', label: 'Review', sub: `${srsStats.dueTodayTotal + mistakeCount} Antrean`, icon: RotateCcw },
+    { id: 'history', label: 'Riwayat', sub: `${recentKanjiSessions.length + srStore.sessions.length} Sesi`, icon: History },
     { id: 'exams', label: 'Persiapan Ujian', sub: 'JLPT & JFT-Basic', icon: Award },
   ];
 
@@ -354,9 +358,9 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         </div>
       </header>
 
-      {/* ── 5-SECTION PRIMARY NAVIGATION ── */}
+      {/* ── PRIMARY NAVIGATION ── */}
       <nav aria-label="Navigasi Utama Practice Center" className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-1.5 shadow-[var(--card-shadow)]">
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
           {PRIMARY_NAV.map((t) => {
             const Icon = t.icon;
             const active = primaryNav === t.id;
@@ -1006,7 +1010,99 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
       {/* ── 4. REVIEW TERPADU (SMART REVIEW + JAWABAN SALAH) ── */}
       {primaryNav === 'review' && (
-        <SmartReviewSection onNavigateHome={onNavigateHome} />
+        <SmartReviewSection
+          userId={userId}
+          onNavigateHome={onNavigateHome}
+          onBackToPractice={() => selectPrimaryNav('overview')}
+        />
+      )}
+
+      {/* ── 5. RIWAYAT AKTIVITAS LATIHAN & REVIEW ── */}
+      {primaryNav === 'history' && (
+        <div className="space-y-6 animate-fade-in">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)]">
+              <span className="text-[11px] text-[var(--text-muted)] block">Sesi Latihan Kanji</span>
+              <strong className="text-xl font-black text-[var(--text-primary)] mt-1 block">{recentKanjiSessions.length}</strong>
+            </div>
+            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)]">
+              <span className="text-[11px] text-[var(--text-muted)] block">Sesi Review SM-2</span>
+              <strong className="text-xl font-black text-[var(--accent)] mt-1 block">{srStore.sessions.length}</strong>
+            </div>
+            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)]">
+              <span className="text-[11px] text-[var(--text-muted)] block">Akurasi Review</span>
+              <strong className="text-xl font-black text-[var(--success)] mt-1 block">{srsStats.accuracy}%</strong>
+            </div>
+            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)]">
+              <span className="text-[11px] text-[var(--text-muted)] block">Jawaban Salah Tersimpan</span>
+              <strong className="text-xl font-black text-[var(--warning)] mt-1 block">{mistakeCount}</strong>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-black text-[var(--text-primary)]">Riwayat Latihan Kanji</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPrimaryNav('materials');
+                    setActiveMaterial('kanji-practice');
+                  }}
+                  className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                >
+                  Buka Latihan Kanji →
+                </button>
+              </div>
+              {recentKanjiSessions.length === 0 ? (
+                <p className="text-xs text-[var(--text-muted)]">Belum ada riwayat sesi latihan Kanji.</p>
+              ) : (
+                <div className="space-y-2">
+                  {recentKanjiSessions.map((s) => (
+                    <div key={s.id} className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-between text-xs">
+                      <div>
+                        <strong className="text-[var(--text-primary)] block">{s.mode}</strong>
+                        <span className="text-[11px] text-[var(--text-muted)]">{s.date.slice(0, 10)} · {s.level}</span>
+                      </div>
+                      <span className="font-black text-[var(--accent)]">{s.score}/{s.total} ({s.accuracy}%)</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-black text-[var(--text-primary)]">Riwayat Sesi Review</h2>
+                <button
+                  type="button"
+                  onClick={() => selectPrimaryNav('review')}
+                  className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer"
+                >
+                  Buka Menu Review →
+                </button>
+              </div>
+              {srStore.sessions.length === 0 ? (
+                <p className="text-xs text-[var(--text-muted)]">Belum ada riwayat sesi review terjadwal.</p>
+              ) : (
+                <div className="space-y-2">
+                  {srStore.sessions.slice(0, 8).map((s) => {
+                    const acc = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+                    return (
+                      <div key={s.id} className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-between text-xs">
+                        <div>
+                          <strong className="text-[var(--text-primary)] uppercase block">{s.category === 'all' ? 'Review Campuran' : `${s.category} Review`}</strong>
+                          <span className="text-[11px] text-[var(--text-muted)]">{s.date.slice(0, 10)} · {s.durationSeconds}s</span>
+                        </div>
+                        <span className="font-black text-[var(--success)]">{s.correct}/{s.total} ({acc}%)</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ── 5. PERSIAPAN UJIAN (JLPT N5–N1 & JFT-BASIC) ── */}

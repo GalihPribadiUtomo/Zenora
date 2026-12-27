@@ -45,7 +45,6 @@ export type MainAppTab =
 interface SidebarProps {
   activeTab: string;
   onNavigateTab: (tab: MainAppTab) => void;
-  onNavigateSmartReview?: () => void;
   onOpenAuth: () => void;
   user: any;
   darkMode?: boolean;
@@ -68,7 +67,6 @@ type GroupId = 'pembelajaran' | 'jlpt-karier' | 'aktivitas';
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onNavigateTab,
-  onNavigateSmartReview,
   darkMode = true,
   onToggleDarkMode,
   themePreference = darkMode ? 'dark' : 'light',
@@ -211,7 +209,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       fallbackTab: 'latihan',
       items: [
         { id: 'latihan', label: 'Latihan', tab: 'latihan' },
-        { id: 'smart-review', label: 'Smart Review', tab: 'latihan', badge: 'SRS' },
         { id: 'ai-planner', label: 'Tutor & Rencana', tab: 'ai-planner' },
         { id: 'interview', label: 'Wawancara AI', tab: 'interview' },
       ],
@@ -343,11 +340,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => {
                       sound.playClick();
                       setMenuQuery('');
-                      if (item.id === 'smart-review' && onNavigateSmartReview) {
-                        onNavigateSmartReview();
-                      } else {
-                        onNavigateTab(item.tab);
-                      }
+                      onNavigateTab(item.tab);
                     }}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left ${
                       active ? activeCategoryClass : inactiveCategoryClass
@@ -446,11 +439,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             aria-current={itemActive ? 'page' : undefined}
                             onClick={() => {
                               sound.playClick();
-                              if (item.id === 'smart-review' && onNavigateSmartReview) {
-                                onNavigateSmartReview();
-                              } else {
-                                onNavigateTab(item.tab);
-                              }
+                              onNavigateTab(item.tab);
                             }}
                             className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer text-left ${
                               itemActive ? activeSubClass : inactiveSubClass

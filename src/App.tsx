@@ -626,10 +626,6 @@ export function App() {
             if (tab === 'latihan') setPracticeType('home');
             setActiveTab(tab);
           }}
-          onNavigateSmartReview={() => {
-            setPracticeType('smart-review');
-            setActiveTab('latihan');
-          }}
           onOpenAuth={() => setAuthOpen(true)}
           user={user}
           darkMode={darkMode}
@@ -673,11 +669,6 @@ export function App() {
                   if (tab === 'kotoba') setSelectedBab(null);
                   if (tab === 'latihan') setPracticeType('home');
                   setActiveTab(tab);
-                }}
-                onNavigateSmartReview={() => {
-                  setMobileDrawerOpen(false);
-                  setPracticeType('smart-review');
-                  setActiveTab('latihan');
                 }}
                 onOpenAuth={() => {
                   setMobileDrawerOpen(false);
@@ -869,6 +860,7 @@ export function App() {
               learnedKanjiIds={stats.learnedKanjiIds}
               onRecordResult={handleRecordQuizResult}
               onNavigateHome={() => setActiveTab('beranda')}
+              userId={user?.id || 'guest'}
             />
           )}
 

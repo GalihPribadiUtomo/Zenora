@@ -407,14 +407,23 @@ test('Smart Review & Spaced Repetition System is consolidated in PracticeSection
   assert.match(srSvc, /getSmartReviewStats/);
 
   const srSec = fs.readFileSync(path.join(root, 'src/components/SmartReviewSection.tsx'), 'utf8');
-  assert.match(srSec, /Smart Review System/);
+  assert.match(srSec, /Review Terjadwal \(SM-2\)/);
+  assert.match(srSec, /Review Campuran/);
+  assert.match(srSec, /Kanji Review/);
+  assert.match(srSec, /Vocabulary Review/);
+  assert.match(srSec, /Grammar Review/);
   assert.match(srSec, /Again/);
   assert.match(srSec, /Hard/);
   assert.match(srSec, /Good/);
   assert.match(srSec, /Easy/);
 
+  const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
+  assert.ok(!sidebar.includes("id: 'smart-review'"), 'Standalone Smart Review sidebar menu must be removed');
+  assert.ok(!sidebar.includes('onNavigateSmartReview'), 'onNavigateSmartReview must be removed from Sidebar');
+
   const practice = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
   assert.match(practice, /SmartReviewSection/);
+  assert.match(practice, /id: 'history'/);
   assert.ok(fs.existsSync(path.join(root, 'supabase_schema_smart_review.sql')));
 });
 

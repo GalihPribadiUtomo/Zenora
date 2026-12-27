@@ -86,9 +86,9 @@ const HELP_TOPICS: Record<string, HelpTopic> = {
   latihan: {
     title: 'Bantuan: Practice Center & Simulasi Ujian',
     summary:
-      'Dilengkapi Latihan Kanji (10 Mode), Tata Bahasa N5–N1, Vocabulary Practice Center, 18 Mode Bab, Dictation, Smart Review (SRS), serta Simulasi JLPT (N5–N1) dan JFT-Basic CBT terpisah.',
+      'Dilengkapi Latihan Kanji (10 Mode), Tata Bahasa N5–N1, Vocabulary Practice Center, 18 Mode Bab, Dictation, Review Terpadu (SM-2), serta Simulasi JLPT (N5–N1) dan JFT-Basic CBT terpisah.',
     tips: [
-      'Jawaban salah otomatis dapat dikirim ke antrean Smart Review untuk diulang terjadwal.',
+      'Jawaban salah otomatis dapat dikirim ke antrean tab Review di menu Latihan untuk diulang terjadwal.',
       'Pada Simulasi JLPT & JFT-Basic, jawaban tersimpan otomatis (autosave) dan timer tahan refresh.',
     ],
   },
