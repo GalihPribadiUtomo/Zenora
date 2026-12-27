@@ -333,30 +333,32 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
 
   return (
     <div className="space-y-4 text-left pb-12 max-w-6xl mx-auto">
-      {/* ── CLEAN PAGE HEADER ── */}
-      <header className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25 bg-[url('/assets/homepage/zenora-hero-japan.jpg')] bg-cover bg-right"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/90 to-[var(--bg-card)]/45"
-        />
-        <div className="relative px-5 py-4 sm:px-7 sm:py-5 space-y-1.5">
-          <div className="flex items-start gap-3">
-            <span className="mt-1 w-1.5 h-7 rounded-full bg-[var(--accent)] shrink-0" />
-            <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
-                Practice Center
-              </h1>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5 max-w-2xl">
-                Pilih jalur belajar, latihan materi per kategori, review terjadwal, atau simulasi ujian JLPT &amp; JFT-Basic dalam alur yang sederhana.
-              </p>
+      {/* ── CLEAN PAGE HEADER (disembunyikan di tab Review agar ringkas) ── */}
+      {primaryNav !== 'review' && (
+        <header className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] shadow-[var(--card-shadow)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-25 bg-[url('/assets/homepage/zenora-hero-japan.jpg')] bg-cover bg-right"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[var(--bg-card)] via-[var(--bg-card)]/90 to-[var(--bg-card)]/45"
+          />
+          <div className="relative px-5 py-4 sm:px-7 sm:py-5 space-y-1.5">
+            <div className="flex items-start gap-3">
+              <span className="mt-1 w-1.5 h-7 rounded-full bg-[var(--accent)] shrink-0" />
+              <div>
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)] font-['Manrope']">
+                  Practice Center
+                </h1>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5 max-w-2xl">
+                  Pilih jalur belajar, latihan materi per kategori, review terjadwal, atau simulasi ujian JLPT &amp; JFT-Basic dalam alur yang sederhana.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* ── PRIMARY NAVIGATION ── */}
       <nav aria-label="Navigasi Utama Practice Center" className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-1.5 shadow-[var(--card-shadow)]">
