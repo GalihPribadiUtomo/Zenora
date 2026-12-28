@@ -178,7 +178,7 @@ export const KanaComparisonDrill: React.FC = () => {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
                   scriptMode === mode
-                    ? 'bg-[var(--primary)] text-white shadow-sm'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 } disabled:opacity-60`}
               >

@@ -596,7 +596,7 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 onClick={() => setSelectedSswSector(sec.id)}
                 className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
                   selectedSswSector === sec.id
-                    ? 'bg-[var(--primary)] text-white shadow-md'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-md'
                     : 'bg-[var(--bg-sidebar)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--primary)]/20'
                 }`}
               >

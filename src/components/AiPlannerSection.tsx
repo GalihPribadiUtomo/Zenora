@@ -157,7 +157,7 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
               }}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === t.id
-                  ? 'bg-[var(--primary)] text-white shadow-sm'
+                  ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
               }`}
             >
@@ -182,7 +182,7 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-sm font-bold cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-sm font-bold cursor-pointer disabled:opacity-60"
             >
               <Send className="w-4 h-4" />
               <span>{loading ? 'Mencari...' : 'Tanya Tutor'}</span>
@@ -251,7 +251,7 @@ export const AiPlannerSection: React.FC<AiPlannerSectionProps> = ({ stats, onNav
                 }}
                 className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
                   scenarioIdx === idx
-                    ? 'bg-[var(--primary)] text-white'
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
                     : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]'
                 }`}
               >

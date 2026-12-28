@@ -234,7 +234,7 @@ export const ChapterVideoSection: React.FC<ChapterVideoSectionProps> = ({ bab })
                   <div
                     className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 text-xs font-black ${
                       isActive
-                        ? 'bg-[var(--primary)] text-white'
+                        ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
                         : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border)]'
                     }`}
                   >

@@ -156,7 +156,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
               type="button"
               disabled={isSubmitting}
               onClick={handleVerifyExistingSession}
-              className="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-white text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
+              className="px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
             >
               Verifikasi Role
             </button>

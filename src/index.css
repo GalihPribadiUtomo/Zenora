@@ -18,23 +18,24 @@
     --bg-header:           #151D27;
     --bg-surface:          #1B2531;
     --bg-card:             #1B2531;
-    --surface-secondary:   #151D27;
+    --bg-secondary:        #18212C;
+    --surface-secondary:   #18212C;
     --bg-elevated:         #222E3B;
     --border:              #354252;
-    --border-subtle:       #263241;
-    --divider:             #263241;
+    --border-subtle:       #2A3645;
+    --divider:             #2A3645;
     --border-glow:         rgba(56, 166, 200, 0.28);
 
     --sidebar-text:        #A5B1BF;
-    --sidebar-muted:       #7D8B9B;
+    --sidebar-muted:       #8E9BA9;
 
     --primary:             #DCE5EF;
     --primary-foreground:  #10151C;
     --primary-hover:       #EDF2F7;
     --primary-deep:        #91A0B1;
-    --primary-soft:        #193B49;
+    --primary-soft:        #193746;
     --secondary:           #91A0B1;
-    --accent-soft:         #193B49;
+    --accent-soft:         #193746;
     --secondary-accent:    #38A6C8;
 
     /* Standardized Semantic & UI Tokens */
@@ -62,8 +63,8 @@
     /* Typography */
     --text-primary:        #EDF2F7;
     --text-secondary:      #A5B1BF;
-    --text-muted:          #7D8B9B;
-    --text-dim:            #7D8B9B;
+    --text-muted:          #8E9BA9;
+    --text-dim:            #8E9BA9;
     --furigana-color:      #38A6C8;
 
     /* Accent (Graphite, Silver, Cyan, Emerald — Zero Purple/Violet/Pink) */
@@ -134,19 +135,20 @@
 
     /* Core Dual-Theme Tokens (Silver Mist) */
     --bg-base:             #F4F6F8;
-    --bg-sidebar:          #EEF1F4;
+    --bg-sidebar:          #FFFFFF;
     --bg-header:           #FFFFFF;
     --bg-surface:          #FFFFFF;
     --bg-card:             #FFFFFF;
+    --bg-secondary:        #EEF1F4;
     --surface-secondary:   #EEF1F4;
     --bg-elevated:         #FFFFFF;
-    --border:              #E0E5EA;
-    --border-subtle:       #E9EDF1;
-    --divider:             #E9EDF1;
+    --border:              #D9E0E7;
+    --border-subtle:       #E4E9EF;
+    --divider:             #E4E9EF;
     --border-glow:         rgba(56, 166, 200, 0.25);
 
     --sidebar-text:        #596575;
-    --sidebar-muted:       #687584;
+    --sidebar-muted:       #596575;
 
     --primary:             #303B49;
     --primary-foreground:  #FFFFFF;
@@ -181,10 +183,10 @@
 
     /* Typography */
     --text-primary:        #202A35;
-    --text-secondary:      #687584;
-    --text-muted:          #687584;
-    --text-dim:            #687584;
-    --furigana-color:      #596575;
+    --text-secondary:      #596575;
+    --text-muted:          #596575;
+    --text-dim:            #596575;
+    --furigana-color:      #267C97;
 
     /* Accent (Graphite, Silver, Cyan, Emerald — Zero Purple/Violet/Pink) */
     --accent-cyan:         #38A6C8;
@@ -306,6 +308,17 @@ body::before {
   transform: translateY(-2px);
   box-shadow: var(--card-hover-shadow);
   border-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ========== SCROLLBAR ========== */

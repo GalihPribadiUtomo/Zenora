@@ -413,7 +413,7 @@ export const AdminMateriManager: React.FC<AdminMateriManagerProps> = ({ onShowTo
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-center gap-2.5">
-                          <span className="w-7 h-7 rounded-lg bg-[var(--primary)] text-white text-xs font-black flex items-center justify-center font-mono">
+                          <span className="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-black flex items-center justify-center font-mono">
                             {item.point}
                           </span>
                           <h4 className="text-base font-bold text-[var(--text-primary)]"><FuriganaText text={item.title} /></h4>

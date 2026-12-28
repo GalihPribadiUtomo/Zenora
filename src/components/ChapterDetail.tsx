@@ -311,7 +311,7 @@ export const ChapterDetail: React.FC<ChapterDetailProps> = ({
               {/* Formula / Format Box */}
               {item.polaFormat && (
                 <div className="p-4 rounded-2xl bg-[var(--bg-sidebar)]/90 border border-[var(--primary)]/35 text-[var(--text-primary)] text-sm sm:text-base font-bold flex flex-wrap items-center gap-2.5">
-                  <span className="px-2.5 py-1 rounded-md bg-[var(--primary)] text-white text-xs uppercase tracking-wider border border-[var(--primary)]/40 shrink-0 font-bold shadow-sm">
+                  <span className="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs uppercase tracking-wider border border-[var(--primary)]/40 shrink-0 font-bold shadow-sm">
                     Pola
                   </span>
                   <span className="japanese-text leading-relaxed text-[var(--text-primary)]"><FuriganaText text={item.polaFormat} /></span>

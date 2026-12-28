@@ -550,7 +550,7 @@ export const AdminAnalyticsDashboard: React.FC<AdminAnalyticsDashboardProps> = (
                   }}
                   className={`px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                     period === opt.id
-                      ? 'bg-[var(--primary)] text-white shadow-xs'
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >

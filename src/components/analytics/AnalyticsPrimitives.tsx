@@ -425,7 +425,7 @@ export const ErrorState: React.FC<{
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--primary)] text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         <span>Muat Ulang</span>
