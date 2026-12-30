@@ -263,7 +263,7 @@ test('AI Interview Simulator provides backend endpoint, curriculum fallback, 6-a
   assert.match(ui, /Laporan Hasil Wawancara/);
 
   const sidebar = fs.readFileSync(path.join(root, 'src/components/homepage/Sidebar.tsx'), 'utf8');
-  assert.match(sidebar, /Wawancara AI/);
+  assert.match(sidebar, /Aktivitas/);
 });
 
 test('AI Tutor endpoint, Interview cloud sync, Kaiwa Shadowing, and Kanji chunk splitting are configured', () => {
@@ -497,7 +497,7 @@ test('Vocabulary Database meets 10,000 unique N5-N1 target with zero duplicates 
 
 test('Practice Center navigation is restructured into 5 primary sections with unified Review and 7 Material categories', () => {
   const practiceSec = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
-  for (const navLabel of ['Ringkasan', 'Jalur Belajar', 'Latihan Materi', 'Review', 'Persiapan Ujian']) {
+  for (const navLabel of ['Ringkasan', 'Pusat Latihan', 'Review', 'Riwayat', 'Persiapan Ujian']) {
     assert.ok(practiceSec.includes(navLabel), `Missing primary nav section: ${navLabel}`);
   }
   for (const catLabel of ['Foundation', 'Kanji', 'Kosakata', 'Grammar', 'Reading', 'Listening', 'Conversation']) {

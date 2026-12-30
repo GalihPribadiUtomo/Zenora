@@ -860,6 +860,7 @@ export function App() {
               learnedKanjiIds={stats.learnedKanjiIds}
               onRecordResult={handleRecordQuizResult}
               onNavigateHome={() => setActiveTab('beranda')}
+              onNavigateToTutor={() => setActiveTab('ai-planner')}
               userId={user?.id || 'guest'}
             />
           )}

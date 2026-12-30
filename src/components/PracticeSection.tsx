@@ -84,11 +84,12 @@ interface PracticeSectionProps {
     | 'smart-review';
   initialExamPackageId?: string;
   onNavigateHome?: () => void;
+  onNavigateToTutor?: () => void;
   learnedKanjiIds?: number[];
   userId?: string;
 }
 
-type PrimaryNavId = 'overview' | 'learning-path' | 'materials' | 'review' | 'history' | 'exams';
+type PrimaryNavId = 'overview' | 'materials' | 'review' | 'history' | 'exams' | 'learning-path';
 type MaterialCategoryId =
   | 'foundation'
   | 'kanji-practice'
@@ -123,6 +124,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   initialPracticeType = 'home',
   initialExamPackageId,
   onNavigateHome,
+  onNavigateToTutor,
   learnedKanjiIds = [],
   userId = 'guest',
 }) => {
@@ -259,7 +261,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   }> = [
     {
       id: 'foundation',
-      title: 'Foundation',
+      title: 'Dasar Bahasa Jepang',
       desc: 'Pengenalan Kana mirip (あ/お, シ/ツ) & latihan dasar Bab 1 untuk membangun fondasi.',
       badge: 'Pemula · N5 Awal',
       goal: 'Membedakan huruf Kana mirip & memahami dasar kalimat Bab 1.',
@@ -268,7 +270,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     {
       id: 'kanji-practice',
       title: 'Kanji',
-      desc: '10 Mode latihan Kanji: Recognition, Reading, Meaning, Writing, Radical, Jukugo & Similar Kanji.',
+      desc: 'Latihan Kanji N5–N1: Recognition, Reading, Meaning, Writing, Radical, Jukugo & Similar Kanji.',
       badge: '10 Mode · N5–N1',
       goal: 'Menguasai bacaan, arti, urutan goresan, dan gabungan kata Kanji.',
       icon: PenTool,
@@ -283,7 +285,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     },
     {
       id: 'grammar-practice',
-      title: 'Grammar',
+      title: 'Tata Bahasa',
       desc: 'Pola tata bahasa N5–N1, latihan partikel & konjugasi, serta dictation & susun kalimat.',
       badge: '3 Metode · N5–N1',
       goal: 'Menyusun kalimat yang tepat secara gramatikal dan konteks.',
@@ -322,8 +324,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { id: 'overview', label: 'Ringkasan', sub: 'Status & Rekomendasi', icon: Compass },
-    { id: 'learning-path', label: 'Jalur Belajar', sub: '4 Tahap Terstruktur', icon: Map },
-    { id: 'materials', label: 'Latihan Materi', sub: '7 Kategori Materi', icon: Layers },
+    { id: 'materials', label: 'Pusat Latihan', sub: '7 Kategori Materi', icon: Layers },
     { id: 'review', label: 'Review', sub: `${srsStats.dueTodayTotal + mistakeCount} Antrean`, icon: RotateCcw },
     { id: 'history', label: 'Riwayat', sub: `${recentKanjiSessions.length + srStore.sessions.length} Sesi`, icon: History },
     { id: 'exams', label: 'Persiapan Ujian', sub: 'JLPT & JFT-Basic', icon: Award },
@@ -360,9 +361,9 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
         </header>
       )}
 
-      {/* ── PRIMARY NAVIGATION ── */}
+      {/* ── PRIMARY NAVIGATION (5 BAGIAN UTAMA) ── */}
       <nav aria-label="Navigasi Utama Practice Center" className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-1.5 shadow-[var(--card-shadow)]">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
           {PRIMARY_NAV.map((t) => {
             const Icon = t.icon;
             const active = primaryNav === t.id;
@@ -534,6 +535,45 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
             </div>
           </div>
 
+          {/* Akses Terintegrasi: Jalur Belajar & Tutor Bahasa Jepang */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <span className="text-xs font-bold text-[var(--text-primary)] block">Jalur Belajar Terstruktur (4 Tahap)</span>
+                <span className="text-[11px] text-[var(--text-secondary)] block truncate">
+                  Tahapan pembelajaran dari fondasi Kana hingga persiapan ujian JLPT.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => selectPrimaryNav('learning-path')}
+                className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] shrink-0 cursor-pointer"
+              >
+                Lihat Jalur
+              </button>
+            </div>
+            {onNavigateToTutor && (
+              <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-[var(--text-primary)] block">Tutor &amp; Rencana Belajar</span>
+                  <span className="text-[11px] text-[var(--text-secondary)] block truncate">
+                    Tanya kosakata/tata bahasa &amp; atur target belajar adaptif harian.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onNavigateToTutor();
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] shrink-0 cursor-pointer"
+                >
+                  Buka Tutor
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="space-y-3">
             <h2 className="text-sm font-black text-[var(--text-primary)]">
               Rekomendasi Latihan Untukmu
@@ -693,12 +733,12 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
           {!activeMaterialMeta ? (
             <div className="space-y-4">
               <div>
-                <h2 className="text-base font-black text-[var(--text-primary)]">Pilih Kategori Materi</h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Pilih kategori di bawah ini, lalu tentukan materi, level, dan metode latihan yang kamu inginkan.
+                <h2 className="text-base sm:text-lg font-black text-[var(--text-primary)]">Pusat Latihan</h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Pilih kategori materi yang ingin dilatih.
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {MATERIAL_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   return (
@@ -706,16 +746,11 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                       key={cat.id}
                       type="button"
                       onClick={() => selectMaterialCategory(cat.id)}
-                      className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-left transition-all cursor-pointer flex flex-col justify-between gap-4 group"
+                      className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-left transition-all cursor-pointer flex flex-col justify-between gap-3 group"
                     >
-                      <div className="space-y-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-[10px] font-bold text-[var(--text-secondary)]">
-                            {cat.badge}
-                          </span>
+                      <div className="space-y-2">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                          <Icon className="w-4.5 h-4.5" />
                         </div>
                         <div>
                           <h3 className="text-sm font-black text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
@@ -752,7 +787,7 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                       onClick={() => setActiveMaterial(null)}
                       className="hover:text-[var(--accent)] cursor-pointer"
                     >
-                      Latihan Materi
+                      Pusat Latihan
                     </button>
                     <ChevronRight className="w-3 h-3" />
                     <span className="text-[var(--accent)] font-bold">{activeMaterialMeta.title}</span>

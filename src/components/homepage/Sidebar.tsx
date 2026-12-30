@@ -62,7 +62,7 @@ interface SidebarProps {
 const SIDEBAR_COLLAPSED_KEY = 'zenora_sidebar_collapsed_v1';
 const SIDEBAR_OPEN_GROUP_KEY = 'zenora_sidebar_open_group_v1';
 
-type GroupId = 'pembelajaran' | 'jlpt-karier' | 'aktivitas';
+type GroupId = 'pembelajaran' | 'jlpt-karier';
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
@@ -89,7 +89,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const getGroupForTab = (tab: string): GroupId | null => {
     if (['kotoba', 'kana', 'kanji', 'grammar'].includes(tab)) return 'pembelajaran';
     if (['skills', 'ssw'].includes(tab)) return 'jlpt-karier';
-    if (['latihan', 'ai-planner', 'interview'].includes(tab)) return 'aktivitas';
     return null;
   };
 
@@ -97,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem(SIDEBAR_OPEN_GROUP_KEY);
       if (saved === 'none') return null;
-      if (saved === 'pembelajaran' || saved === 'jlpt-karier' || saved === 'aktivitas') {
+      if (saved === 'pembelajaran' || saved === 'jlpt-karier') {
         return saved;
       }
     }
@@ -201,23 +200,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: 'ssw', label: 'SSW', tab: 'ssw', badge: 'Tokutei' },
       ],
     },
-    {
-      id: 'aktivitas',
-      label: 'Aktivitas',
-      icon: Play,
-      isActive: isAktivitas,
-      fallbackTab: 'latihan',
-      items: [
-        { id: 'latihan', label: 'Latihan', tab: 'latihan' },
-        { id: 'ai-planner', label: 'Tutor & Rencana', tab: 'ai-planner' },
-        { id: 'interview', label: 'Wawancara AI', tab: 'interview' },
-      ],
-    },
   ];
 
   const searchableNavItems: Array<{ id: string; label: string; group: string; tab: MainAppTab }> = [
     { id: 'beranda', label: 'Beranda', group: 'Utama', tab: 'beranda' },
     ...groups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.label }))),
+    { id: 'aktivitas', label: 'Aktivitas · Pusat Latihan', group: 'Utama', tab: 'latihan' },
     { id: 'analitik', label: 'Analitik', group: 'Utama', tab: 'analitik' },
     { id: 'profil', label: 'Profil', group: 'Akun', tab: 'profil' },
     { id: 'pengaturan', label: 'Pengaturan', group: 'Akun', tab: 'pengaturan' },
@@ -390,13 +378,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div key={group.id} className="space-y-0.5">
                 <button
                   type="button"
-                  data-tour={
-                    group.id === 'pembelajaran'
-                      ? 'nav-pembelajaran'
-                      : group.id === 'aktivitas'
-                      ? 'nav-aktivitas'
-                      : undefined
-                  }
+                  data-tour={group.id === 'pembelajaran' ? 'nav-pembelajaran' : undefined}
                   aria-expanded={isOpen}
                   onClick={() => toggleGroup(group.id, group.fallbackTab)}
                   title={group.label}
@@ -460,6 +442,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </div>
             );
           })}
+
+          <button
+            type="button"
+            data-tour="nav-aktivitas"
+            aria-current={isAktivitas ? 'page' : undefined}
+            onClick={() => {
+              sound.playClick();
+              onNavigateTab('latihan');
+            }}
+            title="Aktivitas"
+            className={`w-full flex items-center ${
+              isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
+            } py-2 rounded-xl font-semibold text-[13px] transition-colors cursor-pointer ${
+              isAktivitas ? activeCategoryClass : inactiveCategoryClass
+            }`}
+          >
+            <Play
+              className={`w-4 h-4 shrink-0 ${
+                isAktivitas ? 'text-[var(--text-primary)]' : 'text-[var(--sidebar-text)]'
+              }`}
+            />
+            {!isCollapsed && <span>Aktivitas</span>}
+          </button>
 
           <button
             type="button"
