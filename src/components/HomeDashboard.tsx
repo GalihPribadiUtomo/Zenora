@@ -21,6 +21,11 @@ import { MidnightFooter } from './homepage/MidnightFooter';
 import { SrsReviewModal } from './SrsReviewModal';
 import { MistakeNotebookModal } from './MistakeNotebookModal';
 import { getDueSrsItems } from '../utils/srsService';
+import {
+  getSmartReviewStats,
+  loadSmartReviewStore,
+  SMART_REVIEW_CHANGED_EVENT,
+} from '../utils/smartReviewService';
 import { getSavedMistakes } from '../utils/exerciseGenerator';
 import { computeGamificationSummary } from '../utils/gamificationEngine';
 import { sound } from '../utils/audio';
@@ -31,6 +36,8 @@ import { getLastVisitedBab, LAST_BAB_CHANGED_EVENT } from '../utils/profileServi
 export interface HomeDashboardProps {
   onNavigate: (tab: 'beranda' | 'kana' | 'kotoba' | 'kanji' | 'ssw' | 'latihan' | 'analitik') => void;
   onNavigateToPlanner?: () => void;
+  onNavigateToReview?: () => void;
+  userId?: string;
   userName?: string;
   onSelectKanji: (kanji: KanjiItem) => void;
   onSelectChapter: (bab: number) => void;
@@ -49,6 +56,8 @@ export interface HomeDashboardProps {
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onNavigate,
   onNavigateToPlanner,
+  onNavigateToReview,
+  userId = 'guest',
   userName,
   onSelectKanji: _onSelectKanji,
   onSelectChapter,
@@ -66,6 +75,18 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [guestBannerDismissed, setGuestBannerDismissed] = useState(false);
   const [lastBab, setLastBab] = useState<number>(() => getLastVisitedBab());
+  const [unifiedReviewDue, setUnifiedReviewDue] = useState<number>(
+    () => getSmartReviewStats(loadSmartReviewStore(userId)).dueTodayTotal
+  );
+
+  useEffect(() => {
+    const syncReviewDue = () => {
+      setUnifiedReviewDue(getSmartReviewStats(loadSmartReviewStore(userId)).dueTodayTotal);
+    };
+    syncReviewDue();
+    window.addEventListener(SMART_REVIEW_CHANGED_EVENT, syncReviewDue);
+    return () => window.removeEventListener(SMART_REVIEW_CHANGED_EVENT, syncReviewDue);
+  }, [userId]);
 
   useEffect(() => {
     const onBabChanged = (e: Event) => {
@@ -81,7 +102,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const totalKanji = TOTAL_KANJI_COUNT; // 3894
   const totalKotoba = TOTAL_KOTOBA_COUNT; // 2910
 
-  const dueSrsCount = stats ? getDueSrsItems(stats).length : 0;
+  const dueSrsCount = onNavigateToReview ? unifiedReviewDue : stats ? getDueSrsItems(stats).length : unifiedReviewDue;
   const savedMistakesCount = getSavedMistakes().length;
   const gamification = stats ? computeGamificationSummary(stats) : null;
 
@@ -238,13 +259,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 type="button"
                 onClick={() => {
                   sound.playClick();
-                  setSrsOpen(true);
+                  if (onNavigateToReview) {
+                    onNavigateToReview();
+                  } else {
+                    setSrsOpen(true);
+                  }
                 }}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface-secondary)] hover:bg-[var(--border)] text-[var(--text-primary)] font-semibold transition-colors cursor-pointer"
-                title="Ulas Kartu SRS Jatuh Tempo"
+                title="Buka Review Terjadwal (SM-2)"
               >
                 <Clock className="w-3 h-3 text-[var(--accent)]" />
-                <span>SRS ({dueSrsCount})</span>
+                <span>Review ({dueSrsCount})</span>
               </button>
               {savedMistakesCount > 0 && (
                 <button

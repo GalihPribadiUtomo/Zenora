@@ -747,6 +747,11 @@ export function App() {
                 setActiveTab(tab);
               }}
               onNavigateToPlanner={() => setActiveTab('ai-planner')}
+              onNavigateToReview={() => {
+                setPracticeType('smart-review');
+                setActiveTab('latihan');
+              }}
+              userId={user?.id || 'guest'}
               userName={profileDisplayName}
               learnedKotobaIds={stats.learnedKotobaIds}
               learnedKanjiIds={stats.learnedKanjiIds}

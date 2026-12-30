@@ -1396,7 +1396,7 @@ export const JlptExamSection: React.FC<JlptExamSectionProps> = ({ onBackToPracti
 
               <button
                 onClick={() => setShowMarkSheetModal(false)}
-                className="w-full py-2.5 rounded-xl bg-black dark:bg-white text-[var(--text-primary)] dark:text-black font-bold text-xs"
+                className="w-full py-2.5 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] font-bold text-xs cursor-pointer"
               >
                 Selesai Mengisi
               </button>

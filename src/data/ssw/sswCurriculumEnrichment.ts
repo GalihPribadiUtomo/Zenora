@@ -98,6 +98,43 @@ function makeExamPrepChapter(params: {
 const ENRICHMENT_BY_SECTOR: Partial<Record<SswSectorId, SectorEnrichmentPack>> = {
   linen_supply: {
     extraChapters: [
+      makeDialogueChapter({
+        id: 'linen_ch3',
+        sectorId: 'linen_supply',
+        chapterNumber: 3,
+        title: 'Komunikasi Pemilahan & Pelaporan Noda Linen',
+        japaneseTitle: '仕分け作業としみ抜きの連絡',
+        explanation: 'Saat menerima linen kotor dari hotel atau rumah sakit, operator harus memisahkan kain bernoda berat (**染み**) dan melaporkan kerusakan kain (**破れ**) kepada pengawas menggunakan pola **「〜てあります」** untuk menyatakan kondisi sudah disiapkan.',
+        terms: [
+          { japanese: '染み抜き', kana: 'しみぬき', romaji: 'shiminuki', indonesian: 'Penghilangan noda membandel' },
+          { japanese: '破れ', kana: 'やぶれ', romaji: 'yabure', indonesian: 'Robekan pada kain linen' },
+          { japanese: '仕分け', kana: 'しわけ', romaji: 'shiwake', indonesian: 'Pemilahan berdasarkan jenis & warna' },
+          { japanese: '検品', kana: 'けんぴん', romaji: 'kenpin', indonesian: 'Pemeriksaan kualitas barang' },
+        ],
+        grammarPattern: {
+          pattern: '〜てあります',
+          meaning: 'Menyatakan suatu kondisi sudah disiapkan sebelumnya',
+          exampleJp: '汚れがひどいシーツは 別のカゴに 分けてあります。',
+          exampleId: 'Seprei yang sangat kotor sudah dipisahkan di keranjang tersendiri.',
+        },
+        commonMistakes: ['Mencampur linen rumah sakit dan linen hotel dalam satu bak cuci yang sama.'],
+        dialogueTitle: 'Melaporkan Linen Bernoda Berat ke Pengawas',
+        scenario: 'Operator menemukan beberapa handuk dengan noda oli di lini pemilahan.',
+        dialogue: [
+          { speaker: '作業員', role: 'Operator', japanese: 'リーダー、このタオルは油汚れがついています。', kana: 'りーだー、このたおるはあぶらよごれがついています。', romaji: 'Rīdā, kono taoru wa abura yogore ga tsuite imasu.', indonesian: 'Ketua tim, handuk ini terkena noda minyak.' },
+          { speaker: 'リーダー', role: 'Ketua Tim', japanese: 'わかりました。染み抜き用のカゴに入れておいてください。', kana: 'わかりました。しみぬきようのかごにいれておいてください。', romaji: 'Wakarimashita. Shiminuki-yō no kago ni irete oite kudasai.', indonesian: 'Baik, tolong masukkan ke keranjang khusus penghilang noda.' },
+        ],
+        takeaway: 'Laporkan noda berat dan robekan sejak tahap pemilahan agar proses pencucian efisien.',
+        question: {
+          id: 'linen_q3',
+          questionNumber: 1,
+          questionText: 'Apa tindakan yang tepat ketika menemukan linen dengan noda minyak membandel saat pemilahan?',
+          options: ['Langsung dilipat', 'Memisahkan ke keranjang khusus 染み抜き dan melapor ke ketua tim', 'Mencampurnya dengan seprei putih bersih', 'Membuangnya tanpa laporan'],
+          correctAnswerIndex: 1,
+          explanation: 'Noda berat harus dipisahkan untuk perlakuan pra-cuci (染み抜き) agar tidak mengotori batch lain.',
+        },
+        agency: 'MHLW',
+      }),
       makeExamPrepChapter({
         id: 'linen_ch4',
         sectorId: 'linen_supply',
@@ -127,6 +164,43 @@ const ENRICHMENT_BY_SECTOR: Partial<Record<SswSectorId, SectorEnrichmentPack>> =
   },
   industrial_manufacturing: {
     extraChapters: [
+      makeDialogueChapter({
+        id: 'indmfg_ch3',
+        sectorId: 'industrial_manufacturing',
+        chapterNumber: 3,
+        title: 'Komunikasi Lini Produksi & Pelaporan Anomali (Ho-Ren-So)',
+        japaneseTitle: '製造ラインの報連相と異常報告',
+        explanation: 'Di pabrik manufaktur, pelaporan cepat saat mesin berbunyi aneh atau ukuran komponen bergeser mencegah cacat massal. Gunakan **「〜かもしれません」** untuk menyampaikan kemungkinan gangguan secara tepat.',
+        terms: [
+          { japanese: '異常音', kana: 'いじょうおん', romaji: 'ijōon', indonesian: 'Suara tidak normal dari mesin' },
+          { japanese: '寸法', kana: 'すんぽう', romaji: 'sunpō', indonesian: 'Dimensi / ukuran komponen' },
+          { japanese: '非常停止', kana: 'ひじょうていし', romaji: 'hijō teishi', indonesian: 'Penghentian darurat mesin' },
+          { japanese: '班長', kana: 'はんちょう', romaji: 'hanchō', indonesian: 'Kepala regu / line leader' },
+        ],
+        grammarPattern: {
+          pattern: '〜かもしれません',
+          meaning: 'Kemungkinan / dugaan situasi teknis',
+          exampleJp: '機械の 調子が 悪いかもしれません。',
+          exampleId: 'Sepertinya kondisi mesin kurang baik.',
+        },
+        commonMistakes: ['Memaksakan mesin tetap berjalan meski terdengar suara abnormal tanpa melapor ke 班長.'],
+        dialogueTitle: 'Melaporkan Penyimpangan Dimensi ke Kepala Regu',
+        scenario: 'Operator menemukan hasil pengukuran jangka sorong sedikit melewati batas toleransi.',
+        dialogue: [
+          { speaker: '作業員', role: 'Operator', japanese: '班長、部品の寸法が少しずれているかもしれません。', kana: 'はんちょう、ぶひんのすんぽうがすこしずれているかもしれません。', romaji: 'Hanchō, buhin no sunpō ga sukoshi zurete iru kamoshiremasen.', indonesian: 'Kepala regu, ukuran komponen sepertinya sedikit bergeser.' },
+          { speaker: '班長', role: 'Kepala Regu', japanese: 'すぐラインを止めて確認しましょう。', kana: 'すぐらいんをとめてかくにんしましょう。', romaji: 'Sugu rain o tomete kakunin shimashō.', indonesian: 'Segera hentikan lini dan mari kita periksa bersama.' },
+        ],
+        takeaway: 'Hentikan lini dan lapor ke 班長 segera saat menemukan indikasi penyimpangan dimensi atau mesin.',
+        question: {
+          id: 'indmfg_q3',
+          questionNumber: 1,
+          questionText: 'Apa yang harus dilakukan operator saat mendengar suara mesin tidak normal (異常音)?',
+          options: ['Mengabaikannya hingga jam istirahat', 'Menghentikan mesin sesuai prosedur dan segera melapor ke 班長', 'Mempercepat putaran mesin', 'Membiarkan operator shift berikutnya'],
+          correctAnswerIndex: 1,
+          explanation: 'Prinsip keselamatan dan mutu manufaktur mewajibkan penghentian aman dan pelaporan segera.',
+        },
+        agency: 'METI',
+      }),
       makeExamPrepChapter({
         id: 'indmfg_ch4',
         sectorId: 'industrial_manufacturing',

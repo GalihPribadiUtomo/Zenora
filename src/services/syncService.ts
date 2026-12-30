@@ -3,6 +3,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { UserStats } from '../types';
 import { loadKotobaCustomData, saveKotobaCustomData } from '../utils/kotobaStorage';
 import { loadAllCustomMateri, saveAllCustomMateri } from '../utils/materiStorage';
+import { pullSmartReviewFromCloud, syncSmartReviewToCloud } from '../utils/smartReviewService';
 
 export interface CloudSyncResult {
   success: boolean;
@@ -119,6 +120,7 @@ export const syncAllToCloud = async (userId: string, stats: UserStats): Promise<
     await syncCustomKotobaToCloud(userId);
     await syncCustomMateriToCloud(userId);
     await syncKanjiPracticeStateToCloud(userId);
+    await syncSmartReviewToCloud(userId);
 
     return true;
   } catch (err) {
@@ -202,6 +204,7 @@ export const pullAndMergeFromCloud = async (userId: string, localStats: UserStat
     await pullCustomKotobaFromCloud(userId);
     await pullCustomMateriFromCloud(userId);
     await pullKanjiPracticeStateFromCloud(userId);
+    await pullSmartReviewFromCloud(userId);
 
     const merged: UserStats = {
       ...localStats,

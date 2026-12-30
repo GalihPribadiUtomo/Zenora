@@ -405,6 +405,11 @@ test('Smart Review & Spaced Repetition System is consolidated in PracticeSection
   assert.match(srSvc, /applySmartReviewSchedule/);
   assert.match(srSvc, /buildDailyReviewQueue/);
   assert.match(srSvc, /getSmartReviewStats/);
+  assert.match(srSvc, /syncSmartReviewToCloud/);
+  assert.match(srSvc, /pullSmartReviewFromCloud/);
+
+  const homeDash = fs.readFileSync(path.join(root, 'src/components/HomeDashboard.tsx'), 'utf8');
+  assert.match(homeDash, /loadSmartReviewStore/);
 
   const srSec = fs.readFileSync(path.join(root, 'src/components/SmartReviewSection.tsx'), 'utf8');
   assert.match(srSec, /Ulangi materi yang telah dipelajari untuk memperkuat pemahaman\./);
@@ -424,6 +429,8 @@ test('Smart Review & Spaced Repetition System is consolidated in PracticeSection
   const practice = fs.readFileSync(path.join(root, 'src/components/PracticeSection.tsx'), 'utf8');
   assert.match(practice, /SmartReviewSection/);
   assert.match(practice, /id: 'history'/);
+  assert.match(practice, /sessionLevel/);
+  assert.match(practice, /sessionCount/);
   assert.ok(fs.existsSync(path.join(root, 'supabase_schema_smart_review.sql')));
 });
 
@@ -589,6 +596,10 @@ test('SSW Center is restructured into 5-section Professional Learning Hub with 1
   assert.match(sswIdx, /LINEN_SUPPLY_SECTOR_DATA/);
   assert.match(sswIdx, /RESOURCE_CIRCULATION_SECTOR_DATA/);
   assert.match(sswIdx, /applySswCurriculumEnrichment/);
+
+  const sswEnrich = fs.readFileSync(path.join(root, 'src/data/ssw/sswCurriculumEnrichment.ts'), 'utf8');
+  assert.match(sswEnrich, /linen_ch3/);
+  assert.match(sswEnrich, /indmfg_ch3/);
 
   const sswMeta = fs.readFileSync(path.join(root, 'src/data/ssw/sswCatalogMeta.ts'), 'utf8');
   assert.match(sswMeta, /computeSswFieldCompleteness/);

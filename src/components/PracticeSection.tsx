@@ -142,6 +142,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
   const [foundationSubTab, setFoundationSubTab] = useState<FoundationSubTab>('kana-drill');
 
   const [activeExerciseBab, setActiveExerciseBab] = useState<number>(initialBab || 1);
+  const [sessionLevel, setSessionLevel] = useState<'ALL' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1'>('ALL');
+  const [sessionCount, setSessionCount] = useState<5 | 10 | 20>(10);
   const [exerciseLesson, setExerciseLesson] = useState<ChapterLesson | null>(null);
   const [examPackageId, setExamPackageId] = useState<string | undefined>(initialExamPackageId);
   const [showAssessment, setShowAssessment] = useState(false);
@@ -807,6 +809,63 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Ganti Kategori</span>
                 </button>
+              </div>
+
+              {/* Konfigurasi Sesi Seragam Pusat Latihan */}
+              <div className="px-4 py-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[var(--text-secondary)] font-semibold">Level:</span>
+                    {(['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'] as const).map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          setSessionLevel(lvl);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-colors ${
+                          sessionLevel === lvl
+                            ? 'bg-[var(--accent)] text-[#10151C]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {lvl === 'ALL' ? 'Semua' : lvl}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[var(--text-secondary)] font-semibold">Jumlah Soal:</span>
+                    {([5, 10, 20] as const).map((cnt) => (
+                      <button
+                        key={cnt}
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          setSessionCount(cnt);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-colors ${
+                          sessionCount === cnt
+                            ? 'bg-[var(--accent)] text-[#10151C]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {cnt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {mistakeCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => selectPrimaryNav('review')}
+                    className="px-3 py-1.5 rounded-xl bg-[var(--warning-bg)] border border-[var(--warning)]/40 text-[var(--warning)] font-bold hover:brightness-110 cursor-pointer"
+                  >
+                    Latih Jawaban Salah ({mistakeCount}) →
+                  </button>
+                )}
               </div>
 
               {/* Material Engines */}

@@ -2,6 +2,7 @@ import { KOTOBA_DATA } from '../data/kotobaData';
 import { KANJI_DATA } from '../data/kanjiData';
 import { GRAMMAR_DATA } from '../data/grammarData';
 import { kanaToRomaji } from './kanaToRomaji';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export type ReviewCategory = 'kanji' | 'vocabulary' | 'grammar';
 export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
@@ -237,8 +238,122 @@ export function saveSmartReviewStore(userId: string, store: SmartReviewStore): v
   try {
     localStorage.setItem(getStorageKey(userId), JSON.stringify(store));
     window.dispatchEvent(new CustomEvent(SMART_REVIEW_CHANGED_EVENT));
+    if (userId && userId !== 'guest') {
+      void syncSmartReviewToCloud(userId);
+    }
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export async function syncSmartReviewToCloud(userId: string): Promise<void> {
+  if (!supabase || !isSupabaseConfigured || !userId || userId === 'guest') return;
+  try {
+    const store = loadSmartReviewStore(userId);
+    await supabase.from('user_review_settings').upsert({
+      user_id: userId,
+      daily_limit: store.dailyLimit,
+      updated_at: new Date().toISOString(),
+    });
+
+    const items = Object.values(store.items);
+    if (items.length > 0) {
+      const itemRows = items.map((it) => ({
+        user_id: userId,
+        source_type: it.sourceType,
+        source_id: it.sourceId,
+        is_priority: it.isPriority,
+      }));
+      const { data: upserted } = await supabase
+        .from('review_items')
+        .upsert(itemRows, { onConflict: 'user_id,source_type,source_id' })
+        .select('id, source_type, source_id');
+
+      if (Array.isArray(upserted) && upserted.length > 0) {
+        const idMap = new Map<string, string>();
+        for (const r of upserted) {
+          idMap.set(`${r.source_type}:${r.source_id}`, r.id);
+        }
+        const scheduleRows = items
+          .map((it) => {
+            const reviewItemId = idMap.get(it.key);
+            if (!reviewItemId) return null;
+            return {
+              review_item_id: reviewItemId,
+              user_id: userId,
+              learning_status: it.learningStatus,
+              difficulty_level: it.difficulty,
+              current_interval_days: Math.max(1, Math.min(180, it.intervalDays)),
+              review_count: it.reviewCount,
+              correct_count: it.correctCount,
+              incorrect_count: it.incorrectCount,
+              last_reviewed_at: it.lastReviewedAt,
+              next_review_at: it.nextReviewAt,
+            };
+          })
+          .filter((r): r is NonNullable<typeof r> => r !== null);
+        if (scheduleRows.length > 0) {
+          await supabase
+            .from('review_schedules')
+            .upsert(scheduleRows, { onConflict: 'review_item_id' });
+        }
+      }
+    }
+  } catch {
+    // Non-fatal if review tables migration is pending
+  }
+}
+
+export async function pullSmartReviewFromCloud(userId: string): Promise<void> {
+  if (!supabase || !isSupabaseConfigured || !userId || userId === 'guest' || typeof window === 'undefined') {
+    return;
+  }
+  try {
+    const store = loadSmartReviewStore(userId);
+    const [{ data: settings }, { data: schedules }] = await Promise.all([
+      supabase.from('user_review_settings').select('daily_limit').eq('user_id', userId).maybeSingle(),
+      supabase
+        .from('review_schedules')
+        .select('learning_status, difficulty_level, current_interval_days, review_count, correct_count, incorrect_count, last_reviewed_at, next_review_at, review_items!inner(source_type, source_id, is_priority)')
+        .eq('user_id', userId),
+    ]);
+
+    let changed = false;
+    if (settings?.daily_limit && Number.isFinite(settings.daily_limit)) {
+      store.dailyLimit = settings.daily_limit;
+      changed = true;
+    }
+
+    if (Array.isArray(schedules)) {
+      for (const row of schedules as Array<any>) {
+        const ref = Array.isArray(row.review_items) ? row.review_items[0] : row.review_items;
+        if (!ref?.source_type || !ref?.source_id) continue;
+        const key = `${ref.source_type}:${ref.source_id}`;
+        const existing = store.items[key];
+        if (existing && (row.review_count || 0) >= existing.reviewCount) {
+          store.items[key] = {
+            ...existing,
+            isPriority: Boolean(ref.is_priority),
+            learningStatus: row.learning_status || existing.learningStatus,
+            difficulty: Number(row.difficulty_level) || existing.difficulty,
+            intervalDays: Number(row.current_interval_days) || existing.intervalDays,
+            reviewCount: Number(row.review_count) || 0,
+            correctCount: Number(row.correct_count) || 0,
+            incorrectCount: Number(row.incorrect_count) || 0,
+            lastReviewedAt: row.last_reviewed_at || null,
+            nextReviewAt: row.next_review_at || existing.nextReviewAt,
+          };
+          changed = true;
+        }
+      }
+    }
+
+    if (changed) {
+      localStorage.setItem(getStorageKey(userId), JSON.stringify(store));
+      window.dispatchEvent(new CustomEvent(SMART_REVIEW_CHANGED_EVENT));
+    }
+  } catch {
+    // Non-fatal if review tables migration is pending
   }
 }
 
