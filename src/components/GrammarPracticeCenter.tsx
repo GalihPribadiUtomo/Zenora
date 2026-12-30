@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -50,14 +50,26 @@ function shuffle<T>(arr: T[]): T[] {
 
 interface GrammarPracticeCenterProps {
   onRecordResult?: (score: number, total: number) => void;
+  defaultLevel?: GrammarLevel | 'ALL';
+  defaultQuestionCount?: number;
 }
 
 export const GrammarPracticeCenter: React.FC<GrammarPracticeCenterProps> = ({
   onRecordResult,
+  defaultLevel,
+  defaultQuestionCount,
 }) => {
   const [selectedMode, setSelectedMode] = useState<GrammarPracticeMode>('recognition');
-  const [selectedLevel, setSelectedLevel] = useState<GrammarLevel | 'ALL'>('ALL');
-  const [questionCount, setQuestionCount] = useState<number>(8);
+  const [selectedLevel, setSelectedLevel] = useState<GrammarLevel | 'ALL'>(defaultLevel || 'ALL');
+  const [questionCount, setQuestionCount] = useState<number>(defaultQuestionCount || 8);
+
+  useEffect(() => {
+    if (defaultLevel) setSelectedLevel(defaultLevel);
+  }, [defaultLevel]);
+
+  useEffect(() => {
+    if (defaultQuestionCount) setQuestionCount(defaultQuestionCount);
+  }, [defaultQuestionCount]);
   const [autoEnqueueWrong, setAutoEnqueueWrong] = useState<boolean>(true);
 
   const [isActive, setIsActive] = useState(false);

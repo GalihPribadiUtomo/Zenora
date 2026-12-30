@@ -926,6 +926,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                 <Suspense fallback={<div className="h-64 rounded-2xl skeleton-shimmer border border-[var(--border)]" />}>
                   <KanjiPracticeCenter
                     learnedKanjiIds={learnedKanjiIds}
+                    defaultLevel={sessionLevel}
+                    defaultQuestionCount={sessionCount}
                     onRecordResult={(s, t) => {
                       if (onRecordResult) onRecordResult(s, t, 'multiple-choice', 'kanji');
                     }}
@@ -936,6 +938,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
               {activeMaterial === 'classic' && (
                 <Suspense fallback={<div className="h-64 rounded-2xl skeleton-shimmer border border-[var(--border)]" />}>
                   <VocabularyPracticeCenter
+                    defaultLevel={sessionLevel}
+                    defaultQuestionCount={sessionCount}
                     onRecordResult={(s, t) => {
                       if (onRecordResult) onRecordResult(s, t, 'multiple-choice', 'kotoba');
                     }}
@@ -985,6 +989,8 @@ export const PracticeSection: React.FC<PracticeSectionProps> = ({
                   {grammarSubTab === 'patterns' && (
                     <Suspense fallback={<div className="h-64 rounded-2xl skeleton-shimmer border border-[var(--border)]" />}>
                       <GrammarPracticeCenter
+                        defaultLevel={sessionLevel}
+                        defaultQuestionCount={sessionCount}
                         onRecordResult={(s, t) => {
                           if (onRecordResult) onRecordResult(s, t, 'multiple-choice', 'kotoba');
                         }}

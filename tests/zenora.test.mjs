@@ -407,6 +407,7 @@ test('Smart Review & Spaced Repetition System is consolidated in PracticeSection
   assert.match(srSvc, /getSmartReviewStats/);
   assert.match(srSvc, /syncSmartReviewToCloud/);
   assert.match(srSvc, /pullSmartReviewFromCloud/);
+  assert.match(srSvc, /review_sessions/);
 
   const homeDash = fs.readFileSync(path.join(root, 'src/components/HomeDashboard.tsx'), 'utf8');
   assert.match(homeDash, /loadSmartReviewStore/);
@@ -561,6 +562,8 @@ test('Kanji Center is restructured into 4 primary tabs with 6 Mastery Dimensions
   }
   assert.match(ks, /loadLastStudiedKanji/);
   assert.match(ks, /KanjiReviewCenter/);
+  assert.match(ks, /studyViewMode/);
+  assert.match(ks, /Tampilkan Arti &amp; Bacaan/);
 
   const kps = fs.readFileSync(path.join(root, 'src/utils/kanjiProgressService.ts'), 'utf8');
   assert.match(kps, /recordKanjiDimensionAttempt/);

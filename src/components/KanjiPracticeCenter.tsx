@@ -48,6 +48,8 @@ const KanjiStrokeViewer = lazy(() =>
 interface KanjiPracticeCenterProps {
   learnedKanjiIds?: number[];
   onRecordResult?: (score: number, total: number) => void;
+  defaultLevel?: JLPTLevel | 'ALL';
+  defaultQuestionCount?: number;
 }
 
 interface QuestionAttempt {
@@ -100,12 +102,22 @@ const PRACTICE_GROUPS: Array<{
 export const KanjiPracticeCenter: React.FC<KanjiPracticeCenterProps> = ({
   learnedKanjiIds = [],
   onRecordResult,
+  defaultLevel,
+  defaultQuestionCount,
 }) => {
   const [selectedGroup, setSelectedGroup] = useState<'kenali' | 'baca' | 'pahami' | 'tulis'>('kenali');
   const [selectedMode, setSelectedMode] = useState<KanjiPracticeMode>('recognition');
-  const [selectedLevel, setSelectedLevel] = useState<JLPTLevel | 'ALL'>('N5');
+  const [selectedLevel, setSelectedLevel] = useState<JLPTLevel | 'ALL'>(defaultLevel || 'N5');
   const [difficultySetting, setDifficultySetting] = useState<DifficultySetting>('auto');
-  const [questionCount, setQuestionCount] = useState<number>(10);
+  const [questionCount, setQuestionCount] = useState<number>(defaultQuestionCount || 10);
+
+  useEffect(() => {
+    if (defaultLevel) setSelectedLevel(defaultLevel);
+  }, [defaultLevel]);
+
+  useEffect(() => {
+    if (defaultQuestionCount) setQuestionCount(defaultQuestionCount);
+  }, [defaultQuestionCount]);
   const [onlyLearned, setOnlyLearned] = useState<boolean>(false);
   const [autoEnqueueWrong, setAutoEnqueueWrong] = useState<boolean>(true);
   const [showHistory, setShowHistory] = useState<boolean>(false);

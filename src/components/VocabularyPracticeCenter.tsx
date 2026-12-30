@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -76,15 +76,27 @@ function shuffle<T>(arr: T[]): T[] {
 
 interface VocabularyPracticeCenterProps {
   onRecordResult?: (score: number, total: number) => void;
+  defaultLevel?: JLPTLevel | 'ALL';
+  defaultQuestionCount?: number;
 }
 
 export const VocabularyPracticeCenter: React.FC<VocabularyPracticeCenterProps> = ({
   onRecordResult,
+  defaultLevel,
+  defaultQuestionCount,
 }) => {
   const [selectedMode, setSelectedMode] = useState<VocabPracticeMode>('jp-to-id');
-  const [selectedLevel, setSelectedLevel] = useState<JLPTLevel | 'ALL'>('N5');
+  const [selectedLevel, setSelectedLevel] = useState<JLPTLevel | 'ALL'>(defaultLevel || 'N5');
   const [selectedTheme, setSelectedTheme] = useState<string>('ALL');
-  const [questionCount, setQuestionCount] = useState<number>(10);
+  const [questionCount, setQuestionCount] = useState<number>(defaultQuestionCount || 10);
+
+  useEffect(() => {
+    if (defaultLevel) setSelectedLevel(defaultLevel);
+  }, [defaultLevel]);
+
+  useEffect(() => {
+    if (defaultQuestionCount) setQuestionCount(defaultQuestionCount);
+  }, [defaultQuestionCount]);
   const [autoEnqueueWrong, setAutoEnqueueWrong] = useState<boolean>(true);
 
   const allVocab: VocabEntry[] = useMemo(() => {

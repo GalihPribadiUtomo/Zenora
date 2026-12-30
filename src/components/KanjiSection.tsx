@@ -13,11 +13,15 @@ import {
   SlidersHorizontal,
   ArrowRight,
   Sparkles,
+  Volume2,
+  LayoutGrid,
+  Layers,
+  Eye,
 } from 'lucide-react';
 import { KANJI_DATA } from '../data/kanjiData';
 import { ADVANCED_KANJI_ITEMS } from '../data/jlptN3toN1Data';
 import { KanjiItem, JLPTLevel, KanjiCategory } from '../types';
-import { sound } from '../utils/audio';
+import { sound, speakJapanese } from '../utils/audio';
 import {
   computeKanjiMasteryState,
   getKanjiProgressSummary,
@@ -61,6 +65,9 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [kanjiFontStyle, setKanjiFontStyle] = useState<'klee' | 'serif' | 'sans'>('klee');
+  const [studyViewMode, setStudyViewMode] = useState<'grid' | 'flashcard'>('grid');
+  const [flashcardIdx, setFlashcardIdx] = useState<number>(0);
+  const [flashcardFlipped, setFlashcardFlipped] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [expandedKanji, setExpandedKanji] = useState<KanjiItem[]>([]);
   const PAGE_SIZE = 60;
@@ -258,6 +265,8 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
 
   useEffect(() => {
     setCurrentPage(1);
+    setFlashcardIdx(0);
+    setFlashcardFlipped(false);
   }, [selectedLevel, selectedCategory, selectedBab, strokeFilter, statusFilter, searchQuery, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredKanji.length / PAGE_SIZE));
@@ -530,7 +539,40 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 ))}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center p-0.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setStudyViewMode('grid');
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                      studyViewMode === 'grid'
+                        ? 'bg-[var(--accent)] text-[#10151C]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span>Grid</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setStudyViewMode('flashcard');
+                    }}
+                    className={`px-2.5 py-1 rounded-md text-xs font-bold inline-flex items-center gap-1 cursor-pointer ${
+                      studyViewMode === 'flashcard'
+                        ? 'bg-[var(--accent)] text-[#10151C]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Flashcard</span>
+                  </button>
+                </div>
+
                 <select
                   aria-label="Urutkan Kanji"
                   value={sortBy}
@@ -643,7 +685,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
             )}
           </div>
 
-          {/* Kanji Grid */}
+          {/* Kanji Grid or Flashcard Mode */}
           {pagedKanji.length === 0 ? (
             <div className="p-10 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] text-center space-y-3">
               <p className="text-sm font-bold text-[var(--text-primary)]">Tidak ada Kanji yang cocok dengan filter</p>
@@ -662,13 +704,169 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                 Reset Filter
               </button>
             </div>
+          ) : studyViewMode === 'flashcard' ? (
+            (() => {
+              const safeIdx = Math.min(flashcardIdx, filteredKanji.length - 1);
+              const card = filteredKanji[safeIdx];
+              const isCardLearned = learnedKanjiIds.includes(card.id);
+              const audioReading = card.kunyomi && card.kunyomi !== '—' ? card.kunyomi : card.onyomi;
+              return (
+                <div className="max-w-2xl mx-auto space-y-4">
+                  <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                    <span>
+                      Kartu <strong className="text-[var(--text-primary)]">{safeIdx + 1}</strong> dari{' '}
+                      <strong className="text-[var(--text-primary)]">{filteredKanji.length}</strong>
+                    </span>
+                    <span>
+                      {filteredKanji.filter((k) => learnedKanjiIds.includes(k.id)).length} / {filteredKanji.length} dipelajari
+                    </span>
+                  </div>
+
+                  <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] shadow-[var(--card-shadow)] space-y-6 text-center">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-bold">
+                        {card.jlpt} · {card.strokeCount} Goresan
+                      </span>
+                      <span className="text-[var(--text-muted)]">{card.category}</span>
+                    </div>
+
+                    <div className="py-4 space-y-3">
+                      <span
+                        className={`text-7xl sm:text-8xl ${
+                          kanjiFontStyle === 'klee'
+                            ? 'kanji-font-klee font-semibold'
+                            : kanjiFontStyle === 'serif'
+                            ? 'kanji-font-serif font-bold'
+                            : 'kanji-font-sans font-bold'
+                        } text-[var(--text-primary)] inline-block leading-none`}
+                      >
+                        {card.kanji}
+                      </span>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => speakJapanese(audioReading || card.kanji)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--accent)] cursor-pointer"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                          <span>Putar Pelafalan</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {!flashcardFlipped ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playClick();
+                          setFlashcardFlipped(true);
+                        }}
+                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black inline-flex items-center gap-2 cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>Tampilkan Arti &amp; Bacaan</span>
+                      </button>
+                    ) : (
+                      <div className="pt-4 border-t border-[var(--border)] space-y-4 text-left">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                          <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]">
+                            <span className="text-[10px] font-bold uppercase text-[var(--accent)] block">Arti</span>
+                            <strong className="text-sm text-[var(--text-primary)] block mt-0.5">{card.meaning}</strong>
+                            {card.meaningEn && <span className="text-[var(--text-secondary)]">{card.meaningEn}</span>}
+                          </div>
+                          <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1">
+                            <span className="text-[10px] font-bold uppercase text-[var(--accent)] block">Bacaan</span>
+                            <p className="text-[var(--text-primary)] font-semibold">音 On: {card.onyomi || '—'}</p>
+                            <p className="text-[var(--text-secondary)] font-semibold">訓 Kun: {card.kunyomi || '—'}</p>
+                          </div>
+                        </div>
+
+                        {card.examples && card.examples[0] && (() => {
+                          const ex0 = card.examples[0];
+                          return (
+                            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+                              <div>
+                                <strong className="text-[var(--text-primary)]">{ex0.word}</strong>{' '}
+                                <span className="text-[var(--accent)]">({ex0.reading})</span>
+                                <span className="text-[var(--text-secondary)]"> — {ex0.meaning}</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => speakJapanese(ex0.reading || ex0.word)}
+                                className="p-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--accent)] cursor-pointer shrink-0"
+                                title="Putar contoh kata"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+
+                    <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        disabled={safeIdx <= 0}
+                        onClick={() => {
+                          setFlashcardIdx((i) => Math.max(0, i - 1));
+                          setFlashcardFlipped(false);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+                      >
+                        ← Sebelumnya
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openKanjiDetail(card, filteredKanji)}
+                          className="px-3.5 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+                        >
+                          Detail &amp; Goresan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onToggleLearned(card.id);
+                            if (!isCardLearned) sound.playCorrect();
+                          }}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
+                            isCardLearned
+                              ? 'bg-[var(--success-bg)] text-[var(--success)] border border-[var(--success-border)]'
+                              : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{isCardLearned ? 'Sudah Dipelajari' : 'Tandai Dipelajari'}</span>
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={safeIdx >= filteredKanji.length - 1}
+                        onClick={() => {
+                          setFlashcardIdx((i) => Math.min(filteredKanji.length - 1, i + 1));
+                          setFlashcardFlipped(false);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] text-xs font-black disabled:opacity-40 cursor-pointer"
+                      >
+                        Berikutnya →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
               {pagedKanji.map((kanji) => {
                 const isLearned = learnedKanjiIds.includes(kanji.id);
                 const pEntry = progressMap[kanji.id];
                 const mastery = computeKanjiMasteryState(pEntry);
-                const primaryReading = kanji.onyomi && kanji.onyomi !== '—' ? kanji.onyomi : kanji.kunyomi || kanji.reading;
+                const onRead = kanji.onyomi && kanji.onyomi !== '—' ? kanji.onyomi : '';
+                const kunRead = kanji.kunyomi && kanji.kunyomi !== '—' ? kanji.kunyomi : '';
+                const primaryReading = onRead || kunRead || kanji.reading;
 
                 return (
                   <div
@@ -708,25 +906,38 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
                       <p className="text-[11px] text-[var(--text-secondary)] truncate">{primaryReading}</p>
                     </div>
 
-                    <div className="mt-2.5 pt-2 border-t border-[var(--border)] flex items-center justify-between">
+                    <div className="mt-2.5 pt-2 border-t border-[var(--border)] flex items-center justify-between gap-1">
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--accent)]">
                         <PenTool className="w-3 h-3" />
                         <span>Detail</span>
                       </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleLearned(kanji.id);
-                          if (!isLearned) sound.playCorrect();
-                        }}
-                        className={`p-1 rounded-md cursor-pointer ${
-                          isLearned ? 'text-[var(--success)]' : 'text-[var(--text-muted)]/50 hover:text-[var(--success)]'
-                        }`}
-                        title={isLearned ? 'Sudah dipelajari' : 'Tandai dipelajari'}
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            speakJapanese(kunRead || onRead || kanji.kanji);
+                          }}
+                          className="p-1 rounded-md text-[var(--text-secondary)] hover:text-[var(--accent)] cursor-pointer"
+                          title="Putar pelafalan Kanji"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleLearned(kanji.id);
+                            if (!isLearned) sound.playCorrect();
+                          }}
+                          className={`p-1 rounded-md cursor-pointer ${
+                            isLearned ? 'text-[var(--success)]' : 'text-[var(--text-muted)]/50 hover:text-[var(--success)]'
+                          }`}
+                          title={isLearned ? 'Sudah dipelajari' : 'Tandai dipelajari'}
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -735,7 +946,7 @@ export const KanjiSection: React.FC<KanjiSectionProps> = ({
           )}
 
           {/* Pagination */}
-          {filteredKanji.length > PAGE_SIZE && (
+          {studyViewMode === 'grid' && filteredKanji.length > PAGE_SIZE && (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <span className="text-xs text-[var(--text-secondary)]">
                 Halaman <strong className="text-[var(--text-primary)]">{safePage}</strong> dari{' '}

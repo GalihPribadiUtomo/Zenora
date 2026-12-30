@@ -299,6 +299,36 @@ export async function syncSmartReviewToCloud(userId: string): Promise<void> {
         }
       }
     }
+
+    if (store.sessions.length > 0) {
+      const { data: existingSessions } = await supabase
+        .from('review_sessions')
+        .select('completed_at, category_filter, total_items')
+        .eq('user_id', userId)
+        .limit(40);
+
+      const existingKeys = new Set(
+        (existingSessions || []).map(
+          (r: any) => `${String(r.completed_at || '').slice(0, 19)}|${r.category_filter}|${r.total_items}`
+        )
+      );
+
+      const newSessions = store.sessions
+        .filter((s) => !existingKeys.has(`${s.date.slice(0, 19)}|${s.category}|${s.total}`))
+        .map((s) => ({
+          user_id: userId,
+          category_filter: s.category,
+          total_items: s.total,
+          correct_items: s.correct,
+          incorrect_items: s.incorrect,
+          duration_seconds: s.durationSeconds,
+          completed_at: s.date,
+        }));
+
+      if (newSessions.length > 0) {
+        await supabase.from('review_sessions').insert(newSessions);
+      }
+    }
   } catch {
     // Non-fatal if review tables migration is pending
   }
@@ -310,12 +340,18 @@ export async function pullSmartReviewFromCloud(userId: string): Promise<void> {
   }
   try {
     const store = loadSmartReviewStore(userId);
-    const [{ data: settings }, { data: schedules }] = await Promise.all([
+    const [{ data: settings }, { data: schedules }, { data: cloudSessions }] = await Promise.all([
       supabase.from('user_review_settings').select('daily_limit').eq('user_id', userId).maybeSingle(),
       supabase
         .from('review_schedules')
         .select('learning_status, difficulty_level, current_interval_days, review_count, correct_count, incorrect_count, last_reviewed_at, next_review_at, review_items!inner(source_type, source_id, is_priority)')
         .eq('user_id', userId),
+      supabase
+        .from('review_sessions')
+        .select('id, category_filter, total_items, correct_items, incorrect_items, duration_seconds, completed_at')
+        .eq('user_id', userId)
+        .order('completed_at', { ascending: false })
+        .limit(40),
     ]);
 
     let changed = false;
@@ -346,6 +382,35 @@ export async function pullSmartReviewFromCloud(userId: string): Promise<void> {
           changed = true;
         }
       }
+    }
+
+    if (Array.isArray(cloudSessions) && cloudSessions.length > 0) {
+      const seenSess = new Set(
+        store.sessions.map((s) => `${s.date.slice(0, 19)}|${s.category}|${s.total}`)
+      );
+      for (const cs of cloudSessions as Array<any>) {
+        const dateIso = cs.completed_at || new Date().toISOString();
+        const cat = cs.category_filter || 'all';
+        const total = Number(cs.total_items) || 0;
+        const sig = `${String(dateIso).slice(0, 19)}|${cat}|${total}`;
+        if (!seenSess.has(sig)) {
+          seenSess.add(sig);
+          store.sessions.push({
+            id: `sr-cloud-${cs.id}`,
+            date: dateIso,
+            category: cat,
+            total,
+            correct: Number(cs.correct_items) || 0,
+            incorrect: Number(cs.incorrect_items) || 0,
+            durationSeconds: Number(cs.duration_seconds) || 1,
+          });
+          const dayKey = String(dateIso).slice(0, 10);
+          store.dailyActivity[dayKey] = Math.max(store.dailyActivity[dayKey] || 0, total);
+          changed = true;
+        }
+      }
+      store.sessions.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+      store.sessions = store.sessions.slice(0, 40);
     }
 
     if (changed) {

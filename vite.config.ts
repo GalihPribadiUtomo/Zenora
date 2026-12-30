@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -20,6 +21,12 @@ export default defineConfig({
           }
           if (id.includes('kanjivg') || id.includes('kanji-data')) {
             return 'data-kanjivg';
+          }
+          if (id.includes('/src/data/ssw/') || id.includes('\\src\\data\\ssw\\')) {
+            return 'data-ssw';
+          }
+          if (id.includes('/src/data/materi/') || id.includes('\\src\\data\\materi\\')) {
+            return 'data-materi';
           }
           if (id.includes('/src/data/kotobaData') || id.includes('\\src\\data\\kotobaData')) {
             return 'data-kotoba';
