@@ -407,7 +407,7 @@ test('Smart Review & Spaced Repetition System is consolidated in PracticeSection
   assert.match(srSvc, /getSmartReviewStats/);
 
   const srSec = fs.readFileSync(path.join(root, 'src/components/SmartReviewSection.tsx'), 'utf8');
-  assert.match(srSec, /Ulangi materi untuk memperkuat ingatanmu\./);
+  assert.match(srSec, /Ulangi materi yang telah dipelajari untuk memperkuat pemahaman\./);
   assert.match(srSec, /Review Campuran/);
   assert.match(srSec, /Kanji Review/);
   assert.match(srSec, /Vocabulary Review/);

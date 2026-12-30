@@ -598,19 +598,19 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
   // DASHBOARD / MANAGE / ANALYTICS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   return (
-    <div className="space-y-4 pb-8 max-w-6xl mx-auto text-left">
-      {/* A. Header Review + Navigasi Sederhana */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-5 pb-10 max-w-5xl mx-auto text-left">
+      {/* 1. Header Review & Tab Navigasi Sederhana */}
+      <div className="space-y-3 border-b border-[var(--border)]">
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] font-['Manrope']">
             Review
           </h2>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
-            Ulangi materi untuk memperkuat ingatanmu.
+            Ulangi materi yang telah dipelajari untuk memperkuat pemahaman.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]">
+        <nav aria-label="Navigasi Review" className="flex flex-wrap gap-5 -mb-px">
           {(
             [
               { id: 'dashboard', label: 'Review Hari Ini' },
@@ -619,64 +619,59 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
               { id: 'unmastered', label: `Belum Dikuasai (${unmasteredItems.length})` },
               { id: 'analytics', label: 'Riwayat Review' },
             ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                if (t.id === 'mistakes') refreshMistakes();
-                setViewTab(t.id);
-              }}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
-                viewTab === t.id
-                  ? 'bg-[var(--accent)] text-[#10151C]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+          ).map((t) => {
+            const active = viewTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  if (t.id === 'mistakes') refreshMistakes();
+                  setViewTab(t.id);
+                }}
+                className={`pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[var(--accent)] text-[var(--text-primary)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {viewTab === 'dashboard' && (
-        <div className="space-y-4">
-          {/* B. Ringkasan Statistik (4 Kartu Ringkas) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="space-y-5">
+          {/* 2. Ringkasan Progres Terintegrasi */}
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-subtle)]">
             {[
-              { label: 'Jatuh Tempo', value: stats.dueTodayTotal, icon: Repeat, cls: 'text-[var(--accent)]' },
-              { label: 'Terlambat', value: stats.overdueCount, icon: Clock, cls: 'text-[var(--warning)]' },
-              { label: 'Selesai Hari Ini', value: stats.completedToday, icon: CheckCircle2, cls: 'text-[var(--success)]' },
-              { label: 'Akurasi', value: `${stats.accuracy}%`, icon: BarChart3, cls: 'text-[var(--accent)]' },
-            ].map((c) => {
-              const Icon = c.icon;
-              return (
-                <div
-                  key={c.label}
-                  className="px-4 py-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] flex items-center justify-between gap-3 min-w-0"
-                >
-                  <div className="min-w-0">
-                    <span className="text-[11px] text-[var(--text-muted)] block truncate">{c.label}</span>
-                    <strong className={`text-xl font-black block leading-tight mt-0.5 ${c.cls}`}>{c.value}</strong>
-                  </div>
-                  <span className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                    <Icon className={`w-4 h-4 ${c.cls}`} />
-                  </span>
-                </div>
-              );
-            })}
+              { label: 'Jatuh Tempo', value: stats.dueTodayTotal, cls: 'text-[var(--accent)]' },
+              { label: 'Terlambat', value: stats.overdueCount, cls: 'text-[var(--warning)]' },
+              { label: 'Selesai Hari Ini', value: stats.completedToday, cls: 'text-[var(--success)]' },
+              { label: 'Akurasi', value: `${stats.accuracy}%`, cls: 'text-[var(--text-primary)]' },
+            ].map((c) => (
+              <div key={c.label} className="px-5 py-3.5 min-w-0">
+                <span className="text-[11px] font-medium text-[var(--text-secondary)] block truncate">
+                  {c.label}
+                </span>
+                <strong className={`text-2xl font-extrabold tabular-nums block mt-0.5 ${c.cls}`}>
+                  {c.value}
+                </strong>
+              </div>
+            ))}
           </div>
 
-          {/* C. Review Hari Ini */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-                <Repeat className="w-4 h-4 text-[var(--accent)]" />
-                <span>Review Hari Ini</span>
+          {/* 3. Area Mulai Review (Fokus Utama) */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                Review Hari Ini
               </h3>
-              <p className="text-xs text-[var(--text-secondary)]">
-                {stats.dueTodayTotal} materi jatuh tempo ({stats.overdueCount} terlambat) siap diulang.
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                {stats.dueTodayTotal} materi perlu diulang ({stats.overdueCount} prioritas terlambat).
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 text-xs">
@@ -686,11 +681,11 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
                 onChange={(e) =>
                   updateStore((prev) => ({ ...prev, dailyLimit: Number(e.target.value) }))
                 }
-                className="px-3 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-primary)] font-bold"
+                className="px-3 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-primary)] font-semibold"
               >
                 {[10, 20, 30, 50].map((n) => (
                   <option key={n} value={n}>
-                    {n} materi/sesi
+                    {n} materi / sesi
                   </option>
                 ))}
               </select>
@@ -698,25 +693,24 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
                 type="button"
                 disabled={buildDailyReviewQueue(store, 'all').length === 0}
                 onClick={() => startReviewSession('all')}
-                className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[#10151C] font-black inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:brightness-110 text-[#10151C] text-xs sm:text-sm font-bold inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer transition-all"
               >
-                <Play className="w-3.5 h-3.5 fill-current" />
+                <Play className="w-4 h-4 fill-current" />
                 <span>Mulai Review</span>
               </button>
             </div>
           </div>
 
-          {/* D. Kategori Review (4 Card Seragam) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* 4. Kategori Review (Daftar Compact & Bersih) */}
+          <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] divide-y divide-[var(--border-subtle)] overflow-hidden">
             {(
               [
-                { id: 'all', title: 'Review Campuran', icon: Sparkles },
-                { id: 'kanji', title: 'Kanji Review', icon: Layers },
-                { id: 'vocabulary', title: 'Vocabulary Review', icon: Languages },
-                { id: 'grammar', title: 'Grammar Review', icon: BookOpen },
+                { id: 'all', title: 'Review Campuran' },
+                { id: 'kanji', title: 'Kanji Review' },
+                { id: 'vocabulary', title: 'Vocabulary Review' },
+                { id: 'grammar', title: 'Grammar Review' },
               ] as const
             ).map((cat) => {
-              const Icon = cat.icon;
               const qLen = buildDailyReviewQueue(store, cat.id).length;
               const allCat = Object.values(store.items).filter(
                 (i) => cat.id === 'all' || i.sourceType === cat.id
@@ -729,102 +723,79 @@ export const SmartReviewSection: React.FC<SmartReviewSectionProps> = ({
                   type="button"
                   disabled={qLen === 0}
                   onClick={() => startReviewSession(cat.id)}
-                  className="p-4 rounded-2xl bg-[var(--bg-surface)] hover:border-[var(--accent)]/60 border border-[var(--border)] text-left flex flex-col justify-between gap-3 disabled:opacity-50 cursor-pointer transition-colors"
+                  className="w-full px-5 py-3.5 hover:bg-[var(--bg-elevated)]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left disabled:opacity-50 cursor-pointer transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <span className="text-[11px] font-mono font-bold text-[var(--accent)]">
+                  <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0">
+                    <span className="text-sm font-bold text-[var(--text-primary)]">{cat.title}</span>
+                    <span className="text-xs font-mono font-semibold text-[var(--accent)]">
                       {qLen} perlu diulang
                     </span>
                   </div>
-                  <span className="text-sm font-bold text-[var(--text-primary)] block">{cat.title}</span>
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
-                      <span>Penguasaan {masteredCat}/{allCat.length}</span>
-                      <span>{pct}%</span>
+
+                  <div className="flex items-center justify-between sm:justify-end gap-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-24 sm:w-32 h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+                        <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
+                      </div>
+                      <span className="text-xs font-mono text-[var(--text-secondary)] w-20 text-right">
+                        {masteredCat}/{allCat.length} ({pct}%)
+                      </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
-                      <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
-                    </div>
+                    <span className="text-xs font-bold text-[var(--accent)] shrink-0">
+                      Mulai →
+                    </span>
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* E. Riwayat Aktivitas 7 Hari Terakhir */}
+          {/* 5. Aktivitas Review 7 Hari Terakhir (Minimalis) */}
           {(() => {
             const totalWeek = stats.weeklyActivity.reduce((s, d) => s + d.count, 0);
             const activeDays = stats.weeklyActivity.filter((d) => d.count > 0).length;
             const maxDay = Math.max(1, ...stats.weeklyActivity.map((x) => x.count));
             return (
-              <div className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                      <Flame className="w-4 h-4 text-[var(--warning)]" />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">
-                        Aktivitas Review 7 Hari Terakhir
-                      </h3>
-                      <p className="text-[11px] text-[var(--text-secondary)]">
-                        Konsistensi ulasan harian dalam seminggu terakhir
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)]">
-                      Total: <strong className="text-[var(--text-primary)]">{totalWeek}</strong> materi
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)]">
-                      Aktif: <strong className="text-[var(--accent)]">{activeDays}/7</strong> hari
-                    </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] font-semibold text-[var(--text-secondary)]">
-                      Streak: <strong className="text-[var(--warning)]">{stats.streakDays}</strong> hari
-                    </span>
-                  </div>
+              <div className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                    Aktivitas Review 7 Hari Terakhir
+                  </h3>
+                  <span className="text-xs text-[var(--text-secondary)]">
+                    {totalWeek} selesai · {activeDays}/7 hari aktif
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-7 gap-2">
+                <div className="grid grid-cols-7 gap-2 items-end pt-1">
                   {stats.weeklyActivity.map((d, idx) => {
                     const isToday = idx === stats.weeklyActivity.length - 1;
-                    const h = d.count === 0 ? 6 : Math.max(14, Math.round((d.count / maxDay) * 52));
+                    const h = d.count === 0 ? 4 : Math.max(12, Math.round((d.count / maxDay) * 44));
                     return (
-                      <div
-                        key={d.date}
-                        className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 min-w-0 transition-colors ${
-                          isToday
-                            ? 'bg-[var(--accent-soft)]/40 border-[var(--accent)]/40'
-                            : 'bg-[var(--bg-elevated)]/60 border-[var(--border)]'
-                        }`}
-                      >
+                      <div key={d.date} className="flex flex-col items-center gap-1.5 min-w-0">
                         <span
-                          className={`text-[11px] font-mono font-bold leading-none ${
-                            d.count > 0 ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                          className={`text-[11px] font-mono leading-none ${
+                            d.count > 0 ? 'font-bold text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                           }`}
                         >
                           {d.count}
                         </span>
-                        <div className="h-14 w-full flex items-end justify-center">
+                        <div className="h-11 w-full flex items-end justify-center">
                           <div
-                            className={`w-full max-w-[24px] rounded-t-md transition-all ${
-                              d.count > 0 ? 'bg-[var(--accent)]' : 'bg-[var(--border)]/60'
+                            className={`w-6 rounded-t-md transition-all ${
+                              d.count > 0
+                                ? 'bg-[var(--accent)]'
+                                : 'bg-[var(--bg-elevated)] border border-[var(--border-subtle)]'
                             }`}
                             style={{ height: `${h}px` }}
                           />
                         </div>
-                        <div className="flex items-center gap-1">
-                          <span
-                            className={`text-[10px] font-bold leading-none ${
-                              isToday ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
-                            }`}
-                          >
-                            {d.label}
-                          </span>
-                        </div>
+                        <span
+                          className={`text-[11px] leading-none ${
+                            isToday ? 'font-bold text-[var(--accent)]' : 'text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {d.label}
+                        </span>
                       </div>
                     );
                   })}
