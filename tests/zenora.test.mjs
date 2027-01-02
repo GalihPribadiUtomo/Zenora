@@ -610,6 +610,12 @@ test('SSW Center is restructured into 5-section Professional Learning Hub with 1
   assert.match(sswVideo, /requires_login_or_permission/);
   assert.match(sswSec, /getVideosForChapter/);
 
+  const sswLib = fs.readFileSync(path.join(root, 'src/data/ssw/sswResourceLibrary.ts'), 'utf8');
+  assert.match(sswLib, /SSW_RESOURCE_LIBRARY/);
+  assert.match(sswLib, /IRODORI/);
+  assert.match(sswLib, /VERIFIED OFFICIAL/);
+  assert.match(sswSec, /getResourcesForField/);
+
   const sswMeta = fs.readFileSync(path.join(root, 'src/data/ssw/sswCatalogMeta.ts'), 'utf8');
   assert.match(sswMeta, /computeSswFieldCompleteness/);
   assert.match(sswMeta, /SSW_CURRICULUM_LEVEL_META/);

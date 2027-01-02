@@ -43,6 +43,11 @@ import {
   SSW_GROUP_LABELS,
 } from '../data/ssw/sswCatalogMeta';
 import { getSourceMetaById, getVideosForChapter } from '../data/ssw/sswVideoReferences';
+import {
+  getFieldSpecificResources,
+  getResourcesForField,
+  getResourceVerificationSummary,
+} from '../data/ssw/sswResourceLibrary';
 import { SswContentRenderer } from './SswContentRenderer';
 import { SswVisualLearning } from './SswVisualLearning';
 import { FuriganaText } from './FuriganaText';
@@ -107,6 +112,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [vocabSearch, setVocabSearch] = useState('');
   const [videoQuizAnswers, setVideoQuizAnswers] = useState<Record<string, number>>({});
+  const [showResourcePanel, setShowResourcePanel] = useState(false);
 
   const toggleVideoCompleted = (videoId: string) => {
     sound.playCorrect();
@@ -896,6 +902,61 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                   </div>
 
                   <SswVisualLearning sector={sec} />
+
+                  {/* Direktori Sumber Belajar Resmi & Lisensi Bidang */}
+                  {(() => {
+                    const fieldRes = getFieldSpecificResources(sec.id);
+                    return (
+                      <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h3 className="text-sm font-black text-[var(--text-primary)]">
+                              Sumber Resmi &amp; Buku Teks Bidang ({fieldRes.length})
+                            </h3>
+                            <p className="text-xs text-[var(--text-secondary)]">
+                              Tautan terverifikasi ke kementerian Jepang, lembaga ujian, dan portal resmi.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                          {fieldRes.map((res) => (
+                            <div key={res.id} className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-1.5">
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <span
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                    res.verificationStatus === 'VERIFIED OFFICIAL'
+                                      ? 'bg-[var(--success-bg)] text-[var(--success)]'
+                                      : res.verificationStatus === 'NOT FOUND'
+                                      ? 'bg-[var(--warning-bg)] text-[var(--warning)]'
+                                      : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                                  }`}
+                                >
+                                  {res.verificationStatus}
+                                </span>
+                                <span className="text-[10px] text-[var(--text-muted)]">{res.language}</span>
+                              </div>
+                              <strong className="text-[var(--text-primary)] block">{res.title}</strong>
+                              <p className="text-[11px] text-[var(--text-secondary)]">{res.organization} · {res.notes}</p>
+                              <div className="flex items-center justify-between pt-1">
+                                <span className="text-[10px] text-[var(--text-muted)] truncate">{res.licenseInfo}</span>
+                                {res.verificationStatus !== 'NOT FOUND' && (
+                                  <a
+                                    href={res.originalUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[11px] font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 shrink-0"
+                                  >
+                                    <span>Buka</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })()
@@ -1192,7 +1253,8 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
             })()
           ) : (
             <>
-              <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] w-fit">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)] w-fit">
                 {(
                   [
                     { id: 'bahasa', label: 'Bahasa Jepang Kerja', icon: MessageSquare },
@@ -1219,7 +1281,75 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                     </button>
                   );
                 })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setShowResourcePanel((v) => !v);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-xs font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>{showResourcePanel ? 'Tutup Sumber & Irodori' : 'Sumber Resmi & Irodori'}</span>
+                </button>
               </div>
+
+              {showResourcePanel && (() => {
+                const fieldAndFoundation = getResourcesForField(activeSector.id);
+                const summary = getResourceVerificationSummary();
+                return (
+                  <div className="p-5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border)] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-black text-[var(--text-primary)]">
+                          Direktori Sumber Belajar ({activeSector.name} &amp; Pondasi Irodori)
+                        </h3>
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          Cakupan pustaka global: {summary.totalResources} sumber teraudit di {summary.fieldsCovered}/19 bidang SSW.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                      {fieldAndFoundation.map((res) => (
+                        <div key={res.id} className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] flex flex-col justify-between gap-2">
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  res.verificationStatus === 'VERIFIED OFFICIAL'
+                                    ? 'bg-[var(--success-bg)] text-[var(--success)]'
+                                    : res.verificationStatus === 'NOT FOUND'
+                                    ? 'bg-[var(--warning-bg)] text-[var(--warning)]'
+                                    : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                                }`}
+                              >
+                                {res.verificationStatus}
+                              </span>
+                              <span className="text-[10px] text-[var(--text-muted)]">{res.language}</span>
+                            </div>
+                            <strong className="text-[var(--text-primary)] block">{res.title}</strong>
+                            <p className="text-[11px] text-[var(--text-secondary)]">{res.organization}</p>
+                            <p className="text-[11px] text-[var(--text-muted)]">{res.notes}</p>
+                          </div>
+                          {res.verificationStatus !== 'NOT FOUND' && (
+                            <a
+                              href={res.originalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] font-bold text-[var(--accent)] hover:underline inline-flex items-center gap-1 w-fit"
+                            >
+                              <span>Buka Sumber Resmi</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {materialSubTab === 'kosakata' ? (
                 <div className="space-y-4">

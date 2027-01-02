@@ -243,6 +243,44 @@ export interface SswVideoResource {
   postWatchQuestions: SswQuizQuestion[];
 }
 
+export type SswResourceVerificationStatus =
+  | 'VERIFIED OFFICIAL'
+  | 'VERIFIED SUPPLEMENTARY'
+  | 'PERMISSION REQUIRED'
+  | 'EXTERNAL LINK ONLY'
+  | 'ACCESS RESTRICTED'
+  | 'OUTDATED'
+  | 'NOT FOUND';
+
+export type SswResourceCategory =
+  | 'textbook_id'
+  | 'textbook_jp'
+  | 'video'
+  | 'audio'
+  | 'technical'
+  | 'safety'
+  | 'exam_guideline'
+  | 'language_foundation';
+
+export interface SswResourceEntry {
+  id: string;
+  title: string;
+  sectorId: SswSectorId | 'general_foundation';
+  organization: string;
+  originalUrl: string;
+  resourceType: SswResourceCategory;
+  language: 'Indonesian' | 'Japanese' | 'English' | 'Multilingual';
+  publishedOrEdition: string;
+  version: string;
+  lastVerifiedDate: string;
+  accessStatus: SswAccessStatus;
+  copyrightStatus: string;
+  licenseInfo: string;
+  verificationStatus: SswResourceVerificationStatus;
+  originType: SswSourceOriginType;
+  notes: string;
+}
+
 // User SSW Progress State
 export interface SswUserProgress {
   completedLessonIds: string[];
