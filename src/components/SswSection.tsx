@@ -29,6 +29,8 @@ import {
   Utensils,
   Volume2,
   XCircle,
+  ExternalLink,
+  Video,
 } from 'lucide-react';
 import { sound, speakJapanese } from '../utils/audio';
 import { SSW_ALL_SECTORS } from '../data/ssw';
@@ -40,6 +42,7 @@ import {
   SSW_CURRICULUM_LEVEL_META,
   SSW_GROUP_LABELS,
 } from '../data/ssw/sswCatalogMeta';
+import { getSourceMetaById, getVideosForChapter } from '../data/ssw/sswVideoReferences';
 import { SswContentRenderer } from './SswContentRenderer';
 import { SswVisualLearning } from './SswVisualLearning';
 import { FuriganaText } from './FuriganaText';
@@ -103,6 +106,16 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
   const [materialSubTab, setMaterialSubTab] = useState<SswMaterialSubTab>('bahasa');
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [vocabSearch, setVocabSearch] = useState('');
+  const [videoQuizAnswers, setVideoQuizAnswers] = useState<Record<string, number>>({});
+
+  const toggleVideoCompleted = (videoId: string) => {
+    sound.playCorrect();
+    const cur = progress.completedVideoIds || [];
+    const nextIds = cur.includes(videoId) ? cur.filter((id) => id !== videoId) : [...cur, videoId];
+    const nextProg: SswUserProgress = { ...progress, completedVideoIds: nextIds };
+    setProgress(nextProg);
+    saveSswProgress(nextProg);
+  };
 
   // Practice State
   const [practiceCategory, setPracticeCategory] = useState<SswPracticeCategory>('language');
@@ -1027,6 +1040,133 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                         <p className="text-[var(--text-primary)] font-semibold">Intisari: {ch.workplaceCaseStudy.takeaway}</p>
                       </div>
                     )}
+
+                    {/* Video Pembelajaran & Materi Pendamping Orisinal ZENORA */}
+                    {(() => {
+                      const chapterVideos = getVideosForChapter(activeSector.id, ch.id);
+                      if (chapterVideos.length === 0) return null;
+                      return (
+                        <div className="pt-2 space-y-3 border-t border-[var(--border)]">
+                          <h3 className="text-sm font-black text-[var(--text-primary)] flex items-center gap-2">
+                            <Video className="w-4 h-4 text-[var(--accent)]" />
+                            <span>Video Referensi &amp; Materi Pendamping</span>
+                          </h3>
+                          {chapterVideos.map((vid) => {
+                            const srcMeta = getSourceMetaById(vid.sourceRefId);
+                            const isVidDone = (progress.completedVideoIds || []).includes(vid.id);
+                            return (
+                              <div key={vid.id} className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3 text-xs">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <div className="space-y-1 min-w-0">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-[10px] font-bold">
+                                        {srcMeta?.originType === 'ssw_mandiri_reference'
+                                          ? 'Referensi SSW Mandiri'
+                                          : srcMeta?.originType === 'official_government'
+                                          ? 'Resmi Pemerintah Jepang'
+                                          : 'Materi Orisinal ZENORA'}
+                                      </span>
+                                      {srcMeta?.accessStatus === 'requires_login_or_permission' && (
+                                        <span className="px-2 py-0.5 rounded bg-[var(--warning-bg)] text-[var(--warning)] text-[10px] font-bold">
+                                          Tautan Eksternal · Perlu Login Sumber
+                                        </span>
+                                      )}
+                                    </div>
+                                    <h4 className="text-sm font-bold text-[var(--text-primary)]">{vid.title}</h4>
+                                    <p className="text-[var(--text-secondary)]">{vid.description}</p>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <a
+                                      href={vid.externalUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text-primary)] font-bold inline-flex items-center gap-1"
+                                    >
+                                      <span>Buka Sumber Asli</span>
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onClick={() => toggleVideoCompleted(vid.id)}
+                                      className={`px-3 py-1.5 rounded-lg font-bold inline-flex items-center gap-1 cursor-pointer ${
+                                        isVidDone
+                                          ? 'bg-[var(--success-bg)] text-[var(--success)] border border-[var(--success-border)]'
+                                          : 'bg-[var(--accent)] text-[#10151C]'
+                                      }`}
+                                    >
+                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      <span>{isVidDone ? 'Video Selesai' : 'Tandai Selesai'}</span>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {srcMeta && (
+                                  <p className="text-[11px] text-[var(--text-muted)]">
+                                    Atribusi: {srcMeta.attribution} · Dicek {srcMeta.checkedDate} — {srcMeta.accessNote}
+                                  </p>
+                                )}
+
+                                <div className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] space-y-2">
+                                  <strong className="text-[var(--accent)] block">Materi Pendamping Orisinal ZENORA</strong>
+                                  <p className="text-[var(--text-secondary)] leading-relaxed">{vid.companionStudy.topicIntro}</p>
+                                  <ul className="list-disc pl-4 space-y-1 text-[var(--text-secondary)]">
+                                    {vid.companionStudy.keyConcepts.map((kc) => (
+                                      <li key={kc}>{kc}</li>
+                                    ))}
+                                  </ul>
+                                  <p className="text-[var(--text-primary)] font-semibold">Rangkuman: {vid.companionStudy.summary}</p>
+                                </div>
+
+                                {vid.postWatchQuestions.length > 0 && (
+                                  <div className="space-y-2">
+                                    <strong className="text-[var(--text-primary)] block">Latihan Setelah Menonton (Orisinal ZENORA):</strong>
+                                    {vid.postWatchQuestions.map((vq) => {
+                                      const picked = videoQuizAnswers[vq.id];
+                                      const answered = typeof picked === 'number';
+                                      return (
+                                        <div key={vq.id} className="p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border)] space-y-2">
+                                          <p className="font-bold text-[var(--text-primary)]">{vq.questionText}</p>
+                                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                            {vq.options.map((opt, optIdx) => {
+                                              const isSelected = picked === optIdx;
+                                              const isRight = optIdx === vq.correctAnswerIndex;
+                                              return (
+                                                <button
+                                                  key={opt}
+                                                  type="button"
+                                                  onClick={() => {
+                                                    sound.playClick();
+                                                    setVideoQuizAnswers((prev) => ({ ...prev, [vq.id]: optIdx }));
+                                                  }}
+                                                  className={`p-2 rounded-lg border text-left text-[11px] cursor-pointer transition-colors ${
+                                                    answered && isRight
+                                                      ? 'bg-[var(--success-bg)] border-[var(--success)] text-[var(--success)] font-bold'
+                                                      : answered && isSelected && !isRight
+                                                      ? 'bg-[var(--destructive-bg)] border-[var(--destructive)] text-[var(--destructive)]'
+                                                      : 'bg-[var(--bg-elevated)] border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent)]'
+                                                  }`}
+                                                >
+                                                  {opt}
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                          {answered && (
+                                            <p className="text-[11px] text-[var(--text-secondary)]">
+                                              Pembahasan: {vq.explanation}
+                                            </p>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex items-center justify-between pt-2">

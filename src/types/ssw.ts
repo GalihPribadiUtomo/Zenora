@@ -187,9 +187,66 @@ export interface SswSectorData {
   };
 }
 
+// SSW Source Verification & Video-Based Learning Types
+export type SswSourceOriginType =
+  | 'official_government'
+  | 'ssw_mandiri_reference'
+  | 'zenora_original'
+  | 'zenora_practice';
+
+export type SswAccessStatus =
+  | 'public_open'
+  | 'requires_login_or_permission'
+  | 'verified_summary';
+
+export type SswLicenseStatus =
+  | 'official_public_reference'
+  | 'external_link_only'
+  | 'licensed_embed'
+  | 'zenora_original_content';
+
+export interface SswSourceReferenceMeta {
+  id: string;
+  sourceName: string;
+  sourceUrl: string;
+  originType: SswSourceOriginType;
+  fieldScope: SswSectorId | 'general_ssw';
+  referenceTitle: string;
+  checkedDate: string;
+  accessStatus: SswAccessStatus;
+  licenseStatus: SswLicenseStatus;
+  verificationStatus: 'verified' | 'pending_access';
+  zenoraVersion: string;
+  attribution: string;
+  accessNote: string;
+}
+
+export interface SswVideoResource {
+  id: string;
+  title: string;
+  description: string;
+  sectorIds: SswSectorId[];
+  chapterIds: string[];
+  learningStage: SswCurriculumLevel;
+  sourceRefId: string;
+  externalUrl: string;
+  embedUrl?: string;
+  learningObjectives: string[];
+  companionStudy: {
+    topicIntro: string;
+    keyConcepts: string[];
+    technicalKnowledge: string[];
+    summary: string;
+    commonMistakes: string[];
+  };
+  keyTerms: SswKeyTerm[];
+  postWatchQuestions: SswQuizQuestion[];
+}
+
 // User SSW Progress State
 export interface SswUserProgress {
   completedLessonIds: string[];
+  completedVideoIds?: string[];
   lastActiveSectorId: SswSectorId;
   lastActiveChapterId?: string;
   quizScores: Record<string, {
