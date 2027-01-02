@@ -609,6 +609,8 @@ test('SSW Center is restructured into 5-section Professional Learning Hub with 1
   assert.match(sswVideo, /SSW_VIDEO_RESOURCES/);
   assert.match(sswVideo, /requires_login_or_permission/);
   assert.match(sswSec, /getVideosForChapter/);
+  assert.match(sswSec, /SECTOR_ICON_MAP/);
+  assert.match(sswVideo, /vid_resource_env/);
 
   const sswLib = fs.readFileSync(path.join(root, 'src/data/ssw/sswResourceLibrary.ts'), 'utf8');
   assert.match(sswLib, /SSW_RESOURCE_LIBRARY/);

@@ -31,6 +31,20 @@ import {
   XCircle,
   ExternalLink,
   Video,
+  Brush,
+  Shirt,
+  HardHat,
+  Ship,
+  Wrench,
+  Plane,
+  Truck,
+  TrainFront,
+  Warehouse,
+  Fish,
+  PackageCheck,
+  Trees,
+  Hammer,
+  Recycle,
 } from 'lucide-react';
 import { sound, speakJapanese } from '../utils/audio';
 import { SSW_ALL_SECTORS } from '../data/ssw';
@@ -85,14 +99,31 @@ interface SswSectionProps {
 type SswPrimaryTab = 'beranda' | 'bidang' | 'materi' | 'latihan' | 'simulasi' | 'evaluasi';
 type SswMaterialSubTab = 'bahasa' | 'kosakata' | 'teknis' | 'keselamatan' | 'situasi';
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  HeartHandshake,
-  Utensils,
-  Factory,
-  Sprout,
-  Hotel,
-  Building2,
+const SECTOR_ICON_MAP: Record<SswSectorId, React.ComponentType<{ className?: string }>> = {
+  kaigo: HeartHandshake,
+  building_cleaning: Brush,
+  linen_supply: Shirt,
+  industrial_manufacturing: Factory,
+  construction: HardHat,
+  shipbuilding: Ship,
+  auto_maintenance: Wrench,
+  aviation: Plane,
+  hospitality: Hotel,
+  auto_transport: Truck,
+  railway: TrainFront,
+  logistics_warehousing: Warehouse,
+  agriculture: Sprout,
+  fishery: Fish,
+  manufacturing: PackageCheck,
+  food_service: Utensils,
+  forestry: Trees,
+  timber_industry: Hammer,
+  resource_circulation: Recycle,
 };
+
+function getSectorIcon(sectorId: SswSectorId): React.ComponentType<{ className?: string }> {
+  return SECTOR_ICON_MAP[sectorId] || Briefcase;
+}
 
 export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
   const [primaryTab, setPrimaryTab] = useState<SswPrimaryTab>('beranda');
@@ -112,7 +143,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [vocabSearch, setVocabSearch] = useState('');
   const [videoQuizAnswers, setVideoQuizAnswers] = useState<Record<string, number>>({});
-  const [showResourcePanel, setShowResourcePanel] = useState(false);
+  const [showResourcePanel, setShowResourcePanel] = useState(true);
 
   const toggleVideoCompleted = (videoId: string) => {
     sound.playCorrect();
@@ -377,7 +408,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
     { id: 'evaluasi', label: 'My Performance', icon: BarChart3 },
   ];
 
-  const ActiveSectorIcon = ICON_MAP[activeSector.iconName] || Briefcase;
+  const ActiveSectorIcon = getSectorIcon(activeSector.id);
 
   return (
     <div className="space-y-5 text-left pb-14 max-w-6xl mx-auto">
@@ -539,7 +570,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                 {SSW_ALL_SECTORS.map((sec) => {
-                  const Icon = ICON_MAP[sec.iconName] || Briefcase;
+                  const Icon = getSectorIcon(sec.id);
                   const done = sec.chapters.filter((c) => progress.completedLessonIds.includes(c.id)).length;
                   const pct = sec.chapters.length > 0 ? Math.round((done / sec.chapters.length) * 100) : 0;
                   const isSelected = sec.id === selectedSectorId;
@@ -746,7 +777,7 @@ export const SswSection: React.FC<SswSectionProps> = ({ onNavigateToJft }) => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {filteredSectors.map((sec) => {
-                        const Icon = ICON_MAP[sec.iconName] || Briefcase;
+                        const Icon = getSectorIcon(sec.id);
                         const meta = SSW_CATALOG_META[sec.id];
                         const done = sec.chapters.filter((c) => progress.completedLessonIds.includes(c.id)).length;
                         const pct = sec.chapters.length > 0 ? Math.round((done / sec.chapters.length) * 100) : 0;
